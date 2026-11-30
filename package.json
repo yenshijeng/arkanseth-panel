@@ -1,0 +1,10 @@
+{
+  "name": "arkanseth-panel",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tools/validate.js && node tools/budget.js && node test/core_test.js",
+    "sim": "node tools/sim/econ_sim.js 104 greedy"
+  }
+}

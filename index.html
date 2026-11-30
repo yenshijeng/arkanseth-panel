@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿爾坎瑟斯：異界領主 V2.0｜系統面板</title>
+<style>
+:root{--bg:#0e1420;--panel:#162033;--panel2:#1c2a42;--line:#2c3d5c;--text:#e8ecf3;--dim:#93a1b8;--gold:#e2c275;--good:#7fd19b;--bad:#ff8a80;--accent:#8fb8ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:860px;margin:0 auto;padding:0 10px 90px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(#0e1420 85%,transparent);padding:10px 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.bar .date{color:var(--gold);font-weight:700}
+.res{display:flex;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.res span b{font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabs button{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--dim)}
+.tabs button.on{background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card h3{margin:0 0 8px;font-size:16px;color:var(--gold)}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .main{flex:1;min-width:0}
+.row .sub{color:var(--dim);font-size:13px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;white-space:nowrap}
+.btn.pri{background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:700}
+.btn:disabled,.btn.pri:disabled{background:#26324a;color:#6f7d96;border-color:#2c3d5c;cursor:not-allowed;font-weight:400}
+.bad{color:var(--bad)} .good{color:var(--good)} .dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.stat{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.stat .k{color:var(--dim);font-size:12px} .stat .v{font-size:18px;font-weight:700}
+input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input[type=number]{width:80px}
+label.opt{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0}
+.endday{position:fixed;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(transparent,#0e1420 35%);display:flex;justify-content:center;gap:8px;z-index:6}
+.endday .btn{padding:10px 22px;font-size:16px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2a3a58;border:1px solid var(--gold);padding:8px 14px;border-radius:10px;z-index:9;max-width:92%;display:none}
+.banner{background:#5a1f1f;border:1px solid var(--bad);padding:8px 12px;border-radius:10px;margin:8px 0;display:none}
+.log div{padding:3px 0;border-top:1px dashed var(--line);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:var(--panel2);color:var(--dim);margin-left:4px}
+.next{border-left:3px solid var(--gold)}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:8;padding:12px}
+.modal .card{max-width:440px;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
+<script>window.ARK_DATA={"rules":{"schema":"ark.rules.v1","_note":"數字來源：世界書規則 05、33、36、37、43、44、53；2026-11-30 依作者目標（天使之門約第 90 天）重新調整收入、建築成本與工期，見總規格 v0.3 第 15 節","start":{"res":{"gold":500,"wood":200,"ore":200,"rare":50},"main":1,"lumber":1,"mine":1,"refine":0,"dwell":[1],"army":[{"tier":1,"n":20}],"attrTotal":10,"attrMax":4},"aptitude":{"衝鋒陷陣":{"atk":4,"def":3,"pow":1,"know":2},"固守城池":{"atk":2,"def":4,"pow":1,"know":3},"奧術鑽研":{"atk":1,"def":2,"pow":4,"know":3},"運籌帷幄":{"atk":2,"def":2,"pow":2,"know":4},"均衡發展":{"atk":3,"def":3,"pow":2,"know":2}},"income":{"goldBase":2500,"goldPerMain":500,"woodPerLumber":300,"orePerMine":300,"rareBase":50,"rarePerRefine":25},"cost":{"main":{"gold":500,"wood":100,"ore":100,"rare":10,"days":1,"max":20},"dwell":{"gold":200,"wood":40,"ore":40,"rare":4,"daysBase":1,"daysPerTier":1,"mainReq":"N"},"ext":{"ratio":0.5},"lumber":{"gold":200,"ore":100,"days":1,"max":10},"mine":{"gold":200,"wood":100,"days":1,"max":10},"refine":{"gold":200,"wood":100,"ore":100,"days":1,"max":10},"special":{"gold":1000,"wood":300,"ore":300,"rare":100,"days":5,"mainReq":5}},"buildSlots":1,"recruit":{"gold":[15,30,60,100,180,300,600],"rare":[0,0,0,1,2,4,8],"weekly":[10,8,6,4,3,2,1],"extMult":1.5,"upMult":1.3},"market":{"orePerUnit":5,"woodPerUnit":2.5,"rareSell":20,"rareBuy":40},"mana":{"perKnow":10,"perLevel":5,"dailyRegen":0.2},"spellUnlock":[1,15,25],"xpPerLevel":100,"maxStacks":7},"spells":{"schema":"ark.spells.v1","spells":[{"id":"dispel_dark","school":"light","name":"驅散黑暗","cost":10,"target":"enemy","kind":"damage","base":20,"perPow":10,"vsTag":{"undead":0.5},"desc":"對一隊敵軍造成 魔力×10＋20 傷害，對亡靈 ×1.5"},{"id":"radiance","school":"light","name":"聖光普照","cost":20,"target":"allAllies","kind":"heal","base":10,"perPow":5,"desc":"全體友軍每隊回復 魔力×5＋10 生命，不復活"},{"id":"life_return","school":"light","name":"生命回歸","cost":30,"target":"ally","kind":"resurrect","base":40,"perPow":20,"postBattle":true,"desc":"復活一隊友軍 魔力×20＋40 生命；戰後窗口也可施放"}]},"factions":{"heaven":{"schema":"ark.faction.v1","id":"heaven","name":"天堂","region":"中央平原","rare":{"id":"rare","name":"聖銀"},"school":["light"],"trait":{"name":"聖光克邪","desc":"全軍對亡靈傷害 +25%","vsTag":{"undead":0.25}},"buildings":{"main":{"name":"主教座堂","desc":"城鎮核心，等級即城鎮等級"},"tavern":{"name":"聖殿驛站"},"lumber":{"name":"伐木場"},"mine":{"name":"礦場"},"refine":{"name":"聖銀精煉坊"},"special":{"name":"光輝聖壇","desc":"守城時全軍防禦 +3（攻城戰階段才生效）","effect":{"siegeDef":3}},"dwell":[{"tier":1,"name":"槍兵營","ext":"槍兵營・擴建"},{"tier":2,"name":"弓術場","ext":"弓術場・擴建"},{"tier":3,"name":"守護聖殿","ext":"守護聖殿・擴建"},{"tier":4,"name":"修道院","ext":"修道院・擴建"},{"tier":5,"name":"騎士團馬廄","ext":"騎士團馬廄・擴建"},{"tier":6,"name":"獅鷲塔","ext":"獅鷲塔・擴建"},{"tier":7,"name":"天使之門","ext":"天使之門・擴建"}]},"units":[{"id":"h1","tier":1,"name":"聖堂槍兵","atk":4,"def":5,"dmg":[1,3],"hp":10,"spd":4,"tags":["living"],"abil":{}},{"id":"h1u","tier":1,"up":true,"name":"聖堂戟兵","atk":5,"def":5,"dmg":[1,3],"hp":11,"spd":5,"tags":["living"],"abil":{}},{"id":"h2","tier":2,"name":"聖光弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":4,"tags":["living"],"abil":{"shots":12}},{"id":"h2u","tier":2,"up":true,"name":"神射聖弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":6,"tags":["living"],"abil":{"shots":24,"doubleShot":true}},{"id":"h3","tier":3,"name":"聖殿衛士","atk":6,"def":9,"dmg":[3,6],"hp":28,"spd":4,"tags":["living"],"abil":{"defendX2":true}},{"id":"h3u","tier":3,"up":true,"name":"聖殿守護者","atk":7,"def":10,"dmg":[3,6],"hp":30,"spd":5,"tags":["living"],"abil":{"defendX2":true,"retal":2}},{"id":"h4","tier":4,"name":"治療修女","atk":5,"def":6,"dmg":[3,5],"hp":32,"spd":5,"tags":["living"],"abil":{"shots":8,"heal":4}},{"id":"h4u","tier":4,"up":true,"name":"聖詠修女","atk":6,"def":7,"dmg":[3,5],"hp":36,"spd":6,"tags":["living"],"abil":{"shots":8,"heal":5,"noMeleePenalty":true}},{"id":"h5","tier":5,"name":"白銀騎兵","atk":12,"def":10,"dmg":[8,14],"hp":60,"spd":7,"tags":["living"],"abil":{"charge":0.05}},{"id":"h5u","tier":5,"up":true,"name":"聖光騎士","atk":13,"def":11,"dmg":[9,15],"hp":66,"spd":8,"tags":["living"],"abil":{"charge":0.05}},{"id":"h6","tier":6,"name":"聖翼獅鷲","atk":14,"def":12,"dmg":[15,22],"hp":100,"spd":9,"tags":["living","beast"],"abil":{"fly":true,"retal":2}},{"id":"h6u","tier":6,"up":true,"name":"皇家獅鷲","atk":15,"def":13,"dmg":[15,23],"hp":110,"spd":10,"tags":["living","beast"],"abil":{"fly":true,"retal":"inf"}},{"id":"h7","tier":7,"name":"熾天使","atk":20,"def":20,"dmg":[35,45],"hp":200,"spd":12,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5}}},{"id":"h7u","tier":7,"up":true,"name":"大熾天使","atk":21,"def":20,"dmg":[35,45],"hp":210,"spd":13,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5},"resurrect":100}}],"spells":["dispel_dark","radiance","life_return"],"hero":{"name":"塞拉菲娜・晨曦","title":"聖騎士"}}}};</script>
+<script>/* lt-store v1.0 — LunaTalk 面板共用存檔模組（原檔：專案「共用模組/lt-store_v1.0.js」，未修改）
+ * 底層 IndexedDB，前面放一層記憶體快取：
+ *   - 開機時 await store.ready（一次把這款遊戲的資料全部讀進記憶體）
+ *   - 之後 get/set/del 都是同步的，寫入在背景合併送進 IndexedDB
+ *   - 舊的 localStorage 存檔會自動搬過來，確認寫入成功後才刪掉舊的
+ *   - IndexedDB 打不開時退回 localStorage（跟舊版行為一樣），再不行就只存在記憶體
+ */
+(function (G) {
+  if (G.LTStore) return;
+  var DBN = 'yenshijeng-lt-store', ST = 'kv', VER = 1, SEP = '\u0001';
+  var dbP = null;
+
+  function openDB() {
+    return new Promise(function (res, rej) {
+      var done = false, r;
+      function fail(e) { if (!done) { done = true; rej(e); } }
+      setTimeout(function () { fail(new Error('IndexedDB 開啟逾時')); }, 4000);
+      try { r = indexedDB.open(DBN, VER); } catch (e) { fail(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains(ST)) db.createObjectStore(ST);
+      };
+      r.onsuccess = function () {
+        if (done) { try { r.result.close(); } catch (e) {} return; }
+        done = true; var db = r.result;
+        db.onversionchange = function () { try { db.close(); } catch (e) {} dbP = null; };
+        res(db);
+      };
+      r.onerror = function () { fail(r.error || new Error('IndexedDB 開啟失敗')); };
+      r.onblocked = function () { fail(new Error('IndexedDB 被其他分頁鎖住')); };
+    });
+  }
+  function getDB() { if (!dbP) dbP = openDB().catch(function (e) { dbP = null; throw e; }); return dbP; }
+
+  function lsOK() {
+    try { localStorage.setItem('__lt_probe', '1'); localStorage.removeItem('__lt_probe'); return true; }
+    catch (e) { return false; }
+  }
+  function lsKeys(prefixes) {
+    var o = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && prefixes.some(function (p) { return k.indexOf(p) === 0; })) o.push(k);
+      }
+    } catch (e) {}
+    return o;
+  }
+
+  function create(ns, opt) {
+    opt = opt || {};
+    var P = ns + SEP, prefixes = opt.migrate || [];
+    var cache = new Map(), dirty = new Map(), timer = 0, chain = Promise.resolve(), bc = null;
+    var S = { ns: ns, mode: 'loading', migrated: 0, lastError: null, onError: null };
+
+    function report(e, where) {
+      S.lastError = { at: Date.now(), where: where, msg: String((e && (e.message || e.name)) || e) };
+      try { if (S.onError) S.onError(S.lastError); } catch (x) {}
+    }
+
+    S.get = function (k) { var v = cache.get(k); return v === undefined ? null : v; };
+    S.has = function (k) { return cache.has(k); };
+    S.keys = function (prefix) {
+      var o = []; cache.forEach(function (v, k) { if (!prefix || k.indexOf(prefix) === 0) o.push(k); }); return o;
+    };
+    S.set = function (k, v) { v = String(v); cache.set(k, v); dirty.set(k, v); schedule(); };
+    S.del = function (k) { cache.delete(k); dirty.set(k, null); schedule(); };
+
+    function schedule() {
+      if (S.mode === 'loading' || timer) return;
+      timer = setTimeout(function () { timer = 0; S.flush(); }, opt.delay == null ? 30 : opt.delay);
+    }
+    function writeIDB(batch) {
+      return getDB().then(function (db) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction(ST, 'readwrite'), st = tx.objectStore(ST);
+          batch.forEach(function (v, k) { if (v === null) st.delete(P + k); else st.put(v, P + k); });
+          tx.oncomplete = function () { res(); };
+          tx.onerror = function () { rej(tx.error || new Error('寫入失敗')); };
+          tx.onabort = function () { rej(tx.error || new Error('寫入中止')); };
+        });
+      });
+    }
+    function writeLocal(batch) {
+      batch.forEach(function (v, k) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+      return Promise.resolve();
+    }
+    function write(batch) {
+      if (S.mode === 'idb') return writeIDB(batch);
+      if (S.mode === 'local') return writeLocal(batch);
+      return Promise.resolve();
+    }
+    S.flush = function () {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (S.mode === 'loading' || !dirty.size) return chain;
+      var batch = dirty; dirty = new Map();
+      chain = chain.then(function () { return write(batch); }).then(function () {
+        if (bc) { var o = {}; batch.forEach(function (v, k) { o[k] = v; }); try { bc.postMessage(o); } catch (e) {} }
+      }, function (e) {
+        batch.forEach(function (v, k) { if (!dirty.has(k)) dirty.set(k, v); });
+        report(e, 'write');
+      });
+      return chain;
+    };
+
+    function readAll(db) {
+      return new Promise(function (res, rej) {
+        var out = [], tx = db.transaction(ST, 'readonly'), st = tx.objectStore(ST);
+        var rq = st.openCursor(IDBKeyRange.bound(P, P + '￿'));
+        rq.onsuccess = function () {
+          var c = rq.result;
+          if (c) { out.push([String(c.key).slice(P.length), c.value]); c.continue(); } else res(out);
+        };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    }
+    function migrate() {
+      if (!prefixes.length || !lsOK()) return Promise.resolve();
+      var moved = new Map();
+      lsKeys(prefixes).forEach(function (k) {
+        if (cache.has(k) || dirty.has(k)) return;
+        var v = localStorage.getItem(k); if (v === null) return;
+        cache.set(k, v); moved.set(k, v);
+      });
+      if (!moved.size) return Promise.resolve();
+      return writeIDB(moved).then(function () {
+        return getDB().then(readAll);
+      }).then(function (rows) {
+        var got = new Map(rows);
+        moved.forEach(function (v, k) {
+          if (got.get(k) === v && opt.removeLegacy !== false) { try { localStorage.removeItem(k); } catch (e) {} }
+        });
+        S.migrated = moved.size;
+      }).catch(function (e) {
+        moved.forEach(function (v, k) { if (!dirty.has(k)) dirty.set(k, v); });
+        report(e, 'migrate');
+      });
+    }
+    function loadLocal() {
+      lsKeys(prefixes).forEach(function (k) { if (!dirty.has(k)) cache.set(k, localStorage.getItem(k)); });
+    }
+
+    S.ready = (function () {
+      var hasIDB = false; try { hasIDB = !!G.indexedDB; } catch (e) {}
+      var p = hasIDB ? getDB().then(readAll) : Promise.reject(new Error('沒有 IndexedDB'));
+      return p.then(function (rows) {
+        rows.forEach(function (r) { if (!dirty.has(r[0])) cache.set(r[0], r[1]); });
+        S.mode = 'idb';
+        return migrate();
+      }, function (e) {
+        report(e, 'open');
+        if (lsOK()) { S.mode = 'local'; loadLocal(); } else S.mode = 'memory';
+      }).then(function () {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+        try {
+          if (S.mode !== 'memory' && G.BroadcastChannel) {
+            bc = new BroadcastChannel('lt-store:' + ns);
+            bc.onmessage = function (ev) {
+              var o = ev.data || {};
+              for (var k in o) { if (dirty.has(k)) continue; if (o[k] === null) cache.delete(k); else cache.set(k, o[k]); }
+            };
+          }
+        } catch (e) {}
+        S.flush();
+        return S;
+      });
+    })();
+
+    S.usage = function () {
+      var bytes = 0; cache.forEach(function (v, k) { bytes += (k.length + v.length) * 2; });
+      var r = { mode: S.mode, keys: cache.size, approxKB: Math.round(bytes / 1024) };
+      if (!(navigator.storage && navigator.storage.estimate)) return Promise.resolve(r);
+      return navigator.storage.estimate().then(function (e) { r.originUsage = e.usage; r.originQuota = e.quota; return r; }, function () { return r; });
+    };
+
+    function flushNow() { try { S.flush(); } catch (e) {} }
+    G.addEventListener('pagehide', flushNow);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushNow(); });
+    return S;
+  }
+
+  G.LTStore = { version: '1.0', create: create };
+})(window);
+</script>
+<script>/* 阿爾坎瑟斯 V2.0 — 核心規則（時鐘、經濟、城鎮、招募、市場）
+ * 純函式＋直接修改 state；不碰 DOM，Node 與瀏覽器共用。
+ * 數字來源見 data/rules.json（世界書規則 05、33、36、37、43、44、53）。
+ */
+(function (G) {
+  'use strict';
+  var D = null; // { rules, factions:{id:faction}, spells:{id:spell} }
+
+  function init(data) {
+    var sp = {};
+    (data.spells.spells || data.spells).forEach(function (s) { sp[s.id] = s; });
+    D = { rules: data.rules, factions: data.factions, spells: sp };
+    return D;
+  }
+  function R() { return D.rules; }
+  function fac(st) { return D.factions[st.faction]; }
+  function unitById(st, id) {
+    var f = fac(st); for (var i = 0; i < f.units.length; i++) if (f.units[i].id === id) return f.units[i];
+    return null;
+  }
+  function unitOf(st, tier, up) {
+    var f = fac(st);
+    for (var i = 0; i < f.units.length; i++) { var u = f.units[i]; if (u.tier === tier && !!u.up === !!up) return u; }
+    return null;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  var RES = ['gold', 'wood', 'ore', 'rare'];
+  var RES_NAME = { gold: '金幣', wood: '木材', ore: '礦石', rare: '稀有資源' };
+  function resName(st, k) { return k === 'rare' ? fac(st).rare.name : RES_NAME[k]; }
+
+  /* ---------- 時間 ---------- */
+  var SEASONS = ['春', '夏', '秋', '冬'];
+  function dateOf(day) {
+    var week = Math.floor((day - 1) / 7) + 1, dow = (day - 1) % 7 + 1;
+    var season = SEASONS[Math.floor((week - 1) / 13) % 4];
+    return { day: day, week: week, dow: dow, season: season, label: '第' + week + '週 第' + dow + '日' };
+  }
+
+  /* ---------- 英雄 ---------- */
+  function maxMana(h) { var m = R().mana; return h.know * m.perKnow + h.lv * m.perLevel; }
+  function xpNeed(lv) { return lv * R().xpPerLevel; }
+  function spellsFor(st) {
+    var f = fac(st), lv = st.hero.lv, un = R().spellUnlock, out = [];
+    f.spells.forEach(function (id, i) { if (lv >= un[i]) out.push(id); });
+    return out;
+  }
+
+  /* ---------- 新遊戲 ---------- */
+  function newGame(o) {
+    var r = R(), f = D.factions[o.faction];
+    if (!f) throw new Error('沒有這個陣營：' + o.faction);
+    var attrs = o.attrs || r.aptitude[o.aptitude];
+    if (!attrs) throw new Error('屬性未設定');
+    var tot = attrs.atk + attrs.def + attrs.pow + attrs.know;
+    ['atk', 'def', 'pow', 'know'].forEach(function (k) {
+      if (attrs[k] < 0 || attrs[k] > r.start.attrMax) throw new Error('單項屬性不得超過 ' + r.start.attrMax);
+    });
+    if (tot !== r.start.attrTotal) throw new Error('屬性總和必須是 ' + r.start.attrTotal);
+    var st = {
+      schema: 'ark.save.v1', rev: 0, day: 1, faction: o.faction,
+      seed: (o.seed >>> 0) || 1,
+      hero: { name: o.heroName || '無名', lv: 1, xp: 0, atk: attrs.atk, def: attrs.def, pow: attrs.pow, know: attrs.know, mana: 0, spells: [], skills: [] },
+      town: {
+        name: o.townName || '', main: r.start.main, lumber: r.start.lumber, mine: r.start.mine, refine: r.start.refine,
+        dwell: {}, special: false, queue: []
+      },
+      res: clone(r.start.res),
+      avail: {},
+      army: [],
+      reputation: 0,
+      log: []
+    };
+    for (var t = 1; t <= 7; t++) { st.town.dwell[t] = { built: false, ext: false }; st.avail[t] = 0; }
+    r.start.dwell.forEach(function (t) { st.town.dwell[t].built = true; });
+    r.start.army.forEach(function (a) { st.army.push({ u: unitOf(st, a.tier, false).id, n: a.n }); });
+    st.hero.spells = spellsFor(st);
+    st.hero.mana = maxMana(st.hero);
+    addLog(st, { lvl: 'narrate', type: 'start', text: '拓荒領地成立' });
+    return st;
+  }
+
+  /* ---------- 成本 ---------- */
+  function scaleCost(base, k) {
+    var o = {}; RES.forEach(function (r) { if (base[r]) o[r] = Math.round(base[r] * k); }); return o;
+  }
+  function mainReqForTier(N) { var g = R().cost.dwell.mainReq; return g === 'N' ? N : 2 * N - 1; }
+  function buildInfo(st, kind, tier) {
+    var r = R(), c = r.cost, T = st.town, f = fac(st), N, cost, days, name, req = [];
+    switch (kind) {
+      case 'main':
+        N = T.main + 1; if (N > c.main.max) return { ok: false, reason: '已達最高等級' };
+        cost = scaleCost(c.main, N); days = c.main.days * N; name = f.buildings.main.name + ' Lv' + N; break;
+      case 'lumber': case 'mine': case 'refine':
+        N = T[kind] + 1; if (N > c[kind].max) return { ok: false, reason: '已達最高等級' };
+        cost = scaleCost(c[kind], N); days = c[kind].days * N; name = f.buildings[kind].name + ' Lv' + N;
+        if (N > T.main) req.push({ ok: false, text: '主城需達 Lv' + N });
+        break;
+      case 'dwell':
+        N = tier; if (T.dwell[N].built) return { ok: false, reason: '已建成' };
+        cost = scaleCost(c.dwell, N * N); days = (c.dwell.daysBase || 0) + c.dwell.daysPerTier * N; name = f.buildings.dwell[N - 1].name;
+        if (N > 1 && !T.dwell[N - 1].built) req.push({ ok: false, text: '需先建成第' + (N - 1) + '階兵種建築' });
+        if (T.main < mainReqForTier(N)) req.push({ ok: false, text: '主城需達 Lv' + mainReqForTier(N) });
+        break;
+      case 'ext':
+        N = tier; if (T.dwell[N].ext) return { ok: false, reason: '已擴建' };
+        cost = scaleCost(c.dwell, N * N * c.ext.ratio); days = Math.ceil(((c.dwell.daysBase || 0) + c.dwell.daysPerTier * N) * c.ext.ratio);
+        name = f.buildings.dwell[N - 1].ext;
+        if (!T.dwell[N].built) req.push({ ok: false, text: '需先建成' + f.buildings.dwell[N - 1].name });
+        break;
+      case 'special':
+        if (T.special) return { ok: false, reason: '已建成' };
+        cost = scaleCost(c.special, 1); days = c.special.days; name = f.buildings.special.name;
+        if (T.main < c.special.mainReq) req.push({ ok: false, text: '主城需達 Lv' + c.special.mainReq });
+        break;
+      default: return { ok: false, reason: '未知建築' };
+    }
+    var inQueue = T.queue.some(function (q) { return q.kind === kind && (q.tier || 0) === (tier || 0); });
+    if (inQueue) return { ok: false, reason: '已在建造中', name: name, cost: cost, days: days };
+    var lack = [];
+    RES.forEach(function (k) { if ((cost[k] || 0) > st.res[k]) lack.push(resName(st, k) + '差 ' + (cost[k] - st.res[k])); });
+    var slotFree = T.queue.length < r.buildSlots;
+    var blocked = req.filter(function (x) { return !x.ok; });
+    var reason = blocked.length ? blocked.map(function (x) { return x.text; }).join('；')
+      : !slotFree ? '工地只能同時蓋 ' + r.buildSlots + ' 件' : lack.length ? lack.join('、') : '';
+    return { ok: !reason, reason: reason, name: name, cost: cost, days: days, kind: kind, tier: tier || 0, lack: lack, reqOk: !blocked.length };
+  }
+  function listBuilds(st) {
+    var out = [buildInfo(st, 'main')];
+    var nextShown = false;
+    for (var t = 1; t <= 7; t++) {
+      if (!st.town.dwell[t].built) { if (!nextShown) { out.push(buildInfo(st, 'dwell', t)); nextShown = true; } }
+      else if (!st.town.dwell[t].ext) out.push(buildInfo(st, 'ext', t));
+    }
+    ['lumber', 'mine', 'refine', 'special'].forEach(function (k) { out.push(buildInfo(st, k)); });
+    return out.filter(function (b) { return b.name; });
+  }
+  function startBuild(st, kind, tier) {
+    var b = buildInfo(st, kind, tier);
+    if (!b.ok) return { ok: false, err: b.reason || '無法建造' };
+    RES.forEach(function (k) { st.res[k] -= (b.cost[k] || 0); });
+    st.town.queue.push({ kind: kind, tier: tier || 0, name: b.name, days: b.days, left: b.days });
+    st.rev++;
+    addLog(st, { lvl: 'silent', type: 'build.start', text: '開工：' + b.name + '（' + b.days + ' 日）' });
+    return { ok: true, info: b };
+  }
+  function finishBuild(st, q) {
+    var T = st.town;
+    if (q.kind === 'main' || q.kind === 'lumber' || q.kind === 'mine' || q.kind === 'refine') T[q.kind]++;
+    else if (q.kind === 'dwell') T.dwell[q.tier].built = true;
+    else if (q.kind === 'ext') T.dwell[q.tier].ext = true;
+    else if (q.kind === 'special') T.special = true;
+  }
+
+  /* ---------- 週產出與名額 ---------- */
+  function weeklyIncome(st) {
+    var i = R().income, T = st.town;
+    return { gold: (i.goldBase || 0) + T.main * i.goldPerMain, wood: T.lumber * i.woodPerLumber, ore: T.mine * i.orePerMine, rare: i.rareBase + T.refine * i.rarePerRefine };
+  }
+  function weeklyGrowth(st, tier) {
+    var rc = R().recruit, d = st.town.dwell[tier];
+    if (!d.built) return 0;
+    var g = rc.weekly[tier - 1];
+    return d.ext ? Math.floor(g * rc.extMult) : g;
+  }
+
+  /* ---------- 結束今天 ---------- */
+  function endDay(st) {
+    var ev = [], T = st.town, done = [];
+    T.queue.forEach(function (q) { q.left--; if (q.left <= 0) done.push(q); });
+    done.forEach(function (q) {
+      finishBuild(st, q);
+      ev.push({ lvl: 'digest', type: 'build.done', text: '完工：' + q.name });
+    });
+    T.queue = T.queue.filter(function (q) { return q.left > 0; });
+    // 法力：英雄在主城（M3 之前一律在城內）→ 補滿；否則每日回復 20%
+    var mm = maxMana(st.hero);
+    if (st.hero.atHome !== false) st.hero.mana = mm;
+    else st.hero.mana = Math.min(mm, st.hero.mana + Math.floor(mm * R().mana.dailyRegen));
+    var wasDay = st.day;
+    st.day++;
+    if (wasDay % 7 === 0) ev = ev.concat(weekly(st));
+    st.rev++;
+    ev.forEach(function (e) { addLog(st, e); });
+    return ev;
+  }
+  function weekly(st) {
+    var inc = weeklyIncome(st), parts = [];
+    RES.forEach(function (k) { st.res[k] += inc[k]; if (inc[k]) parts.push(resName(st, k) + '+' + inc[k]); });
+    var grow = [];
+    for (var t = 1; t <= 7; t++) {
+      var g = weeklyGrowth(st, t);
+      if (g) { st.avail[t] += g; grow.push(unitOf(st, t, false).name + '+' + g); }
+    }
+    var wk = dateOf(st.day).week - 1;
+    return [{ lvl: 'narrate', type: 'week', text: '第' + wk + '週結算：' + parts.join('、') + (grow.length ? '；新兵名額 ' + grow.join('、') : ''), data: { income: inc } }];
+  }
+
+  /* ---------- 招募 ---------- */
+  function priceOf(tier, up) {
+    var rc = R().recruit, g = rc.gold[tier - 1], r = rc.rare[tier - 1];
+    if (up) { g = Math.round(g * rc.upMult / 5) * 5; r = Math.ceil(r * rc.upMult); }
+    return { gold: g, rare: r };
+  }
+  function stackIndex(st, uid) { for (var i = 0; i < st.army.length; i++) if (st.army[i].u === uid) return i; return -1; }
+  function maxRecruit(st, tier, up) {
+    if (up && !st.town.dwell[tier].ext) return 0;
+    var p = priceOf(tier, up), n = st.avail[tier];
+    if (p.gold) n = Math.min(n, Math.floor(st.res.gold / p.gold));
+    if (p.rare) n = Math.min(n, Math.floor(st.res.rare / p.rare));
+    var uid = unitOf(st, tier, up).id;
+    if (stackIndex(st, uid) < 0 && st.army.length >= R().maxStacks) return 0;
+    return Math.max(0, n);
+  }
+  function recruit(st, tier, up, n) {
+    n = Math.floor(n);
+    if (!(n > 0)) return { ok: false, err: '數量不正確' };
+    if (!st.town.dwell[tier].built) return { ok: false, err: '尚未建成兵種建築' };
+    if (up && !st.town.dwell[tier].ext) return { ok: false, err: '需要先擴建才能招募升級兵種' };
+    if (n > st.avail[tier]) return { ok: false, err: '本週名額只剩 ' + st.avail[tier] };
+    var p = priceOf(tier, up), cg = p.gold * n, cr = p.rare * n;
+    if (cg > st.res.gold) return { ok: false, err: '金幣不足（需要 ' + cg + '）' };
+    if (cr > st.res.rare) return { ok: false, err: resName(st, 'rare') + '不足（需要 ' + cr + '）' };
+    var u = unitOf(st, tier, up), i = stackIndex(st, u.id);
+    if (i < 0 && st.army.length >= R().maxStacks) return { ok: false, err: '部隊最多 ' + R().maxStacks + ' 隊' };
+    st.res.gold -= cg; st.res.rare -= cr; st.avail[tier] -= n;
+    if (i < 0) st.army.push({ u: u.id, n: n }); else st.army[i].n += n;
+    st.rev++;
+    addLog(st, { lvl: 'silent', type: 'recruit', text: '招募 ' + u.name + '×' + n + '（金幣 ' + cg + (cr ? '、' + resName(st, 'rare') + ' ' + cr : '') + '）' });
+    return { ok: true, cost: { gold: cg, rare: cr }, unit: u };
+  }
+  function upgradeInfo(st, idx) {
+    var s = st.army[idx]; if (!s) return null;
+    var u = unitById(st, s.u); if (!u || u.up) return null;
+    if (!st.town.dwell[u.tier].ext) return { ok: false, reason: '需要' + fac(st).buildings.dwell[u.tier - 1].ext };
+    var a = priceOf(u.tier, false), b = priceOf(u.tier, true);
+    var per = { gold: b.gold - a.gold, rare: b.rare - a.rare };
+    var n = s.n;
+    if (per.gold) n = Math.min(n, Math.floor(st.res.gold / per.gold));
+    if (per.rare) n = Math.min(n, Math.floor(st.res.rare / per.rare));
+    return { ok: n > 0, per: per, max: n, to: unitOf(st, u.tier, true), reason: n > 0 ? '' : '資源不足' };
+  }
+  function upgradeStack(st, idx, n) {
+    var info = upgradeInfo(st, idx); if (!info || !info.ok) return { ok: false, err: (info && info.reason) || '無法升級' };
+    n = Math.min(Math.floor(n), info.max); if (!(n > 0)) return { ok: false, err: '數量不正確' };
+    var s = st.army[idx], to = info.to, j = stackIndex(st, to.id);
+    if (j < 0 && n < s.n && st.army.length >= R().maxStacks) return { ok: false, err: '部隊已滿 7 隊，請整隊升級' };
+    st.res.gold -= info.per.gold * n; st.res.rare -= info.per.rare * n;
+    s.n -= n;
+    if (j >= 0) st.army[j].n += n;
+    else if (s.n === 0) { s.u = to.id; s.n = n; }
+    else st.army.push({ u: to.id, n: n });
+    st.army = st.army.filter(function (x) { return x.n > 0; });
+    st.rev++;
+    addLog(st, { lvl: 'silent', type: 'upgrade', text: '升級 ' + to.name + '×' + n });
+    return { ok: true };
+  }
+  function dismiss(st, idx, n) {
+    var s = st.army[idx]; if (!s) return { ok: false, err: '沒有這隊' };
+    n = Math.min(Math.floor(n), s.n); if (!(n > 0)) return { ok: false, err: '數量不正確' };
+    if (st.army.length === 1 && n === s.n) return { ok: false, err: '至少要留一隊' };
+    s.n -= n; st.army = st.army.filter(function (x) { return x.n > 0; }); st.rev++;
+    addLog(st, { lvl: 'silent', type: 'dismiss', text: '遣散 ' + unitById(st, s.u).name + '×' + n });
+    return { ok: true };
+  }
+
+  /* ---------- 市場（規則 33） ---------- */
+  function goldValue(k) { var m = R().market; return k === 'gold' ? 1 : k === 'ore' ? m.orePerUnit : k === 'wood' ? m.woodPerUnit : 0; }
+  function tradeQuote(st, from, to, amt) {
+    amt = Math.floor(amt);
+    if (!(amt > 0) || from === to) return { ok: false, err: '數量不正確' };
+    var m = R().market, got;
+    if (from === 'rare') { if (to !== 'gold') return { ok: false, err: '稀有資源只能賣成金幣' }; got = amt * m.rareSell; }
+    else if (to === 'rare') return { ok: false, err: '稀有資源只能在三界埠買' };
+    else got = Math.floor(amt * goldValue(from) / goldValue(to));
+    if (amt > st.res[from]) return { ok: false, err: resName(st, from) + '不足' };
+    if (got <= 0) return { ok: false, err: '數量太少，換不到' };
+    return { ok: true, give: amt, get: got };
+  }
+  function trade(st, from, to, amt) {
+    var q = tradeQuote(st, from, to, amt); if (!q.ok) return q;
+    st.res[from] -= q.give; st.res[to] += q.get; st.rev++;
+    addLog(st, { lvl: 'silent', type: 'trade', text: resName(st, from) + ' ' + q.give + ' → ' + resName(st, to) + ' ' + q.get });
+    return q;
+  }
+
+  /* ---------- 紀錄 ---------- */
+  function addLog(st, e) {
+    st.log.push({ day: st.day, lvl: e.lvl, type: e.type, text: e.text });
+    if (st.log.length > 300) st.log.splice(0, st.log.length - 300);
+  }
+
+  /* ---------- 存檔檢查 ---------- */
+  function check(st) {
+    var bad = [];
+    RES.forEach(function (k) { if (!(st.res[k] >= 0) || st.res[k] % 1) bad.push('資源 ' + k + '=' + st.res[k]); });
+    st.army.forEach(function (s) { if (!unitById(st, s.u)) bad.push('未知兵種 ' + s.u); if (!(s.n > 0) || s.n % 1) bad.push('兵數 ' + s.u + '=' + s.n); });
+    if (st.army.length > R().maxStacks) bad.push('部隊超過上限');
+    for (var t = 1; t <= 7; t++) { if (st.avail[t] < 0) bad.push('名額<0'); if (st.town.dwell[t].ext && !st.town.dwell[t].built) bad.push('擴建但未建成'); }
+    if (st.town.queue.length > R().buildSlots) bad.push('工地超過上限');
+    return bad;
+  }
+
+  G.ARK = G.ARK || {};
+  G.ARK.core = {
+    init: init, data: function () { return D; }, newGame: newGame, dateOf: dateOf,
+    fac: fac, unitById: unitById, unitOf: unitOf, resName: resName, RES: RES,
+    maxMana: maxMana, xpNeed: xpNeed, spellsFor: spellsFor,
+    buildInfo: buildInfo, listBuilds: listBuilds, startBuild: startBuild,
+    weeklyIncome: weeklyIncome, weeklyGrowth: weeklyGrowth, endDay: endDay,
+    priceOf: priceOf, maxRecruit: maxRecruit, recruit: recruit,
+    upgradeInfo: upgradeInfo, upgradeStack: upgradeStack, dismiss: dismiss,
+    tradeQuote: tradeQuote, trade: trade, check: check, clone: clone
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = G.ARK.core;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
+(function () {
+  'use strict';
+  var C = ARK.core, VERSION = 'M1 0.1.0';
+  C.init(window.ARK_DATA);
+  var KS = LTStore.create('arkanseth', {});
+  var KEY = 'save.cur';
+  var st = null, tab = 'home', app = document.getElementById('app');
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+  function costText(c) {
+    return C.RES.filter(function (k) { return c[k]; }).map(function (k) {
+      var lack = st && c[k] > st.res[k];
+      return '<span class="' + (lack ? 'bad' : '') + '">' + C.resName(st, k) + ' ' + fmt(c[k]) + '</span>';
+    }).join('　');
+  }
+  var toastT = 0;
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, 2600); }
+  function save() { KS.set(KEY, JSON.stringify(st)); }
+  function act(r, okMsg) { if (r && r.ok === false) { toast(r.err || r.reason || '無法執行'); return false; } save(); if (okMsg) toast(okMsg); render(); return true; }
+
+  KS.onError = function (e) { var b = $('#banner'); if (b) { b.style.display = 'block'; b.textContent = '存檔失敗（' + e.msg + '），請到「存檔」頁匯出 JSON 備份。'; } };
+
+  /* ---------- 新遊戲 ---------- */
+  function renderNew() {
+    var apt = Object.keys(C.data().rules.aptitude);
+    app.innerHTML =
+      '<div class="card" style="margin-top:16px"><h3>英雄名冊登記</h3>' +
+      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（陣營目前只開放天堂，其他陣營製作中。）</p>' +
+      '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
+      '<p>效忠的陣營<br><select id="nFac"><option value="heaven">天堂</option></select></p>' +
+      '<p>你比較擅長什麼？<br>' + apt.map(function (a, i) { return '<label class="opt"><input type="radio" name="apt" value="' + a + '"' + (i === 4 ? ' checked' : '') + '>' + a + '</label>'; }).join('') +
+      '<label class="opt"><input type="radio" name="apt" value="custom">我想自己分配</label></p>' +
+      '<p id="custom" style="display:none">攻擊 <input type="number" id="aAtk" min="0" max="4" value="3"> 防禦 <input type="number" id="aDef" min="0" max="4" value="3"> 魔力 <input type="number" id="aPow" min="0" max="4" value="2"> 知識 <input type="number" id="aKnow" min="0" max="4" value="2"><br><span class="dim">總和 10，單項不超過 4</span></p>' +
+      '<p>領地名稱（可以之後在劇情裡取）<br><input id="nTown" maxlength="10" placeholder="例：晨光鎮"></p>' +
+      '<button class="btn pri" id="nGo">宣誓登記</button></div>' +
+      '<div class="foot">阿爾坎瑟斯：異界領主 V2.0｜面板 ' + VERSION + '｜存檔：' + KS.mode + '</div>';
+    app.querySelectorAll('input[name=apt]').forEach(function (r) { r.onchange = function () { $('#custom').style.display = $('input[name=apt]:checked').value === 'custom' ? 'block' : 'none'; }; });
+    $('#nGo').onclick = function () {
+      var a = $('input[name=apt]:checked').value, o = { faction: $('#nFac').value, heroName: $('#nName').value.trim() || '無名', townName: $('#nTown').value.trim(), seed: Date.now() };
+      if (a === 'custom') o.attrs = { atk: +$('#aAtk').value, def: +$('#aDef').value, pow: +$('#aPow').value, know: +$('#aKnow').value };
+      else o.aptitude = a;
+      try { st = C.newGame(o); } catch (e) { toast(e.message); return; }
+      save(); tab = 'home'; render();
+    };
+  }
+
+  /* ---------- 共用框架 ---------- */
+  var TABS = [['home', '總覽'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
+  function frame(body) {
+    var d = C.dateOf(st.day), f = C.fac(st);
+    var resHtml = C.RES.map(function (k) { return '<span>' + C.resName(st, k) + ' <b>' + fmt(st.res[k]) + '</b></span>'; }).join('');
+    app.innerHTML =
+      '<div class="top"><div class="bar"><span class="date">' + d.label + '・' + d.season + '</span>' +
+      '<span>' + esc(st.town.name || '（未命名的領地）') + ' Lv' + st.town.main + '</span><span class="dim">' + f.name + '</span>' +
+      '<div class="res">' + resHtml + '</div></div>' +
+      '<div class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="banner" id="banner"></div>' + body +
+      '<div class="foot">面板 ' + VERSION + '｜存檔 ' + KS.mode + '｜修訂 ' + st.rev + '</div>' +
+      '<div class="endday"><button class="btn pri" id="endDay">結束今天 ▶</button></div>';
+    app.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); window.scrollTo(0, 0); }; });
+    $('#endDay').onclick = endDay;
+    if (KS.lastError) KS.onError(KS.lastError);
+  }
+
+  function endDay() {
+    var ev = C.endDay(st); save();
+    var show = ev.filter(function (e) { return e.lvl !== 'silent'; });
+    if (show.length) modal('<h3>' + C.dateOf(st.day).label + '</h3>' + show.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>');
+    else toast('進入' + C.dateOf(st.day).label);
+    render();
+  }
+  function modal(html) {
+    var m = $('#modal'); $('#modalBody').innerHTML = html; m.style.display = 'flex';
+    var ok = $('#mOk'); if (ok) ok.onclick = function () { m.style.display = 'none'; };
+  }
+
+  function nextHint() {
+    for (var t = 7; t >= 1; t--) if (st.avail[t] > 0 && C.maxRecruit(st, t, false) > 0) return ['有新兵可以招募：' + C.unitOf(st, t, false).name + ' ' + st.avail[t] + ' 名', 'recruit'];
+    if (!st.town.queue.length) {
+      var ok = C.listBuilds(st).filter(function (b) { return b.ok; });
+      if (ok.length) return ['工地空著，有 ' + ok.length + ' 項建築可以開工', 'town'];
+      return ['工地空著，但資源不夠蓋任何東西。可以到市場換資源，或結束今天等週結算', 'market'];
+    }
+    return ['工程進行中，結束今天讓時間往前走', null];
+  }
+
+  /* ---------- 各頁 ---------- */
+  function pageHome() {
+    var d = C.dateOf(st.day), inc = C.weeklyIncome(st), toWeek = 8 - d.dow, h = nextHint();
+    var q = st.town.queue.map(function (x) { return '<div class="row"><div class="main">' + esc(x.name) + '<div class="sub">剩 ' + x.left + ' 日（共 ' + x.days + ' 日）</div></div></div>'; }).join('') || '<div class="dim">工地空著</div>';
+    var army = st.army.map(function (s) { var u = C.unitById(st, s.u); return u.name + ' ×' + s.n; }).join('、');
+    return '<div class="card next"><h3>下一步</h3>' + esc(h[0]) + (h[1] ? ' <button class="btn" data-go="' + h[1] + '">前往</button>' : '') + '</div>' +
+      '<div class="card"><h3>本週</h3><div class="grid">' +
+      '<div class="stat"><div class="k">距週結算</div><div class="v">' + toWeek + ' 日</div></div>' +
+      C.RES.map(function (k) { return '<div class="stat"><div class="k">週產 ' + C.resName(st, k) + '</div><div class="v">+' + fmt(inc[k]) + '</div></div>'; }).join('') +
+      '</div></div>' +
+      '<div class="card"><h3>工地</h3>' + q + '</div>' +
+      '<div class="card"><h3>部隊</h3>' + esc(army) + '</div>';
+  }
+  function pageTown() {
+    var T = st.town, f = C.fac(st);
+    var built = '<div class="grid">' +
+      '<div class="stat"><div class="k">' + f.buildings.main.name + '</div><div class="v">Lv' + T.main + '</div></div>' +
+      '<div class="stat"><div class="k">伐木場</div><div class="v">Lv' + T.lumber + '</div></div>' +
+      '<div class="stat"><div class="k">礦場</div><div class="v">Lv' + T.mine + '</div></div>' +
+      '<div class="stat"><div class="k">' + f.buildings.refine.name + '</div><div class="v">Lv' + T.refine + '</div></div>' +
+      f.buildings.dwell.map(function (b) { var dw = T.dwell[b.tier]; return '<div class="stat"><div class="k">' + b.tier + '階 ' + b.name + '</div><div class="v ' + (dw.built ? 'good' : 'dim') + '">' + (dw.ext ? '已擴建' : dw.built ? '已建成' : '未建') + '</div></div>'; }).join('') +
+      '<div class="stat"><div class="k">' + f.buildings.special.name + '</div><div class="v ' + (T.special ? 'good' : 'dim') + '">' + (T.special ? '已建成' : '未建') + '</div></div>' +
+      '</div>';
+    var list = C.listBuilds(st).map(function (b) {
+      return '<div class="row"><div class="main">' + esc(b.name) + ' <span class="tag">' + b.days + ' 日</span><div class="sub">' + costText(b.cost) + '</div>' +
+        (b.reason ? '<div class="sub bad">' + esc(b.reason) + '</div>' : '') + '</div>' +
+        '<button class="btn pri" data-build="' + b.kind + ':' + b.tier + '"' + (b.ok ? '' : ' disabled') + '>開工</button></div>';
+    }).join('');
+    return '<div class="card"><h3>現有建築</h3>' + built + '</div><div class="card"><h3>可以蓋的建築</h3><div class="sub dim">工地一次只能蓋一件；開工時就扣資源。</div>' + list + '</div>';
+  }
+  function pageRecruit() {
+    var f = C.fac(st), rows = '';
+    for (var t = 1; t <= 7; t++) {
+      var dw = st.town.dwell[t], g = C.weeklyGrowth(st, t);
+      [false, true].forEach(function (up) {
+        var u = C.unitOf(st, t, up), p = C.priceOf(t, up);
+        var can = dw.built && (!up || dw.ext), max = can ? C.maxRecruit(st, t, up) : 0;
+        var why = !dw.built ? '需要' + f.buildings.dwell[t - 1].name : up && !dw.ext ? '需要' + f.buildings.dwell[t - 1].ext : '';
+        rows += '<div class="row"><div class="main">' + t + '階 ' + u.name + (up ? ' <span class="tag">升級</span>' : '') +
+          '<div class="sub">每隻 ' + costText(p) + '｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div>' +
+          (why ? '<div class="sub dim">' + why + '</div>' : (up ? '' : '<div class="sub">名額 ' + st.avail[t] + '（每週 +' + g + '）</div>')) + '</div>' +
+          (can ? '<input type="number" min="1" max="' + max + '" value="' + max + '" id="rq' + t + up + '"><button class="btn pri" data-rec="' + t + ':' + (up ? 1 : 0) + '"' + (max ? '' : ' disabled') + '>招募</button>' : '') + '</div>';
+      });
+    }
+    return '<div class="card"><h3>招募</h3><div class="sub dim">基本與升級兵種共用同一階的名額。名額每週結算時增加，沒用完會累積。</div>' + rows + '</div>';
+  }
+  function abilText(u) {
+    var a = u.abil, o = [];
+    if (a.shots) o.push('遠程' + a.shots + '發'); if (a.doubleShot) o.push('連射'); if (a.fly) o.push('飛行');
+    if (a.retal === 2) o.push('反擊兩次'); if (a.retal === 'inf') o.push('無限反擊'); if (a.defendX2) o.push('防禦姿態加倍');
+    if (a.heal) o.push('治療' + a.heal); if (a.noMeleePenalty) o.push('近戰無懲罰'); if (a.charge) o.push('衝鋒'); if (a.resurrect) o.push('復活');
+    if (a.vsTag) o.push('克制亡靈與惡魔');
+    return o.length ? '｜' + o.join('、') : '';
+  }
+  function pageArmy() {
+    var rows = st.army.map(function (s, i) {
+      var u = C.unitById(st, s.u), ui = C.upgradeInfo(st, i);
+      var upBtn = ui && ui.to ? '<button class="btn" data-up="' + i + '"' + (ui.ok ? '' : ' disabled') + '>升級→' + ui.to.name + '（每隻 ' + costText(ui.per) + '）</button>' : ui && ui.reason ? '<span class="sub dim">' + esc(ui.reason) + '</span>' : '';
+      return '<div class="row"><div class="main">' + u.name + ' ×' + s.n + '<div class="sub">' + u.tier + '階｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div><div style="margin-top:4px">' + upBtn + '</div></div>' +
+        '<button class="btn" data-dis="' + i + '">遣散</button></div>';
+    }).join('');
+    return '<div class="card"><h3>部隊（' + st.army.length + '/7 隊）</h3>' + rows + '</div>';
+  }
+  function pageHero() {
+    var h = st.hero, sp = C.data().spells;
+    return '<div class="card"><h3>' + esc(h.name) + '</h3><div class="grid">' +
+      '<div class="stat"><div class="k">等級</div><div class="v">' + h.lv + '</div></div>' +
+      '<div class="stat"><div class="k">經驗</div><div class="v">' + h.xp + '/' + C.xpNeed(h.lv) + '</div></div>' +
+      '<div class="stat"><div class="k">法力</div><div class="v">' + h.mana + '/' + C.maxMana(h) + '</div></div>' +
+      '<div class="stat"><div class="k">攻擊</div><div class="v">' + h.atk + '</div></div>' +
+      '<div class="stat"><div class="k">防禦</div><div class="v">' + h.def + '</div></div>' +
+      '<div class="stat"><div class="k">魔力</div><div class="v">' + h.pow + '</div></div>' +
+      '<div class="stat"><div class="k">知識</div><div class="v">' + h.know + '</div></div></div></div>' +
+      '<div class="card"><h3>法術書</h3>' + C.fac(st).spells.map(function (id, i) {
+        var s = sp[id], have = h.spells.indexOf(id) >= 0, need = C.data().rules.spellUnlock[i];
+        return '<div class="row"><div class="main">' + s.name + ' <span class="tag">法力 ' + s.cost + '</span><div class="sub">' + esc(s.desc) + '</div></div><span class="' + (have ? 'good' : 'dim') + '">' + (have ? '已習得' : need + ' 級解鎖') + '</span></div>';
+      }).join('') + '<div class="sub dim">法術在戰鬥中施放（戰棋於 M2 加入）。</div></div>' +
+      '<div class="card"><h3>技能、裝備</h3><div class="dim">M3 加入。</div></div>';
+  }
+  function pageMarket() {
+    var opts = C.RES.map(function (k) { return '<option value="' + k + '">' + C.resName(st, k) + '</option>'; }).join('');
+    return '<div class="card"><h3>市場</h3><div class="sub dim">匯率：1 礦石＝2 木材＝5 金幣。' + C.resName(st, 'rare') + '只能賣，1 單位＝20 金幣；買稀有資源要到三界埠。</div>' +
+      '<p>拿出 <input type="number" id="mAmt" min="1" value="10"> <select id="mFrom">' + opts + '</select> 換成 <select id="mTo">' + opts + '</select></p>' +
+      '<p id="mQuote" class="dim"></p><button class="btn pri" id="mGo">交換</button></div>';
+  }
+  function pageLog() {
+    return '<div class="card log"><h3>紀錄</h3>' + st.log.slice().reverse().slice(0, 120).map(function (e) {
+      return '<div><span class="dim">' + C.dateOf(e.day).label + '</span>　' + esc(e.text) + '</div>';
+    }).join('') + '</div>';
+  }
+  function pageSys() {
+    return '<div class="card"><h3>存檔</h3><p class="dim">存檔模式：' + KS.mode + '。每次操作自動存檔。換裝置前請先匯出。</p>' +
+      '<button class="btn" id="sExp">匯出 JSON</button> <label class="btn">匯入 JSON<input type="file" id="sImp" accept=".json" style="display:none"></label> ' +
+      '<button class="btn" id="sNew" style="border-color:var(--bad)">重新開始</button></div>';
+  }
+
+  /* ---------- 渲染與事件 ---------- */
+  function render() {
+    if (!st) return renderNew();
+    var P = { home: pageHome, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
+    frame(P());
+    app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { tab = b.dataset.go; render(); }; });
+    app.querySelectorAll('[data-build]').forEach(function (b) {
+      b.onclick = function () { var p = b.dataset.build.split(':'); var r = C.startBuild(st, p[0], +p[1] || 0); act(r, r.ok ? '開工：' + r.info.name : null); };
+    });
+    app.querySelectorAll('[data-rec]').forEach(function (b) {
+      b.onclick = function () { var p = b.dataset.rec.split(':'), t = +p[0], up = p[1] === '1'; var n = +$('#rq' + t + up).value; var r = C.recruit(st, t, up, n); act(r, r.ok ? '招募 ' + r.unit.name + '×' + n : null); };
+    });
+    app.querySelectorAll('[data-up]').forEach(function (b) {
+      b.onclick = function () { var i = +b.dataset.up, ui = C.upgradeInfo(st, i); var n = prompt('要升級幾隻？（最多 ' + ui.max + '）', ui.max); if (n === null) return; act(C.upgradeStack(st, i, +n), '升級完成'); };
+    });
+    app.querySelectorAll('[data-dis]').forEach(function (b) {
+      b.onclick = function () { var i = +b.dataset.dis, s = st.army[i]; var n = prompt('遣散幾隻？遣散後不會退錢。（最多 ' + s.n + '）', ''); if (!n) return; act(C.dismiss(st, i, +n), '已遣散'); };
+    });
+    if (tab === 'market') {
+      var upd = function () { var q = C.tradeQuote(st, $('#mFrom').value, $('#mTo').value, +$('#mAmt').value); $('#mQuote').textContent = q.ok ? '可換到 ' + fmt(q.get) + ' ' + C.resName(st, $('#mTo').value) : q.err; };
+      $('#mTo').value = 'wood'; ['#mAmt', '#mFrom', '#mTo'].forEach(function (s) { $(s).oninput = upd; }); upd();
+      $('#mGo').onclick = function () { var r = C.trade(st, $('#mFrom').value, $('#mTo').value, +$('#mAmt').value); act(r, r.ok ? '交換完成' : null); };
+    }
+    if (tab === 'sys') {
+      $('#sExp').onclick = function () {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' }));
+        a.download = 'arkanseth_' + (st.hero.name || 'save') + '_d' + st.day + '.json'; a.click();
+      };
+      $('#sImp').onchange = function (e) {
+        var f = e.target.files[0]; if (!f) return; var rd = new FileReader();
+        rd.onload = function () {
+          try { var o = JSON.parse(rd.result); if (o.schema !== 'ark.save.v1') throw new Error('不是阿爾坎瑟斯 V2 的存檔'); var bad = C.check(o); if (bad.length) throw new Error('存檔內容有誤：' + bad[0]); st = o; save(); tab = 'home'; render(); toast('匯入完成'); }
+          catch (x) { toast(x.message); }
+        }; rd.readAsText(f);
+      };
+      $('#sNew').onclick = function () { if (confirm('確定重新開始？目前進度會被清除（建議先匯出）。')) { st = null; KS.del(KEY); render(); } };
+    }
+  }
+
+  KS.ready.then(function () {
+    var raw = KS.get(KEY);
+    if (raw) { try { st = JSON.parse(raw); if (C.check(st).length) throw 0; } catch (e) { KS.set('save.broken.' + Date.now(), raw); st = null; toast('存檔讀取失敗，已另存一份備份，請重新登記'); } }
+    render();
+    window.__ark = { get st() { return st; }, KS: KS, C: C };
+  });
+})();
+</script>
+</body>
+</html>

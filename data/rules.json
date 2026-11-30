@@ -1,0 +1,166 @@
+{
+  "schema": "ark.rules.v1",
+  "_note": "數字來源：世界書規則 05、33、36、37、43、44、53；2026-11-30 依作者目標（天使之門約第 90 天）重新調整收入、建築成本與工期，見總規格 v0.3 第 15 節",
+  "start": {
+    "res": {
+      "gold": 500,
+      "wood": 200,
+      "ore": 200,
+      "rare": 50
+    },
+    "main": 1,
+    "lumber": 1,
+    "mine": 1,
+    "refine": 0,
+    "dwell": [
+      1
+    ],
+    "army": [
+      {
+        "tier": 1,
+        "n": 20
+      }
+    ],
+    "attrTotal": 10,
+    "attrMax": 4
+  },
+  "aptitude": {
+    "衝鋒陷陣": {
+      "atk": 4,
+      "def": 3,
+      "pow": 1,
+      "know": 2
+    },
+    "固守城池": {
+      "atk": 2,
+      "def": 4,
+      "pow": 1,
+      "know": 3
+    },
+    "奧術鑽研": {
+      "atk": 1,
+      "def": 2,
+      "pow": 4,
+      "know": 3
+    },
+    "運籌帷幄": {
+      "atk": 2,
+      "def": 2,
+      "pow": 2,
+      "know": 4
+    },
+    "均衡發展": {
+      "atk": 3,
+      "def": 3,
+      "pow": 2,
+      "know": 2
+    }
+  },
+  "income": {
+    "goldBase": 2500,
+    "goldPerMain": 500,
+    "woodPerLumber": 300,
+    "orePerMine": 300,
+    "rareBase": 50,
+    "rarePerRefine": 25
+  },
+  "cost": {
+    "main": {
+      "gold": 500,
+      "wood": 100,
+      "ore": 100,
+      "rare": 10,
+      "days": 1,
+      "max": 20
+    },
+    "dwell": {
+      "gold": 200,
+      "wood": 40,
+      "ore": 40,
+      "rare": 4,
+      "daysBase": 1,
+      "daysPerTier": 1,
+      "mainReq": "N"
+    },
+    "ext": {
+      "ratio": 0.5
+    },
+    "lumber": {
+      "gold": 200,
+      "ore": 100,
+      "days": 1,
+      "max": 10
+    },
+    "mine": {
+      "gold": 200,
+      "wood": 100,
+      "days": 1,
+      "max": 10
+    },
+    "refine": {
+      "gold": 200,
+      "wood": 100,
+      "ore": 100,
+      "days": 1,
+      "max": 10
+    },
+    "special": {
+      "gold": 1000,
+      "wood": 300,
+      "ore": 300,
+      "rare": 100,
+      "days": 5,
+      "mainReq": 5
+    }
+  },
+  "buildSlots": 1,
+  "recruit": {
+    "gold": [
+      15,
+      30,
+      60,
+      100,
+      180,
+      300,
+      600
+    ],
+    "rare": [
+      0,
+      0,
+      0,
+      1,
+      2,
+      4,
+      8
+    ],
+    "weekly": [
+      10,
+      8,
+      6,
+      4,
+      3,
+      2,
+      1
+    ],
+    "extMult": 1.5,
+    "upMult": 1.3
+  },
+  "market": {
+    "orePerUnit": 5,
+    "woodPerUnit": 2.5,
+    "rareSell": 20,
+    "rareBuy": 40
+  },
+  "mana": {
+    "perKnow": 10,
+    "perLevel": 5,
+    "dailyRegen": 0.2
+  },
+  "spellUnlock": [
+    1,
+    15,
+    25
+  ],
+  "xpPerLevel": 100,
+  "maxStacks": 7
+}
