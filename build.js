@@ -7,6 +7,8 @@ let html = R('src/template.html');
 const put = (mark, code) => { if (!html.includes(mark)) throw new Error('找不到 ' + mark); html = html.split(mark).join(code.replace(/<\/script/gi, '<\\/script')); };
 put('/*__DATA__*/', 'window.ARK_DATA=' + JSON.stringify(data) + ';');
 put('/*__LTSTORE__*/', R('src/lt-store.js'));
+put('/*__BATTLE__*/', R('src/battle.js'));
+put('/*__WORLD__*/', R('src/world.js'));
 put('/*__CORE__*/', R('src/core.js'));
 put('/*__UI__*/', R('src/ui.js'));
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);

@@ -1,0 +1,18 @@
+{
+  "schema": "ark.skills.v1",
+  "_note": "規則 30：每 5 級 1 技能點，四類擇一習得，習得後不可更換。數值【草案值】。",
+  "skills": [
+    { "id": "sk_initiative", "cat": "戰術", "name": "先發制人", "desc": "全軍速度 +1", "eff": { "speed": 1 } },
+    { "id": "sk_morale", "cat": "戰術", "name": "士氣鼓舞", "desc": "全軍士氣 +1（有機率多動一次）", "eff": { "morale": 1 } },
+    { "id": "sk_command", "cat": "戰術", "name": "戰陣指揮", "desc": "英雄攻擊 +2", "eff": { "atk": 2 } },
+    { "id": "sk_muster", "cat": "領導", "name": "統御擴增", "desc": "每週新兵名額 +25%", "eff": { "growthMult": 0.25 } },
+    { "id": "sk_discount", "cat": "領導", "name": "招募折扣", "desc": "招募與升級兵種的金幣 −15%", "eff": { "recruitDiscount": 0.15 } },
+    { "id": "sk_logistics", "cat": "領導", "name": "後勤調度", "desc": "每段行軍天數 −1（最少 1 日）", "eff": { "travelMinus": 1 } },
+    { "id": "sk_mastery", "cat": "魔法親和", "name": "學派精通", "desc": "主修學派法術威力 +30%", "eff": { "spellPowMult": 0.3 } },
+    { "id": "sk_wellspring", "cat": "魔法親和", "name": "法力泉湧", "desc": "法力上限 +30%，野外每日回復改為 40%", "eff": { "manaMult": 0.3, "regen": 0.4 } },
+    { "id": "sk_thrift", "cat": "魔法親和", "name": "節約施法", "desc": "所有法術法力消耗 −25%", "eff": { "spellCost": 0.25 } },
+    { "id": "sk_retreat", "cat": "生存", "name": "戰場撤退", "desc": "撤退成功率 +20%", "eff": { "flee": 0.2 } },
+    { "id": "sk_guard", "cat": "生存", "name": "傷害減免", "desc": "全軍受到的傷害 −10%", "eff": { "dmgTaken": 0.1 } },
+    { "id": "sk_firstaid", "cat": "生存", "name": "戰地急救", "desc": "打贏後救回各隊陣亡者的 15%", "eff": { "firstAid": 0.15 } }
+  ]
+}

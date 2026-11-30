@@ -6,7 +6,6 @@ const { core: C, data: DATA } = loadCore();
 // 覆寫規則做試算：OV='{"income":{"goldPerMain":400}}' node ...
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])){a[k]=a[k]||{};merge(a[k],b[k]);}else a[k]=b[k];}}
 if (process.env.OV) merge(DATA.rules, JSON.parse(process.env.OV));
-// MAP=1：粗估地圖收入（第2週起佔 1 個金礦、第4週起再加伐木場與礦坑、第6週起聖銀精煉點）
 const MAP = !!process.env.MAP;
 const WEEKS = +process.argv[2] || 52, MODE = process.argv[3] || 'greedy';
 
@@ -69,7 +68,8 @@ const firstBuilt = {}, rows = [];
 for (let d = 1; d <= WEEKS * 7; d++) {
   tryBuild(s);
   if (!process.env.NORECRUIT && (MODE === 'army' || d > 7 * 2)) recruitAll(s);
-  if (MAP && s.day % 7 === 0) { const w = s.day / 7; if (w >= 2) s.res.gold += 150; if (w >= 4) { s.res.wood += 100; s.res.ore += 100; } if (w >= 6) s.res.rare += 15; }
+  // MAP=1：照中央平原地圖的預定週數佔領據點（第1週伐木場、礦坑；第2週東坡金礦；第4週聖銀精煉點；第7週舊王道金礦）
+  if (MAP && s.day % 7 === 0) { const w = s.day / 7, mi = DATA.map.mineIncome; if (w >= 1) { s.res.wood += mi.wood; s.res.ore += mi.ore; } if (w >= 2) s.res.gold += mi.gold; if (w >= 4) s.res.rare += mi.rare; if (w >= 7) s.res.gold += mi.gold; }
   C.endDay(s);
   for (let t = 1; t <= 7; t++) if (s.town.dwell[t].built && !firstBuilt[t]) firstBuilt[t] = s.day - 1;
   if (process.env.TRACE && d <= +process.env.TRACE) console.log(d, 'Lv'+s.town.main, 'q:'+s.town.queue.map(q=>q.name+'/'+q.left).join(','), JSON.stringify(s.res), 'L'+s.town.lumber+'M'+s.town.mine+'R'+s.town.refine);

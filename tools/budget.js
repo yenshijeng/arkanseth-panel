@@ -43,6 +43,11 @@ function run(verbose) {
       rows.push([f.name, u.tier, u.name, p.toFixed(0), r.toFixed(2), note]);
     }
   }
+  for (const u of (data.neutrals && data.neutrals.units) || []) {
+    const r = power(u) / target(u.tier); let note = '';
+    if (r < 0.85 || r > 1.15) { note = '超出 ±15%'; issues.push(`中立 ${u.name} ${r.toFixed(2)}`); }
+    rows.push(['中立', u.tier, u.name, power(u).toFixed(0), r.toFixed(2), note]);
+  }
   if (verbose) { console.log('陣營\t階\t兵種\t強度\t/目標\t備註'); rows.forEach(r => console.log(r.join('\t'))); }
   return issues;
 }

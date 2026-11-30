@@ -1,0 +1,390 @@
+/* 阿爾坎瑟斯 V2.0 — 六角格戰棋引擎（M2）
+ * 純資料＋純函式；戰鬥狀態可整包 JSON 存檔、讀檔續打。
+ * 戰場 11 欄 × 9 列，尖頂六角格，奇數列往右錯半格（odd-r）。進攻方在第 0 欄，防守方在第 10 欄。
+ * 規則來源：總規格 v0.3 第 5、6 節；撤退照世界書規則 42。
+ */
+(function (G) {
+  'use strict';
+  var COLS = 11, ROWS = 9;
+
+  /* ---------- 亂數（可存檔） ---------- */
+  function rnd(b) {
+    var t = (b.rng = (b.rng + 0x6D2B79F5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function rint(b, lo, hi) { return lo + Math.floor(rnd(b) * (hi - lo + 1)); }
+
+  /* ---------- 六角格 ---------- */
+  function key(c, r) { return c + ',' + r; }
+  function inside(c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; }
+  function toCube(c, r) { var x = c - (r - (r & 1)) / 2, z = r; return [x, -x - z, z]; }
+  function dist(a, b) {
+    var p = toCube(a.c, a.r), q = toCube(b.c, b.r);
+    return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
+  }
+  var DIR_EVEN = [[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
+  var DIR_ODD = [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]];
+  function neighbors(c, r) {
+    var d = (r & 1) ? DIR_ODD : DIR_EVEN, o = [];
+    for (var i = 0; i < 6; i++) { var nc = c + d[i][0], nr = r + d[i][1]; if (inside(nc, nr)) o.push({ c: nc, r: nr }); }
+    return o;
+  }
+
+  /* ---------- 建立戰鬥 ---------- */
+  var DEPLOY_ROWS = [4, 2, 6, 0, 8, 1, 7, 3, 5];
+  function snap(def, extraVs) {
+    var vs = {};
+    function add(o) { if (o) for (var k in o) vs[k] = (vs[k] || 0) + o[k]; }
+    add(def.abil && def.abil.vsTag); add(extraVs);
+    return { uid: def.id, name: def.name, tier: def.tier, up: !!def.up, atk: def.atk, def: def.def, dmg: def.dmg.slice(), hp: def.hp, spd: def.spd, tags: (def.tags || []).slice(), abil: JSON.parse(JSON.stringify(def.abil || {})), vs: vs };
+  }
+  /* side: { name, stacks:[{def(兵種資料), n, traitVs}], hero:{atk,def,pow,know,mana,spells:[spell物件...]}|null } */
+  function create(o) {
+    var b = {
+      schema: 'ark.battle.v1', rng: (o.seed >>> 0) || 1, round: 1, units: [], obstacles: [], log: [],
+      heroes: [null, null], cast: [false, false], fleeFails: 0, fleeBase: o.fleeBase == null ? 0.5 : o.fleeBase,
+      queue: [], waitQ: [], active: null, over: null, terrain: o.terrain || 'plain', names: [o.attacker.name || '我方', o.defender.name || '敵方']
+    };
+    [o.attacker, o.defender].forEach(function (side, s) {
+      var rows = DEPLOY_ROWS.slice(0, side.stacks.length).sort(function (a, b) { return a - b; });
+      side.stacks.forEach(function (st, i) {
+        var u = snap(st.def, st.traitVs);
+        u.id = 's' + s + '_' + i; u.side = s; u.n = st.n; u.n0 = st.n; u.top = u.hp;
+        u.pos = { c: s === 0 ? 0 : COLS - 1, r: rows[i] };
+        u.spd += st.spdBonus || 0;
+        u.shots = u.abil.shots || 0; u.retal = 0; u.defending = false; u.waited = false; u.resUsed = false; u.morale = st.morale || 0;
+        u.src = st.src == null ? i : st.src;
+        b.units.push(u);
+      });
+      if (side.hero) b.heroes[s] = JSON.parse(JSON.stringify(side.hero));
+    });
+    var nObs = o.obstacles == null ? rint(b, 0, 4) : o.obstacles;
+    var tries = 0;
+    while (b.obstacles.length < nObs && tries++ < 50) {
+      var c = rint(b, 2, COLS - 3), r = rint(b, 0, ROWS - 1), k = key(c, r);
+      if (b.obstacles.indexOf(k) < 0) b.obstacles.push(k);
+    }
+    log(b, '戰鬥開始');
+    startRound(b);
+    return b;
+  }
+
+  function log(b, t) { b.log.push('[' + b.round + '] ' + t); if (b.log.length > 200) b.log.shift(); }
+  function alive(b, side) { return b.units.filter(function (u) { return u.n > 0 && (side == null || u.side === side); }); }
+  function unit(b, id) { for (var i = 0; i < b.units.length; i++) if (b.units[i].id === id) return b.units[i]; return null; }
+  function at(b, c, r) { for (var i = 0; i < b.units.length; i++) { var u = b.units[i]; if (u.n > 0 && u.pos.c === c && u.pos.r === r) return u; } return null; }
+  function blocked(b, c, r, self) { if (b.obstacles.indexOf(key(c, r)) >= 0) return true; var u = at(b, c, r); return !!u && u !== self; }
+
+  /* ---------- 回合順序 ---------- */
+  function retalOf(u) { return u.abil.retal === 'inf' ? 99 : u.abil.retal === 2 ? 2 : 1; }
+  function startRound(b) {
+    b.cast = [false, false];
+    b.units.forEach(function (u) { if (u.n > 0) { u.retal = retalOf(u); u.waited = false; u.acted = false; } });
+    b.queue = alive(b).sort(function (x, y) { return y.spd - x.spd || x.side - y.side || (x.id < y.id ? -1 : 1); }).map(function (u) { return u.id; });
+    b.waitQ = [];
+    next(b);
+  }
+  function next(b) {
+    if (b.over) return;
+    if (checkEnd(b)) return;
+    while (true) {
+      var id = b.queue.length ? b.queue.shift() : b.waitQ.length ? b.waitQ.shift() : null;
+      if (id === null) { b.round++; return startRound(b); }
+      var u = unit(b, id);
+      if (u && u.n > 0 && !u.acted) {
+        u.defending = false; b.active = u.id;
+        // 士氣（v1 天堂全 0）：低士氣有機率停一回合
+        if (u.morale < 0 && rnd(b) < -u.morale * 0.04) { log(b, u.name + ' 士氣低落，愣在原地'); u.acted = true; continue; }
+        return;
+      }
+    }
+  }
+  function endTurn(b, u, extra) {
+    u.acted = true;
+    if (!extra && u.morale > 0 && u.n > 0 && rnd(b) < u.morale * 0.04 && !checkEnd(b)) { u.acted = false; log(b, u.name + ' 士氣高昂，再動一次'); return; }
+    b.active = null; next(b);
+  }
+  function checkEnd(b) {
+    if (b.over) return true;
+    var a = alive(b, 0).length, d = alive(b, 1).length;
+    if (a && d) return false;
+    b.over = { winner: a ? 0 : 1, reason: 'wipe' }; b.active = null;
+    log(b, (a ? b.names[0] : b.names[1]) + ' 獲勝');
+    return true;
+  }
+
+  /* ---------- 移動 ---------- */
+  function reachable(b, u) {
+    var out = {}, start = key(u.pos.c, u.pos.r);
+    if (u.abil.fly) {
+      for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) {
+        var d = dist(u.pos, { c: c, r: r });
+        if (d > 0 && d <= u.spd && !blocked(b, c, r, u)) out[key(c, r)] = { c: c, r: r, cost: d };
+      }
+      return out;
+    }
+    var frontier = [{ c: u.pos.c, r: u.pos.r, cost: 0 }], seen = {}; seen[start] = 0;
+    while (frontier.length) {
+      var cur = frontier.shift();
+      if (cur.cost >= u.spd) continue;
+      neighbors(cur.c, cur.r).forEach(function (n) {
+        var k = key(n.c, n.r);
+        if (seen[k] !== undefined || blocked(b, n.c, n.r, u)) return;
+        seen[k] = cur.cost + 1; out[k] = { c: n.c, r: n.r, cost: cur.cost + 1 }; frontier.push(out[k]);
+      });
+    }
+    return out;
+  }
+  function adjEnemy(b, u, pos) {
+    pos = pos || u.pos;
+    return neighbors(pos.c, pos.r).some(function (n) { var e = at(b, n.c, n.r); return e && e.side !== u.side; });
+  }
+  function canShoot(b, u) { return u.shots > 0 && !adjEnemy(b, u); }
+
+  /* 可攻擊目標：{ targetId: [可站的格子…] }（近戰）；遠程則回傳 shoot 清單 */
+  function options(b, u) {
+    u = u || unit(b, b.active);
+    var reach = reachable(b, u), melee = {}, shoot = [];
+    var spots = [{ c: u.pos.c, r: u.pos.r, cost: 0 }];
+    for (var k in reach) spots.push(reach[k]);
+    alive(b).forEach(function (e) {
+      if (e.side === u.side) return;
+      var list = spots.filter(function (s) { return dist(s, e.pos) === 1; });
+      if (list.length) melee[e.id] = list;
+      if (canShoot(b, u)) shoot.push(e.id);
+    });
+    var heal = [];
+    if (u.abil.heal) heal = alive(b, u.side).filter(function (a) { return a.id !== u.id && a.top < a.hp; }).map(function (a) { return a.id; });
+    var res = [];
+    if (u.abil.resurrect && !u.resUsed) res = alive(b, u.side).filter(function (a) { return a.n < a.n0 && a.id !== u.id; }).map(function (a) { return a.id; });
+    return { reach: reach, melee: melee, shoot: shoot, heal: heal, res: res };
+  }
+
+  /* ---------- 傷害 ---------- */
+  function heroOf(b, side) { return b.heroes[side]; }
+  function calcDamage(b, a, d, o) {
+    o = o || {};
+    var n = a.n, lo = a.dmg[0], hi = a.dmg[1], base = 0;
+    if (o.avg) base = n * (lo + hi) / 2;
+    else if (n <= 10) for (var i = 0; i < n; i++) base += rint(b, lo, hi);
+    else { var s = 0; for (var j = 0; j < 10; j++) s += rint(b, lo, hi); base = s / 10 * n; }
+    var ha = heroOf(b, a.side), hd = heroOf(b, d.side);
+    var A = a.atk + (ha ? ha.atk : 0), D = d.def + (hd ? hd.def : 0);
+    if (d.defending) D = Math.ceil(D * (d.abil.defendX2 ? 1.4 : 1.2));
+    var m = A >= D ? Math.min(3, 1 + 0.05 * (A - D)) : Math.max(0.3, 1 - 0.025 * (D - A));
+    var bonus = 0; d.tags.forEach(function (t) { if (a.vs[t]) bonus += a.vs[t]; });
+    m *= 1 + bonus;
+    if (o.charge) m *= 1 + a.abil.charge * o.charge;
+    if (o.ranged && o.far) m *= 0.5;
+    if (o.meleeByShooter && !a.abil.noMeleePenalty) m *= 0.5;
+    if (hd && hd.dmgTaken) m *= 1 - hd.dmgTaken;
+    return Math.max(1, Math.round(base * m));
+  }
+  function applyDamage(b, d, dmg) {
+    var total = (d.n - 1) * d.hp + d.top, before = d.n;
+    total = Math.max(0, total - dmg);
+    if (total === 0) { d.n = 0; d.top = 0; }
+    else { d.n = Math.ceil(total / d.hp); d.top = total - (d.n - 1) * d.hp; }
+    return before - d.n;
+  }
+  function strike(b, a, d, o) {
+    var dmg = calcDamage(b, a, d, o), killed = applyDamage(b, d, dmg);
+    log(b, a.name + (o.ranged ? ' 射擊 ' : o.retal ? ' 反擊 ' : ' 攻擊 ') + d.name + '：傷害 ' + dmg + '，擊殺 ' + killed + (d.n ? '' : '（全滅）'));
+    return { dmg: dmg, killed: killed };
+  }
+
+  /* ---------- 行動 ---------- */
+  function err(m) { return { ok: false, err: m }; }
+  function act(b, a) {
+    if (b.over) return err('戰鬥已結束');
+    if (a.type === 'cast') return cast(b, a);
+    if (a.type === 'flee') return flee(b);
+    var u = unit(b, b.active); if (!u) return err('現在沒有可行動的部隊');
+    var op = options(b, u);
+    switch (a.type) {
+      case 'move': {
+        var dest = op.reach[key(a.to.c, a.to.r)]; if (!dest) return err('到不了那一格');
+        u.pos = { c: dest.c, r: dest.r }; log(b, u.name + ' 移動'); endTurn(b, u); return { ok: true };
+      }
+      case 'attack': {
+        var t = unit(b, a.target), spots = op.melee[a.target]; if (!t || !spots) return err('打不到這個目標');
+        var from = a.from ? spots.filter(function (s) { return s.c === a.from.c && s.r === a.from.r; })[0] : null;
+        if (!from) from = spots.slice().sort(function (x, y) { return x.cost - y.cost; })[0];
+        var moved = from.cost || 0;
+        u.pos = { c: from.c, r: from.r };
+        var meleeShooter = u.abil.shots > 0;
+        strike(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: meleeShooter });
+        if (t.n > 0 && t.retal > 0) { t.retal--; strike(b, t, u, { retal: true, meleeByShooter: t.abil.shots > 0 }); }
+        endTurn(b, u); return { ok: true };
+      }
+      case 'shoot': {
+        var s = unit(b, a.target); if (!s || op.shoot.indexOf(a.target) < 0) return err('不能射擊這個目標');
+        var times = u.abil.doubleShot ? 2 : 1;
+        for (var i = 0; i < times && s.n > 0 && u.shots > 0; i++) { u.shots--; strike(b, u, s, { ranged: true, far: dist(u.pos, s.pos) > 6 }); }
+        endTurn(b, u); return { ok: true };
+      }
+      case 'heal': {
+        var h = unit(b, a.target); if (!h || op.heal.indexOf(a.target) < 0) return err('不能治療這個目標');
+        var amt = u.abil.heal * u.n, cap = h.hp - h.top, got = Math.min(amt, cap);
+        h.top += got; log(b, u.name + ' 治療 ' + h.name + '：回復 ' + got); endTurn(b, u); return { ok: true };
+      }
+      case 'resurrect': {
+        var rt = unit(b, a.target); if (!rt || op.res.indexOf(a.target) < 0) return err('不能復活這個目標');
+        var back = revive(rt, u.abil.resurrect * u.n); u.resUsed = true;
+        log(b, u.name + ' 復活 ' + rt.name + ' ' + back + ' 名'); endTurn(b, u); return { ok: true };
+      }
+      case 'defend': u.defending = true; log(b, u.name + ' 防禦'); endTurn(b, u); return { ok: true };
+      case 'wait':
+        if (u.waited) return err('這回合已經等待過');
+        u.waited = true; b.waitQ.push(u.id);
+        b.waitQ.sort(function (x, y) { return unit(b, x).spd - unit(b, y).spd; });
+        log(b, u.name + ' 等待'); b.active = null; next(b); return { ok: true };
+    }
+    return err('未知行動');
+  }
+  function revive(t, hpAmt) {
+    var total = (t.n - 1) * t.hp + t.top + hpAmt, max = t.n0 * t.hp, before = t.n;
+    total = Math.min(total, max);
+    t.n = Math.ceil(total / t.hp); t.top = total - (t.n - 1) * t.hp;
+    return t.n - before;
+  }
+
+  /* ---------- 英雄施法（每回合一次，不佔部隊行動） ---------- */
+  function spellTargets(b, side, sp) {
+    if (sp.target === 'enemy') return alive(b, 1 - side).map(function (u) { return u.id; });
+    if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp); }).map(function (u) { return u.id; });
+    return ['all'];
+  }
+  function cast(b, a) {
+    var u = unit(b, b.active); if (!u) return err('現在沒有可行動的部隊');
+    var side = u.side, h = heroOf(b, side); if (!h) return err('沒有英雄');
+    if (b.cast[side]) return err('這回合已經施過法');
+    var sp = (h.spells || []).filter(function (s) { return s.id === a.spell; })[0]; if (!sp) return err('不會這個法術');
+    if (h.mana < sp.cost) return err('法力不足');
+    var amt = sp.base + sp.perPow * h.pow, t;
+    if (sp.kind === 'damage') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
+      var dmg = Math.round(amt * (1 + bonus)), k = applyDamage(b, t, dmg);
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dmg + '，擊殺 ' + k);
+    } else if (sp.kind === 'heal') {
+      alive(b, side).forEach(function (x) { x.top = Math.min(x.hp, x.top + amt); });
+      log(b, '英雄施放「' + sp.name + '」：全軍每隊回復 ' + amt);
+    } else if (sp.kind === 'resurrect') {
+      t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
+      if (t.n === 0) { t.n = 1; t.top = 1; amt -= 1; }
+      var back = revive(t, amt); log(b, '英雄施放「' + sp.name + '」→ ' + t.name + ' 復活 ' + back + ' 名');
+    }
+    h.mana -= sp.cost; b.cast[side] = true;
+    checkEnd(b);
+    return { ok: true };
+  }
+
+  /* ---------- 撤退（規則 42） ---------- */
+  function fleeChance(b) { return Math.max(0.05, b.fleeBase - 0.1 * b.fleeFails); }
+  function flee(b) {
+    var u = unit(b, b.active); if (!u || u.side !== 0) return err('現在不能撤退');
+    var p = fleeChance(b);
+    if (rnd(b) < p) {
+      b.over = { winner: 1, reason: 'fled', fled: true }; b.active = null;
+      log(b, '撤退成功（機率 ' + Math.round(p * 100) + '%），英雄脫身，軍隊全部失散');
+      return { ok: true, fled: true };
+    }
+    b.fleeFails++; log(b, '撤退失敗（機率 ' + Math.round(p * 100) + '%）');
+    endTurn(b, u, true); return { ok: true, fled: false };
+  }
+  /* 全軍覆沒時的最後一次撤退判定（失敗＝遊戲結束） */
+  function lastChance(b) {
+    if (!b.over || b.over.winner !== 1 || b.over.reason !== 'wipe' || b.over.last) return null;
+    var p = fleeChance(b), okFlee = rnd(b) < p;
+    b.over.last = { chance: p, escaped: okFlee };
+    log(b, okFlee ? '全軍覆沒，英雄在混亂中脫身（機率 ' + Math.round(p * 100) + '%）' : '全軍覆沒，英雄未能脫身');
+    return b.over.last;
+  }
+
+  /* ---------- 敵方電腦 ---------- */
+  function value(u) { return u.tier * u.tier * (u.abil.shots ? 1.4 : 1) * (u.abil.heal ? 1.3 : 1); }
+  function expDamage(b, a, d, o) { return calcDamage(b, a, d, Object.assign({ avg: true }, o || {})); }
+  function killScore(b, a, d, o) { var dmg = expDamage(b, a, d, o); var hpTot = (d.n - 1) * d.hp + d.top; return Math.min(dmg, hpTot) / d.hp * value(d); }
+  function ai(b) {
+    var u = unit(b, b.active); if (!u) return null;
+    var side = u.side, h = heroOf(b, side), op = options(b, u);
+    // 英雄施法
+    if (h && !b.cast[side] && h.spells && h.spells.length) {
+      var best = null;
+      h.spells.forEach(function (sp) {
+        if (h.mana < sp.cost) return;
+        var amt = sp.base + sp.perPow * h.pow;
+        if (sp.kind === 'damage') alive(b, 1 - side).forEach(function (t) {
+          var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
+          var sc = Math.min(amt * (1 + bonus), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
+        if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
+      });
+      if (best && best.sc > 0.5) return best.a;
+    }
+    if (op.res.length) { var rbest = op.res.map(function (id) { var t = unit(b, id); return { id: id, s: (t.n0 - t.n) * value(t) }; }).sort(function (x, y) { return y.s - x.s; })[0]; return { type: 'resurrect', target: rbest.id }; }
+    if (u.abil.heal && op.heal.length) {
+      var hb = op.heal.map(function (id) { var t = unit(b, id); return { id: id, s: Math.min(u.abil.heal * u.n, t.hp - t.top) / t.hp * value(t) }; }).sort(function (x, y) { return y.s - x.s; })[0];
+      var shootBest = op.shoot.length ? Math.max.apply(null, op.shoot.map(function (id) { return killScore(b, u, unit(b, id), { ranged: true, far: dist(u.pos, unit(b, id).pos) > 6 }); })) : 0;
+      if (hb.s > shootBest) return { type: 'heal', target: hb.id };
+    }
+    if (op.shoot.length) {
+      var sb = op.shoot.map(function (id) { var t = unit(b, id); return { id: id, s: killScore(b, u, t, { ranged: true, far: dist(u.pos, t.pos) > 6 }) * (u.abil.doubleShot ? 2 : 1) }; }).sort(function (x, y) { return y.s - x.s; })[0];
+      return { type: 'shoot', target: sb.id };
+    }
+    var mb = null;
+    for (var id in op.melee) {
+      var t = unit(b, id);
+      op.melee[id].forEach(function (s) {
+        var moved = s.cost || 0;
+        var gain = killScore(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: u.abil.shots > 0 });
+        var tAfter = Math.max(0, (t.n - 1) * t.hp + t.top - expDamage(b, u, t, { charge: u.abil.charge ? moved : 0 }));
+        var loss = 0;
+        if (tAfter > 0 && t.retal > 0) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
+        var sc = gain - loss * 0.8;
+        if (!mb || sc > mb.sc) mb = { sc: sc, a: { type: 'attack', target: id, from: { c: s.c, r: s.r } } };
+      });
+    }
+    if (mb) return mb.a;
+    // 打不到：遠程兵沒箭又被貼 → 原地防禦；其他朝最近的敵人靠近
+    var enemies = alive(b, 1 - side); if (!enemies.length) return { type: 'defend' };
+    if (u.abil.shots && u.shots > 0) return { type: 'defend' };
+    var tgt = enemies.slice().sort(function (x, y) { return dist(u.pos, x.pos) - dist(u.pos, y.pos) || value(y) - value(x); })[0];
+    var bestSpot = null;
+    for (var k in op.reach) { var s2 = op.reach[k], d2 = dist(s2, tgt.pos); if (!bestSpot || d2 < bestSpot.d || (d2 === bestSpot.d && s2.cost < bestSpot.cost)) bestSpot = { c: s2.c, r: s2.r, d: d2, cost: s2.cost }; }
+    if (!bestSpot || bestSpot.d >= dist(u.pos, tgt.pos)) return { type: 'defend' };
+    return { type: 'move', to: { c: bestSpot.c, r: bestSpot.r } };
+  }
+  function auto(b, maxSteps) {
+    var steps = 0; maxSteps = maxSteps || 3000;
+    while (!b.over && steps++ < maxSteps) {
+      var a = ai(b); if (!a) break;
+      var r = act(b, a);
+      if (!r.ok) { var u = unit(b, b.active); if (u) act(b, { type: 'defend' }); }
+      if (b.round > 60 && !b.over) { b.over = { winner: 1, reason: 'timeout' }; log(b, '戰鬥拖太久，雙方各自撤離（視為未獲勝）'); }
+    }
+    return b;
+  }
+
+  /* ---------- 結果 ---------- */
+  function summary(b) {
+    var s = { winner: b.over && b.over.winner, reason: b.over && b.over.reason, rounds: b.round, sides: [[], []], killedHP: [0, 0] };
+    b.units.forEach(function (u) {
+      var lost = u.n0 - u.n; s.sides[u.side].push({ id: u.id, src: u.src, uid: u.uid, name: u.name, n0: u.n0, n: u.n, lost: lost });
+      s.killedHP[1 - u.side] += lost * u.hp;
+    });
+    return s;
+  }
+
+  G.ARK = G.ARK || {};
+  G.ARK.battle = {
+    COLS: COLS, ROWS: ROWS, create: create, act: act, ai: ai, auto: auto, options: options, reachable: reachable,
+    unit: unit, alive: alive, at: at, dist: dist, neighbors: neighbors, key: key, canShoot: canShoot,
+    lastChance: lastChance, fleeChance: fleeChance, summary: summary, spellTargets: spellTargets, calcDamage: calcDamage
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = G.ARK.battle;
+})(typeof window !== 'undefined' ? window : globalThis);

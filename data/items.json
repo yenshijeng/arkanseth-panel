@@ -1,0 +1,36 @@
+{
+  "schema": "ark.items.v1",
+  "_note": "規則 07、08、39。普通、稀有可買或掉落；史詩只從巢穴與遺跡掉落，整局控制在個位數；傳說只放固定地點；神話 v1 不開放。效果數值【草案值】。",
+  "slots": { "weapon": "武器", "offhand": "副手", "head": "頭部", "body": "身體", "acc": "飾品" },
+  "items": [
+    { "id": "c_sword", "name": "鐵劍", "rank": "普通", "slot": "weapon", "price": 400, "eff": { "atk": 1 } },
+    { "id": "c_shield", "name": "皮盾", "rank": "普通", "slot": "offhand", "price": 400, "eff": { "def": 1 } },
+    { "id": "c_staff", "name": "學徒法杖", "rank": "普通", "slot": "weapon", "price": 400, "eff": { "pow": 1 } },
+    { "id": "c_cloak", "name": "旅人披風", "rank": "普通", "slot": "body", "price": 400, "eff": { "def": 1 } },
+    { "id": "c_cap", "name": "抄寫員帽", "rank": "普通", "slot": "head", "price": 400, "eff": { "know": 1 } },
+    { "id": "c_ring", "name": "銅戒", "rank": "普通", "slot": "acc", "price": 500, "eff": { "manaMult": 0.1 } },
+    { "id": "r_longsword", "name": "精鋼長劍", "rank": "稀有", "slot": "weapon", "price": 2000, "eff": { "atk": 2 } },
+    { "id": "r_kite", "name": "鳶盾", "rank": "稀有", "slot": "offhand", "price": 2000, "eff": { "def": 2 } },
+    { "id": "r_beads", "name": "祈禱念珠", "rank": "稀有", "slot": "acc", "price": 2200, "eff": { "pow": 1, "know": 1 } },
+    { "id": "r_boots", "name": "行軍靴", "rank": "稀有", "slot": "acc", "price": 2500, "eff": { "speed": 1 } },
+    { "id": "r_helm", "name": "騎士頭盔", "rank": "稀有", "slot": "head", "price": 2200, "eff": { "def": 1, "morale": 1 } },
+    { "id": "r_robe", "name": "秘紋長袍", "rank": "稀有", "slot": "body", "price": 2200, "eff": { "pow": 2 } },
+    { "id": "e_mithril_helm", "name": "秘銀戰盔", "rank": "史詩", "slot": "head", "eff": { "def": 3, "morale": 1 }, "src": "物品19" },
+    { "id": "e_gear_accel", "name": "齒輪核心加速器", "rank": "史詩", "slot": "acc", "eff": { "speed": 1, "atk": 1 }, "src": "物品18" },
+    { "id": "e_wolf_armor", "name": "荒原狼牙戰甲", "rank": "史詩", "slot": "body", "eff": { "atk": 2, "def": 2 }, "src": "物品16" },
+    { "id": "e_shadow_band", "name": "暗影絲纏臂", "rank": "史詩", "slot": "acc", "eff": { "atk": 2, "dmgTaken": 0.05 }, "src": "物品21" },
+    { "id": "e_arcane_core", "name": "奧術聚合核心", "rank": "史詩", "slot": "offhand", "eff": { "pow": 2, "spellCost": 0.15 }, "src": "物品15" },
+    { "id": "e_venom_flask", "name": "龍息噴壺", "rank": "史詩", "slot": "offhand", "eff": { "atk": 1, "pow": 2 }, "src": "物品17" },
+    { "id": "legend_rift_shield", "name": "騎士團裂罅盾", "rank": "傳說", "slot": "offhand", "eff": { "def": 5, "dmgTaken": 0.1 }, "src": "物品11" }
+  ],
+  "consumables": [
+    { "id": "s_return", "name": "回城卷軸", "rank": "普通", "price": 300, "desc": "立即帶部隊回到主城（不能在戰鬥中用）", "src": "物品23" },
+    { "id": "s_teleport", "name": "定向傳送卷軸", "rank": "稀有", "price": 1500, "desc": "傳送到親自去過的任一據點（不能在戰鬥中用）", "src": "物品24" },
+    { "id": "s_escape", "name": "戰場逃脫符", "rank": "史詩", "desc": "戰鬥中使用：本場撤退成功率 +40%", "src": "物品25" }
+  ],
+  "shops": {
+    "home": { "consumables": ["s_return"] },
+    "port": { "items": ["c_sword", "c_shield", "c_staff", "c_cloak", "c_cap", "c_ring"], "rareRotate": 3, "consumables": ["s_return", "s_teleport"], "buyRare": 40 },
+    "capital": { "rareRotate": 2, "consumables": ["s_return", "s_teleport"] }
+  }
+}

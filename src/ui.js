@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, VERSION = 'M1 0.1.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, VERSION = 'M3 0.3.0';
   C.init(window.ARK_DATA);
   var KS = LTStore.create('arkanseth', {});
   var KEY = 'save.cur';
@@ -48,13 +48,13 @@
   }
 
   /* ---------- 共用框架 ---------- */
-  var TABS = [['home', '總覽'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
+  var TABS = [['home', '總覽'], ['map', '地圖'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
   function frame(body) {
     var d = C.dateOf(st.day), f = C.fac(st);
     var resHtml = C.RES.map(function (k) { return '<span>' + C.resName(st, k) + ' <b>' + fmt(st.res[k]) + '</b></span>'; }).join('');
     app.innerHTML =
       '<div class="top"><div class="bar"><span class="date">' + d.label + '・' + d.season + '</span>' +
-      '<span>' + esc(st.town.name || '（未命名的領地）') + ' Lv' + st.town.main + '</span><span class="dim">' + f.name + '</span>' +
+      '<span>' + esc(st.town.name || '（未命名的領地）') + ' Lv' + st.town.main + '</span><span class="dim">' + f.name + '</span><span>📍' + esc(W.node(st.map.at).name) + '</span>' +
       '<div class="res">' + resHtml + '</div></div>' +
       '<div class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="banner" id="banner"></div>' + body +
@@ -66,6 +66,7 @@
   }
 
   function endDay() {
+    if (st.battle) { toast('戰鬥中不能結束今天'); return; }
     var ev = C.endDay(st); save();
     var show = ev.filter(function (e) { return e.lvl !== 'silent'; });
     if (show.length) modal('<h3>' + C.dateOf(st.day).label + '</h3>' + show.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>');
@@ -78,6 +79,7 @@
   }
 
   function nextHint() {
+    if (!C.atHome(st)) return ['英雄在「' + W.node(st.map.at).name + '」。可以在地圖頁繼續行軍，或回領地招募', 'map'];
     for (var t = 7; t >= 1; t--) if (st.avail[t] > 0 && C.maxRecruit(st, t, false) > 0) return ['有新兵可以招募：' + C.unitOf(st, t, false).name + ' ' + st.avail[t] + ' 名', 'recruit'];
     if (!st.town.queue.length) {
       var ok = C.listBuilds(st).filter(function (b) { return b.ok; });
@@ -119,6 +121,7 @@
   }
   function pageRecruit() {
     var f = C.fac(st), rows = '';
+    var away = C.atHome(st) ? '' : '<div class="card bad">英雄目前在「' + esc(W.node(st.map.at).name) + '」，要回到領地才能招募與升級兵種。</div>';
     for (var t = 1; t <= 7; t++) {
       var dw = st.town.dwell[t], g = C.weeklyGrowth(st, t);
       [false, true].forEach(function (up) {
@@ -131,7 +134,7 @@
           (can ? '<input type="number" min="1" max="' + max + '" value="' + max + '" id="rq' + t + up + '"><button class="btn pri" data-rec="' + t + ':' + (up ? 1 : 0) + '"' + (max ? '' : ' disabled') + '>招募</button>' : '') + '</div>';
       });
     }
-    return '<div class="card"><h3>招募</h3><div class="sub dim">基本與升級兵種共用同一階的名額。名額每週結算時增加，沒用完會累積。</div>' + rows + '</div>';
+    return away + '<div class="card"><h3>招募</h3><div class="sub dim">基本與升級兵種共用同一階的名額。名額每週結算時增加，沒用完會累積。</div>' + rows + '</div>';
   }
   function abilText(u) {
     var a = u.abil, o = [];
@@ -155,17 +158,18 @@
     return '<div class="card"><h3>' + esc(h.name) + '</h3><div class="grid">' +
       '<div class="stat"><div class="k">等級</div><div class="v">' + h.lv + '</div></div>' +
       '<div class="stat"><div class="k">經驗</div><div class="v">' + h.xp + '/' + C.xpNeed(h.lv) + '</div></div>' +
-      '<div class="stat"><div class="k">法力</div><div class="v">' + h.mana + '/' + C.maxMana(h) + '</div></div>' +
-      '<div class="stat"><div class="k">攻擊</div><div class="v">' + h.atk + '</div></div>' +
-      '<div class="stat"><div class="k">防禦</div><div class="v">' + h.def + '</div></div>' +
-      '<div class="stat"><div class="k">魔力</div><div class="v">' + h.pow + '</div></div>' +
-      '<div class="stat"><div class="k">知識</div><div class="v">' + h.know + '</div></div></div></div>' +
+      '<div class="stat"><div class="k">法力</div><div class="v">' + h.mana + '/' + C.maxManaOf(st) + '</div></div>' +
+      '<div class="stat"><div class="k">攻擊</div><div class="v">' + h.atk + bonus('atk') + '</div></div>' +
+      '<div class="stat"><div class="k">防禦</div><div class="v">' + h.def + bonus('def') + '</div></div>' +
+      '<div class="stat"><div class="k">魔力</div><div class="v">' + h.pow + bonus('pow') + '</div></div>' +
+      '<div class="stat"><div class="k">知識</div><div class="v">' + h.know + bonus('know') + '</div></div></div></div>' +
       '<div class="card"><h3>法術書</h3>' + C.fac(st).spells.map(function (id, i) {
         var s = sp[id], have = h.spells.indexOf(id) >= 0, need = C.data().rules.spellUnlock[i];
         return '<div class="row"><div class="main">' + s.name + ' <span class="tag">法力 ' + s.cost + '</span><div class="sub">' + esc(s.desc) + '</div></div><span class="' + (have ? 'good' : 'dim') + '">' + (have ? '已習得' : need + ' 級解鎖') + '</span></div>';
-      }).join('') + '<div class="sub dim">法術在戰鬥中施放（戰棋於 M2 加入）。</div></div>' +
-      '<div class="card"><h3>技能、裝備</h3><div class="dim">M3 加入。</div></div>';
+      }).join('') + '<div class="sub dim">法術在戰鬥中施放，每回合一次。</div></div>' +
+      heroSkills() + heroEquip();
   }
+  function bonus(k) { var e = C.eff(st)[k]; return e ? '<span class="good" style="font-size:13px"> +' + e + '</span>' : ''; }
   function pageMarket() {
     var opts = C.RES.map(function (k) { return '<option value="' + k + '">' + C.resName(st, k) + '</option>'; }).join('');
     return '<div class="card"><h3>市場</h3><div class="sub dim">匯率：1 礦石＝2 木材＝5 金幣。' + C.resName(st, 'rare') + '只能賣，1 單位＝20 金幣；買稀有資源要到三界埠。</div>' +
@@ -183,12 +187,294 @@
       '<button class="btn" id="sNew" style="border-color:var(--bad)">重新開始</button></div>';
   }
 
+  /* ---------- 城外（M2：巡邏城郊；M3 換成大地圖） ---------- */
+  var LV_W = [['weak', 30], ['normal', 40], ['strong', 20], ['deadly', 10]];
+  function todayPatrol() {
+    if (!st.patrol || st.patrol.day !== st.day) {
+      var x = (st.seed * 31 + st.day * 7919) % 100, lv = 'normal';
+      for (var i = 0, acc = 0; i < LV_W.length; i++) { acc += LV_W[i][1]; if (x < acc) { lv = LV_W[i][0]; break; } }
+      st.patrol = { day: st.day, done: false, enc: C.makeEncounter(st, lv, st.seed + st.day * 131) };
+      save();
+    }
+    return st.patrol;
+  }
+  function vague(n) { return n < 5 ? '幾隻（1～4）' : n < 10 ? '一小群（5～9）' : n < 20 ? '一群（10～19）' : n < 50 ? '很多（20～49）' : n < 100 ? '大群（50～99）' : '成群結隊（100 以上）'; }
+  /* ---------- 英雄：技能與裝備 ---------- */
+  function effText(e) {
+    var N = { atk: '攻擊', def: '防禦', pow: '魔力', know: '知識', speed: '全軍速度', morale: '士氣' }, o = [];
+    for (var k in e) {
+      if (N[k]) o.push(N[k] + ' +' + e[k]);
+      else if (k === 'manaMult') o.push('法力上限 +' + Math.round(e[k] * 100) + '%');
+      else if (k === 'dmgTaken') o.push('受到傷害 −' + Math.round(e[k] * 100) + '%');
+      else if (k === 'spellCost') o.push('法力消耗 −' + Math.round(e[k] * 100) + '%');
+    }
+    return o.join('、');
+  }
+  function heroSkills() {
+    var h = st.hero, list = C.data().skillList, cats = ['戰術', '領導', '魔法親和', '生存'];
+    var mine = h.skills.map(function (id) { var x = C.data().skills[id]; return '<span class="tag" style="font-size:13px">' + x.name + '</span>'; }).join(' ') || '<span class="dim">還沒有</span>';
+    var learn = h.skillPts > 0 ? cats.map(function (c) {
+      return '<div class="sub" style="margin-top:6px">' + c + '</div>' + list.filter(function (x) { return x.cat === c && h.skills.indexOf(x.id) < 0; }).map(function (x) {
+        return '<div class="row"><div class="main">' + x.name + '<div class="sub">' + esc(x.desc) + '</div></div><button class="btn pri" data-skill="' + x.id + '">學習</button></div>';
+      }).join('');
+    }).join('') : '<div class="sub dim">每 5 級得 1 技能點。學了就不能換。</div>';
+    return '<div class="card"><h3>技能（剩 ' + (h.skillPts || 0) + ' 點）</h3><div>' + mine + '</div>' + learn + '</div>';
+  }
+  function heroEquip() {
+    var h = st.hero, I = C.data().items, SN = { weapon: '武器', offhand: '副手', head: '頭部', body: '身體', acc1: '飾品', acc2: '飾品' };
+    var slots = C.EQ_SLOTS.map(function (k) {
+      var it = h.equip[k] && I[h.equip[k]];
+      return '<div class="row"><div class="main"><span class="dim">' + SN[k] + '</span>　' + (it ? it.name + ' <span class="tag">' + it.rank + '</span><div class="sub">' + effText(it.eff) + '</div>' : '<span class="dim">（空）</span>') + '</div>' + (it ? '<button class="btn" data-uneq="' + k + '">卸下</button>' : '') + '</div>';
+    }).join('');
+    var bag = h.bag.map(function (id) { var it = I[id]; return '<div class="row"><div class="main">' + it.name + ' <span class="tag">' + it.rank + '</span><div class="sub">' + effText(it.eff) + '</div></div><button class="btn pri" data-eq="' + id + '">裝備</button></div>'; }).join('') || '<div class="dim">背包是空的</div>';
+    var cons = Object.keys(h.cons).map(function (id) { var it = I[id]; return '<div class="row"><div class="main">' + it.name + ' ×' + h.cons[id] + '<div class="sub">' + esc(it.desc) + '</div></div>' + (id === 's_escape' ? '<span class="sub dim">戰鬥中用</span>' : '<button class="btn" data-use="' + id + '">使用</button>') + '</div>'; }).join('') || '<div class="dim">沒有</div>';
+    return '<div class="card"><h3>裝備</h3>' + slots + '</div><div class="card"><h3>背包</h3>' + bag + '</div><div class="card"><h3>消耗品</h3>' + cons + '</div>';
+  }
+  function bindHero() {
+    app.querySelectorAll('[data-skill]').forEach(function (b) { b.onclick = function () { var x = C.data().skills[b.dataset.skill]; if (confirm('學習「' + x.name + '」？學了就不能換。')) act(C.learnSkill(st, x.id), '習得「' + x.name + '」'); }; });
+    app.querySelectorAll('[data-eq]').forEach(function (b) { b.onclick = function () { act(W.equip(st, b.dataset.eq), '已裝備'); }; });
+    app.querySelectorAll('[data-uneq]').forEach(function (b) { b.onclick = function () { act(W.unequip(st, b.dataset.uneq), '已卸下'); }; });
+    app.querySelectorAll('[data-use]').forEach(function (b) { b.onclick = function () { useCons(b.dataset.use); }; });
+  }
+  function useCons(id) {
+    if (id === 's_teleport') {
+      var opts = st.map.visited.filter(function (v) { return v !== st.map.at; });
+      if (!opts.length) return toast('還沒有其他去過的地方');
+      modal('<h3>傳送到哪裡？</h3>' + opts.map(function (v) { return '<button class="btn" data-tp="' + v + '" style="margin:3px">' + esc(W.node(v).name) + '</button>'; }).join('') + '<p><button class="btn" id="mOk">取消</button></p>');
+      document.querySelectorAll('[data-tp]').forEach(function (x) { x.onclick = function () { $('#modal').style.display = 'none'; act(W.useItem(st, id, x.dataset.tp), '傳送到' + W.node(x.dataset.tp).name); }; });
+      return;
+    }
+    act(W.useItem(st, id), id === 's_return' ? '回到領地，法力已補滿' : '已使用');
+  }
+
+  /* ---------- 地圖 ---------- */
+  var mapSel = null;
+  var ICON = { town: '🏰', road: '✚', mine: '⛏', den: '🐺', ruin: '🏛', capital: '👑', market: '⚖' };
+  var RES_ICON = { gold: '金', wood: '木', ore: '礦', rare: '銀' };
+  function nodeStatus(id) {
+    var n = W.node(id), s = st.map.nodes[id];
+    if (n.type === 'mine') return s.owned ? ['已佔領：每週 ' + C.resName(st, n.res) + ' +' + C.data().map.mineIncome[n.res], 'good'] : ['有守軍', 'bad'];
+    if (n.type === 'den') return W.guarded(st, id) ? ['有敵人聚集', 'bad'] : ['已清空，下週重生', 'dim'];
+    if (n.type === 'ruin') return W.guarded(st, id) ? ['有守軍', 'bad'] : ['已探索', 'dim'];
+    return ['', ''];
+  }
+  function pageMap() {
+    var M = C.data().map, at = st.map.at, sel = mapSel || at, svg = '';
+    M.edges.forEach(function (e) {
+      var a = W.node(e[0]), b = W.node(e[1]);
+      svg += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" class="ed"/>' +
+        '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 1) + '" class="ed-d">' + W.legDays(st, e[2]) + '日</text>';
+    });
+    M.nodes.forEach(function (n) {
+      var stt = nodeStatus(n.id)[1], cls = 'nd ' + (stt || 'plain') + (n.id === at ? ' here' : '') + (n.id === sel ? ' sel' : '');
+      svg += '<g class="ndg" data-n="' + n.id + '"><circle cx="' + n.x + '" cy="' + n.y + '" r="4.2" class="' + cls + '"/>' +
+        '<text x="' + n.x + '" y="' + (n.y + 1.6) + '" class="ic">' + (n.type === 'mine' ? RES_ICON[n.res] : ICON[n.type]) + '</text>' +
+        '<text x="' + n.x + '" y="' + (n.y + 7.8) + '" class="nl">' + esc(n.name) + '</text></g>';
+    });
+    return '<div class="card" style="padding:6px"><svg id="mp" viewBox="0 -2 106 82" style="width:100%;display:block">' + svg + '</svg></div>' + nodeCard(sel);
+  }
+  function nodeCard(id) {
+    var n = W.node(id), s = st.map.nodes[id], here = id === st.map.at, stt = nodeStatus(id), html = '';
+    html += '<div class="card next"><h3>' + (n.type === 'mine' ? '⛏ ' : ICON[n.type] + ' ') + esc(n.name) + (here ? ' <span class="tag">你在這裡</span>' : '') + '</h3><div class="sub">' + esc(n.desc || '') + '</div>' +
+      (stt[0] ? '<p class="' + stt[1] + '">' + stt[0] + '</p>' : '');
+    if (W.guarded(st, id)) html += s.guard.map(function (g) { var u = C.neutralById(g.id); return '<div class="sub">・' + u.name + '：' + vague(g.n) + '（' + u.tier + '階）</div>'; }).join('');
+    if (!here) {
+      var p = W.path(st, st.map.at, id);
+      html += '<p>' + (p ? '行軍 ' + p.days + ' 日（經過 ' + p.nodes.slice(1, -1).map(function (x) { return W.node(x).name; }).join('、') + (p.nodes.length > 2 ? '' : '直達') + '）' : '到不了') + '</p>' +
+        (p ? '<button class="btn pri" id="mGoNode" data-to="' + id + '">前往</button>' : '');
+      if (p && p.nodes.slice(1, -1).some(function (x) { return W.guarded(st, x); })) html += '<div class="sub bad">路上有守軍，會在那裡停下。</div>';
+    } else if (W.guarded(st, id)) {
+      html += '<p><button class="btn pri" id="nFight">攻打（親自指揮）</button> <button class="btn" id="nAuto">攻打（自動戰鬥）</button></p>';
+    }
+    html += '</div>';
+    if (here && id === 'home') html += patrolCard();
+    if (here && W.shopAt(st)) html += shopCard();
+    return html;
+  }
+  function patrolCard() {
+    if (!st.army.length) return '<div class="card"><h3>巡邏城郊</h3><p>你目前沒有任何部隊。先到「招募」補充兵力。</p></div>';
+    var p = todayPatrol();
+    if (p.done) return '<div class="card"><h3>巡邏城郊</h3><p class="dim">今天已經巡邏過了。</p></div>';
+    var rows = p.enc.stacks.map(function (x) { var u = C.neutralById(x.id); return '<div class="sub">・' + u.name + '：' + vague(x.n) + '（' + u.tier + '階）</div>'; }).join('');
+    return '<div class="card"><h3>巡邏城郊</h3><p>斥候回報城外有野生的敵人，看起來<b class="' + (p.enc.level === 'deadly' || p.enc.level === 'strong' ? 'bad' : '') + '">' + p.enc.label + '</b>。</p>' + rows +
+      '<p class="dim">一天一次，不花時間。</p><button class="btn pri" id="pFight">迎戰（親自指揮）</button> <button class="btn" id="pAuto">迎戰（自動）</button> <button class="btn" id="pSkip">不打</button></div>';
+  }
+  function shopCard() {
+    var sh = W.shopAt(st), I = C.data().items;
+    var items = sh.items.map(function (id) { var it = I[id], have = W.allItems(st).indexOf(id) >= 0; return '<div class="row"><div class="main">' + it.name + ' <span class="tag">' + it.rank + '</span><div class="sub">' + effText(it.eff) + '｜金幣 ' + fmt(it.price) + '</div></div><button class="btn pri" data-buy="' + id + '"' + (have || st.res.gold < it.price ? ' disabled' : '') + '>' + (have ? '已有' : '買') + '</button></div>'; }).join('');
+    var cons = sh.consumables.map(function (id) { var it = I[id]; return '<div class="row"><div class="main">' + it.name + '<div class="sub">' + esc(it.desc) + '｜金幣 ' + fmt(it.price) + '</div></div><button class="btn pri" data-buy="' + id + '"' + (st.res.gold < it.price ? ' disabled' : '') + '>買</button></div>'; }).join('');
+    var rare = sh.buyRare ? '<div class="row"><div class="main">' + C.resName(st, 'rare') + '<div class="sub">每單位金幣 ' + sh.buyRare + '</div></div><input type="number" id="rbN" min="1" value="10"><button class="btn pri" id="rbGo">買</button></div>' : '';
+    var sell = st.hero.bag.filter(function (id) { return I[id].rank !== '傳說'; }).map(function (id) { return '<button class="btn" data-sell="' + id + '" style="margin:3px">賣 ' + I[id].name + '（' + W.sellPrice(I[id]) + '）</button>'; }).join('');
+    return '<div class="card"><h3>商店</h3>' + items + cons + rare + (sell ? '<div class="sub" style="margin-top:8px">賣出背包裡的裝備（半價）</div>' + sell : '') + '</div>';
+  }
+  function bindMap() {
+    app.querySelectorAll('#mp .ndg').forEach(function (g) { g.onclick = function () { mapSel = g.dataset.n; render(); }; });
+    var go = $('#mGoNode');
+    if (go) go.onclick = function () {
+      var r = W.travel(st, go.dataset.to); if (!r.ok) return toast(r.err);
+      save(); mapSel = null;
+      var show = r.events.filter(function (e) { return e.lvl !== 'silent'; });
+      modal('<h3>行軍 ' + r.days + ' 日，抵達' + esc(W.node(r.at).name) + '</h3>' + (r.blocked ? '<p class="bad">路上被守軍擋住了。</p>' : '') + show.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>');
+      render();
+    };
+    var f = $('#nFight'), a = $('#nAuto');
+    if (f) f.onclick = function () { act(W.fightNode(st)); };
+    if (a) a.onclick = function () { var r = W.fightNode(st); if (r.ok) BT.auto(st.battle); act(r); };
+    var pf = $('#pFight'), pa = $('#pAuto'), pk = $('#pSkip');
+    if (pf) pf.onclick = function () { C.startBattle(st, st.patrol.enc); st.patrol.done = true; save(); render(); };
+    if (pa) pa.onclick = function () { C.startBattle(st, st.patrol.enc); st.patrol.done = true; BT.auto(st.battle); save(); render(); };
+    if (pk) pk.onclick = function () { st.patrol.done = true; save(); render(); };
+    app.querySelectorAll('[data-buy]').forEach(function (b) { b.onclick = function () { var r = W.buy(st, b.dataset.buy); act(r, r.ok ? '買下「' + r.item.name + '」' : null); }; });
+    app.querySelectorAll('[data-sell]').forEach(function (b) { b.onclick = function () { var r = W.sell(st, b.dataset.sell); act(r, r.ok ? '賣得金幣 ' + r.gold : null); }; });
+    var rb = $('#rbGo'); if (rb) rb.onclick = function () { var r = W.buyRare(st, +$('#rbN').value); act(r, r.ok ? '花費金幣 ' + r.cost : null); };
+  }
+
+  /* ---------- 戰鬥畫面 ---------- */
+  var bsel = { mode: null, spell: null, info: null };
+  var HS = 20, HW = Math.sqrt(3) * HS;
+  function hx(c, r) { return { x: HW * (c + 0.5 * (r & 1)) + HW / 2, y: 1.5 * HS * r + HS }; }
+  function hexPts(x, y) { var o = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 180 * (60 * i - 30); o.push((x + HS * 0.96 * Math.cos(a)).toFixed(1) + ',' + (y + HS * 0.96 * Math.sin(a)).toFixed(1)); } return o.join(' '); }
+  function short(name) { return name.replace(/^(聖堂|聖光|聖殿|治療|白銀|聖翼|神射|皇家|大|聖詠|荒野|荒原|遊蕩|雙足|山丘|元素|半人馬)/, '').slice(0, 2); }
+  function renderBattle() {
+    var b = st.battle, u = b.active ? BT.unit(b, b.active) : null, mine = u && u.side === 0;
+    var op = mine ? BT.options(b, u) : { reach: {}, melee: {}, shoot: [], heal: [], res: [] };
+    var W = HW * (BT.COLS + 0.5), H = 1.5 * HS * (BT.ROWS - 1) + 2 * HS, svg = '';
+    for (var r = 0; r < BT.ROWS; r++) for (var c = 0; c < BT.COLS; c++) {
+      var p = hx(c, r), k = BT.key(c, r), cls = 'hx';
+      if (b.obstacles.indexOf(k) >= 0) cls += ' ob'; else if (op.reach[k] && !bsel.mode) cls += ' rc';
+      svg += '<polygon class="' + cls + '" data-c="' + c + '" data-r="' + r + '" points="' + hexPts(p.x, p.y) + '"/>';
+    }
+    BT.alive(b).forEach(function (x) {
+      var p = hx(x.pos.c, x.pos.r), isAct = u && x.id === u.id;
+      var tgt = mine && (bsel.mode === 'spell' ? isSpellTarget(x) : x.side === 1 ? (op.melee[x.id] || op.shoot.indexOf(x.id) >= 0) : (op.heal.indexOf(x.id) >= 0 || op.res.indexOf(x.id) >= 0));
+      svg += '<g class="tk" data-id="' + x.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (HS * 0.82) + '" class="' + (x.side ? 'en' : 'my') + (isAct ? ' act' : '') + (tgt ? ' tg' : '') + '"/>' +
+        '<text x="' + p.x + '" y="' + (p.y - 1) + '" class="nm">' + short(x.name) + '</text><text x="' + p.x + '" y="' + (p.y + 10) + '" class="ct">' + x.n + '</text></g>';
+    });
+    var h = b.heroes[0], hint = '';
+    if (b.over) hint = '戰鬥結束';
+    else if (!mine) hint = '敵方行動中…';
+    else if (bsel.mode === 'spell') hint = '選擇「' + D().spells[bsel.spell].name + '」的目標';
+    else hint = '輪到 ' + u.name + '：點綠色格子移動，點發亮的敵人攻擊' + (u.shots && BT.canShoot(b, u) ? '（可射擊，剩 ' + u.shots + ' 發）' : '') + (op.heal.length ? '；點受傷的友軍治療' : '') + (op.res.length ? '；點有損失的友軍復活' : '');
+    var info = bsel.info ? BT.unit(b, bsel.info) : u;
+    var infoHtml = info ? '<b>' + info.name + '</b> ×' + info.n + '（' + (info.side ? '敵' : '我') + '）｜攻' + info.atk + ' 防' + info.def + ' 傷' + info.dmg.join('-') + ' 命' + info.top + '/' + info.hp + ' 速' + info.spd + (info.abil.shots ? ' 箭' + info.shots : '') + (info.defending ? '｜防禦中' : '') : '';
+    app.innerHTML =
+      '<div class="top"><div class="bar"><span class="date">戰鬥・第 ' + b.round + ' 回合</span><span>' + esc(b.names[0]) + ' vs ' + esc(b.names[1]) + '</span>' +
+      (h ? '<span>法力 ' + h.mana + '</span>' : '') + '</div></div><div class="banner" id="banner"></div>' +
+      '<div class="card" style="padding:6px"><svg id="bf" viewBox="0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" style="width:100%;display:block;touch-action:manipulation">' + svg + '</svg></div>' +
+      '<div class="card next" style="margin-top:0">' + esc(hint) + '<div class="sub" style="margin-top:4px">' + infoHtml + '</div></div>' +
+      '<div class="card" style="display:flex;flex-wrap:wrap;gap:6px">' +
+      '<button class="btn" id="bDef"' + (mine ? '' : ' disabled') + '>防禦</button>' +
+      '<button class="btn" id="bWait"' + (mine && !u.waited ? '' : ' disabled') + '>等待</button>' +
+      '<button class="btn" id="bSpell"' + (mine && h && !b.cast[0] && h.spells.length ? '' : ' disabled') + '>' + (bsel.mode === 'spell' ? '取消施法' : '施法') + '</button>' +
+      '<button class="btn" id="bAuto"' + (b.over ? ' disabled' : '') + '>自動打完</button>' +
+      '<button class="btn" id="bFlee" style="border-color:var(--bad)"' + (mine ? '' : ' disabled') + '>撤退（' + Math.round(BT.fleeChance(b) * 100) + '%）</button>' +
+      (st.hero.cons.s_escape && !(st.battleCtx && st.battleCtx.charm) ? '<button class="btn" id="bCharm">用逃脫符（×' + st.hero.cons.s_escape + '）</button>' : '') +
+      (b.over ? '<button class="btn pri" id="bEnd">結算</button>' : '') + '</div>' +
+      '<div class="card log"><h3>戰況</h3>' + b.log.slice(-8).reverse().map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
+      '<div class="foot">面板 ' + VERSION + '</div>';
+    bindBattle(op, u, mine);
+    if (!b.over && !mine) setTimeout(enemyStep, 380);
+  }
+  function D() { return C.data(); }
+  function isSpellTarget(x) {
+    var sp = D().spells[bsel.spell]; if (!sp) return false;
+    if (sp.target === 'enemy') return x.side === 1;
+    if (sp.target === 'ally') return x.side === 0 && (x.n < x.n0 || x.top < x.hp);
+    return x.side === 0;
+  }
+  function battleAct(a) {
+    var r = BT.act(st.battle, a);
+    if (!r.ok) { toast(r.err); return; }
+    bsel = { mode: null, spell: null, info: null }; save(); render();
+  }
+  function enemyStep() {
+    var b = st.battle; if (!b || b.over) return;
+    var u = b.active ? BT.unit(b, b.active) : null; if (!u || u.side === 0) return;
+    var a = BT.ai(b), r = BT.act(b, a); if (!r.ok) BT.act(b, { type: 'defend' });
+    save(); render();
+  }
+  function bindBattle(op, u, mine) {
+    var b = st.battle;
+    app.querySelectorAll('#bf polygon').forEach(function (pg) {
+      pg.onclick = function () {
+        if (!mine || bsel.mode) return;
+        var c = +pg.dataset.c, r = +pg.dataset.r;
+        if (op.reach[BT.key(c, r)]) battleAct({ type: 'move', to: { c: c, r: r } });
+      };
+    });
+    app.querySelectorAll('#bf .tk').forEach(function (g) {
+      g.onclick = function () {
+        var x = BT.unit(b, g.dataset.id);
+        if (mine && bsel.mode === 'spell') {
+          if (!isSpellTarget(x)) return toast('這個目標不行');
+          return battleAct({ type: 'cast', spell: bsel.spell, target: x.id });
+        }
+        if (mine && x.side === 1 && op.shoot.indexOf(x.id) >= 0) return battleAct({ type: 'shoot', target: x.id });
+        if (mine && x.side === 1 && op.melee[x.id]) return battleAct({ type: 'attack', target: x.id });
+        if (mine && x.side === 0 && op.res.indexOf(x.id) >= 0) return battleAct({ type: 'resurrect', target: x.id });
+        if (mine && x.side === 0 && op.heal.indexOf(x.id) >= 0) return battleAct({ type: 'heal', target: x.id });
+        bsel.info = x.id; render();
+      };
+    });
+    var on = function (id, fn) { var e = $(id); if (e) e.onclick = fn; };
+    on('#bDef', function () { battleAct({ type: 'defend' }); });
+    on('#bWait', function () { battleAct({ type: 'wait' }); });
+    on('#bAuto', function () { BT.auto(b); save(); render(); });
+    on('#bFlee', function () { if (confirm('撤退成功的話英雄脫身，但軍隊會全部失散。成功率 ' + Math.round(BT.fleeChance(b) * 100) + '%。確定撤退？')) battleAct({ type: 'flee' }); });
+    on('#bSpell', function () {
+      if (bsel.mode === 'spell') { bsel = { mode: null }; return render(); }
+      var h = b.heroes[0];
+      modal('<h3>施法（法力 ' + h.mana + '）</h3>' + h.spells.map(function (sp) {
+        return '<div class="row"><div class="main">' + sp.name + ' <span class="tag">法力 ' + sp.cost + '</span><div class="sub">' + esc(sp.desc) + '</div></div><button class="btn pri" data-sp="' + sp.id + '"' + (h.mana >= sp.cost ? '' : ' disabled') + '>施放</button></div>';
+      }).join('') + '<button class="btn" id="mOk">取消</button>');
+      document.querySelectorAll('[data-sp]').forEach(function (x) {
+        x.onclick = function () {
+          $('#modal').style.display = 'none';
+          var sp = D().spells[x.dataset.sp];
+          if (sp.target === 'allAllies') return battleAct({ type: 'cast', spell: sp.id, target: 'all' });
+          bsel = { mode: 'spell', spell: sp.id }; render();
+        };
+      });
+    });
+    on('#bEnd', endBattle);
+    on('#bCharm', function () { act(W.useItem(st, 's_escape'), '撤退成功率 +40%'); });
+  }
+  function endBattle() {
+    var r = C.finishBattle(st); save();
+    if (!r.ok) return toast(r.err);
+    var lostTxt = r.res.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return l.name + ' −' + l.lost; }).join('、') || '無';
+    var html = '<h3>' + (r.res.win ? '勝利' : r.res.fled ? '撤退' : r.res.gameOver ? '戰敗' : '未分勝負') + '</h3>' +
+      r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<p class="dim">我方損失：' + esc(lostTxt) + '</p>';
+    if (st.lastBattle && st.lastBattle.resWindow) {
+      html += '<p><b>戰後窗口</b>：可以施放「生命回歸」救回一隊的陣亡者（法力 ' + st.hero.mana + '）。關掉這個視窗就不能再補。</p>' +
+        st.lastBattle.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return '<button class="btn" data-res="' + l.src + '">救 ' + l.name + '（陣亡 ' + l.lost + '）</button> '; }).join('');
+    }
+    html += '<p><button class="btn pri" id="mOk">好</button></p>';
+    modal(html);
+    document.querySelectorAll('[data-res]').forEach(function (x) {
+      x.onclick = function () { var q = C.postBattleResurrect(st, +x.dataset.res); save(); toast(q.ok ? q.name + ' 復活 ' + q.back + ' 名' : q.err); $('#modal').style.display = 'none'; render(); };
+    });
+    $('#mOk').onclick = function () { C.closeResWindow(st); save(); $('#modal').style.display = 'none'; render(); };
+    tab = 'home'; render();
+  }
+  function renderGameOver() {
+    app.innerHTML = '<div class="card" style="margin-top:30px"><h3>遊戲結束</h3><p>' + esc(st.hero.name) + ' 在' + C.dateOf(st.gameOver.day).label + '戰敗，未能脫身。</p>' +
+      '<p class="dim">阿爾坎瑟斯沒有存檔重來（規則 05）。可以匯出這局的紀錄，或重新登記。</p>' +
+      '<button class="btn" id="goExp">匯出紀錄</button> <button class="btn pri" id="goNew">重新登記</button></div>';
+    $('#goExp').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' })); a.download = 'arkanseth_gameover.json'; a.click(); };
+    $('#goNew').onclick = function () { if (confirm('重新登記會清除這一局。')) { st = null; KS.del(KEY); render(); } };
+  }
+
   /* ---------- 渲染與事件 ---------- */
   function render() {
     if (!st) return renderNew();
-    var P = { home: pageHome, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
+    if (st.gameOver) return renderGameOver();
+    if (st.battle) return renderBattle();
+    var P = { home: pageHome, map: pageMap, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
     frame(P());
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { tab = b.dataset.go; render(); }; });
+    if (tab === 'map') bindMap();
+    if (tab === 'hero') bindHero();
     app.querySelectorAll('[data-build]').forEach(function (b) {
       b.onclick = function () { var p = b.dataset.build.split(':'); var r = C.startBuild(st, p[0], +p[1] || 0); act(r, r.ok ? '開工：' + r.info.name : null); };
     });
@@ -214,7 +500,7 @@
       $('#sImp').onchange = function (e) {
         var f = e.target.files[0]; if (!f) return; var rd = new FileReader();
         rd.onload = function () {
-          try { var o = JSON.parse(rd.result); if (o.schema !== 'ark.save.v1') throw new Error('不是阿爾坎瑟斯 V2 的存檔'); var bad = C.check(o); if (bad.length) throw new Error('存檔內容有誤：' + bad[0]); st = o; save(); tab = 'home'; render(); toast('匯入完成'); }
+          try { var o = JSON.parse(rd.result); if (o.schema !== 'ark.save.v1') throw new Error('不是阿爾坎瑟斯 V2 的存檔'); W.ensure(o); var bad = C.check(o); if (bad.length) throw new Error('存檔內容有誤：' + bad[0]); st = o; save(); tab = 'home'; render(); toast('匯入完成'); }
           catch (x) { toast(x.message); }
         }; rd.readAsText(f);
       };
@@ -224,8 +510,8 @@
 
   KS.ready.then(function () {
     var raw = KS.get(KEY);
-    if (raw) { try { st = JSON.parse(raw); if (C.check(st).length) throw 0; } catch (e) { KS.set('save.broken.' + Date.now(), raw); st = null; toast('存檔讀取失敗，已另存一份備份，請重新登記'); } }
+    if (raw) { try { st = JSON.parse(raw); W.ensure(st); if (C.check(st).length) throw 0; } catch (e) { KS.set('save.broken.' + Date.now(), raw); st = null; toast('存檔讀取失敗，已另存一份備份，請重新登記'); } }
     render();
-    window.__ark = { get st() { return st; }, KS: KS, C: C };
+    window.__ark = { get st() { return st; }, KS: KS, C: C, W: W };
   });
 })();
