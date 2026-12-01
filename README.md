@@ -3,13 +3,15 @@
 《阿爾坎瑟斯：異界領主 V2.0》的系統面板（LunaTalk 全面板＋載入器架構）。
 
 - 設計文件：專案「阿爾坎瑟斯V2/」，本機 `D:\Lunatalk\阿爾坎瑟斯`
-- 目前進度：M3（大地圖、據點、商店、技能、裝備）
+- 目前進度：M4a（載入器、AI 協定、劇情頁）
 
 ## 結構
 ```
+loader/               卡片載入器與版面規則（node tools/make_rules.js 產生 author_asset.json）
 index.html            建置產物（GitHub Pages 直接提供），不要手改
 build.js              node build.js → 把 src 與 data 組成 index.html
 src/core.js           規則引擎（時鐘、經濟、城鎮、招募、市場、遭遇、戰鬥結算），Node 與瀏覽器共用
+src/ai.js             AI ↔ 面板協定 arkanseth/v1（系統面板資料、AI 區塊驗證）
 src/world.js          大地圖、行軍、據點、巢穴、遺跡、商店、裝備、消耗品
 src/battle.js         六角格戰棋引擎（移動、攻擊、反擊、射擊、治療、施法、撤退、敵方電腦）
 src/ui.js             面板介面
@@ -33,6 +35,8 @@ test/ui_test.py       瀏覽器測試：城鎮
 test/ui_battle_test.py 瀏覽器測試：戰鬥
 test/world_test.js    地圖、商店、裝備、技能測試
 test/ui_map_test.py   瀏覽器測試：地圖與商店
+test/ai_test.js       協定測試
+test/ui_bridge_test.py 瀏覽器測試：模擬宿主頁（test/mock/host.html）
 ```
 
 ## 指令

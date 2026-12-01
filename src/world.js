@@ -89,6 +89,7 @@
     if (!ctx || ctx.kind !== 'node' || !res.win) return;
     var n = node(ctx.node), s = ns(st, ctx.node), first = !s.firstClear;
     s.firstClear = true;
+    var gain = n.type === 'ruin' ? 5 : first ? 2 : 1; st.rep = (st.rep || 0) + gain;
     if (n.type === 'mine') {
       s.owned = true;
       var inc = D().map.mineIncome[n.res];

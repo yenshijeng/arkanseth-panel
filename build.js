@@ -9,6 +9,7 @@ put('/*__DATA__*/', 'window.ARK_DATA=' + JSON.stringify(data) + ';');
 put('/*__LTSTORE__*/', R('src/lt-store.js'));
 put('/*__BATTLE__*/', R('src/battle.js'));
 put('/*__WORLD__*/', R('src/world.js'));
+put('/*__AI__*/', R('src/ai.js'));
 put('/*__CORE__*/', R('src/core.js'));
 put('/*__UI__*/', R('src/ui.js'));
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);

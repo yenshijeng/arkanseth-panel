@@ -488,6 +488,7 @@
   /* ---------- 紀錄 ---------- */
   function addLog(st, e) {
     st.log.push({ day: st.day, lvl: e.lvl, type: e.type, text: e.text });
+    if (e.lvl !== 'silent' && G.ARK.ai && st.hero) G.ARK.ai.digest(st, e.text);
     if (st.log.length > 300) st.log.splice(0, st.log.length - 300);
   }
 
@@ -512,7 +513,7 @@
     priceOf: priceOf, maxRecruit: maxRecruit, recruit: recruit,
     upgradeInfo: upgradeInfo, upgradeStack: upgradeStack, dismiss: dismiss,
     tradeQuote: tradeQuote, trade: trade, check: check, clone: clone,
-    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, addLog: addLog, stackIndex: stackIndex,
+    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, addLog: addLog, stackIndex: stackIndex, gainXP: gainXP,
     unitValue: unitValue, armyValue: armyValue, armyStrength: armyStrength, neutralById: neutralById, makeEncounter: makeEncounter, LEVELS: LEVELS,
     startBattle: startBattle, finishBattle: finishBattle, postBattleResurrect: postBattleResurrect, closeResWindow: closeResWindow, heroForBattle: heroForBattle
   };
