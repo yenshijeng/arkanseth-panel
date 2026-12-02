@@ -95,6 +95,7 @@
       if (u && u.n > 0 && !u.acted) {
         u.defending = false; b.active = u.id;
         // 士氣（v1 天堂全 0）：低士氣有機率停一回合
+        if (u.stun) { u.stun = false; log(b, u.name + ' 被恐懼震懾，無法行動'); u.acted = true; continue; }
         if (u.morale < 0 && rnd(b) < -u.morale * 0.04) { log(b, u.name + ' 士氣低落，愣在原地'); u.acted = true; continue; }
         return;
       }
@@ -170,7 +171,7 @@
     else if (n <= 10) for (var i = 0; i < n; i++) base += rint(b, lo, hi);
     else { var s = 0; for (var j = 0; j < 10; j++) s += rint(b, lo, hi); base = s / 10 * n; }
     var ha = heroOf(b, a.side), hd = heroOf(b, d.side);
-    var A = a.atk + (ha ? ha.atk : 0), D = d.def + (hd ? hd.def : 0);
+    var A = Math.max(0, a.atk + (a.atkMod || 0) + (ha ? ha.atk : 0)), D = Math.max(0, d.def + (d.defMod || 0) + (hd ? hd.def : 0));
     if (d.defending) D = Math.ceil(D * (d.abil.defendX2 ? 1.4 : 1.2));
     var m = A >= D ? Math.min(3, 1 + 0.05 * (A - D)) : Math.max(0.3, 1 - 0.025 * (D - A));
     var bonus = 0; d.tags.forEach(function (t) { if (a.vs[t]) bonus += a.vs[t]; });
@@ -179,6 +180,7 @@
     if (o.ranged && o.far) m *= 0.5;
     if (o.meleeByShooter && !a.abil.noMeleePenalty) m *= 0.5;
     if (hd && hd.dmgTaken) m *= 1 - hd.dmgTaken;
+    if (o.deathBlow) m *= 2;
     return Math.max(1, Math.round(base * m));
   }
   function applyDamage(b, d, dmg) {
@@ -189,8 +191,23 @@
     return before - d.n;
   }
   function strike(b, a, d, o) {
+    o = o || {};
+    if (a.abil.deathBlow && !o.avg && rnd(b) < a.abil.deathBlow) o = Object.assign({}, o, { deathBlow: true });
+    var hpBefore = (d.n - 1) * d.hp + d.top;
     var dmg = calcDamage(b, a, d, o), killed = applyDamage(b, d, dmg);
-    log(b, a.name + (o.ranged ? ' 射擊 ' : o.retal ? ' 反擊 ' : ' 攻擊 ') + d.name + '：傷害 ' + dmg + '，擊殺 ' + killed + (d.n ? '' : '（全滅）'));
+    log(b, a.name + (o.ranged ? ' 射擊 ' : o.retal ? ' 反擊 ' : ' 攻擊 ') + d.name + (o.deathBlow ? '（致命一擊）' : '') + '：傷害 ' + dmg + '，擊殺 ' + killed + (d.n ? '' : '（全滅）'));
+    if (a.abil.drain && a.n > 0 && d.tags.indexOf('living') >= 0) {
+      var back = revive(a, Math.round(Math.min(dmg, hpBefore) * a.abil.drain));
+      if (back > 0) log(b, a.name + ' 吸取生命，復活 ' + back + ' 名');
+    }
+    if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
+    if (a.abil.splash && !o.retal && !o.splashed) {
+      neighbors(d.pos.c, d.pos.r).forEach(function (n) {
+        var e = at(b, n.c, n.r); if (!e || e.side === a.side || e.n <= 0) return;
+        var dd = calcDamage(b, a, e, Object.assign({}, o, { splashed: true })), kk = applyDamage(b, e, dd);
+        log(b, a.name + ' 的死亡之雲波及 ' + e.name + '：傷害 ' + dd + '，擊殺 ' + kk);
+      });
+    }
     return { dmg: dmg, killed: killed };
   }
 
@@ -215,7 +232,7 @@
         u.pos = { c: from.c, r: from.r };
         var meleeShooter = u.abil.shots > 0;
         strike(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: meleeShooter });
-        if (t.n > 0 && t.retal > 0) { t.retal--; strike(b, t, u, { retal: true, meleeByShooter: t.abil.shots > 0 }); }
+        if (t.n > 0 && t.retal > 0 && !u.abil.noRetal) { t.retal--; strike(b, t, u, { retal: true, meleeByShooter: t.abil.shots > 0 }); }
         endTurn(b, u); return { ok: true };
       }
       case 'shoot': {
@@ -253,7 +270,7 @@
   /* ---------- 英雄施法（每回合一次，不佔部隊行動） ---------- */
   function spellTargets(b, side, sp) {
     if (sp.target === 'enemy') return alive(b, 1 - side).map(function (u) { return u.id; });
-    if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp); }).map(function (u) { return u.id; });
+    if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp) && (!sp.onlyTag || u.tags.indexOf(sp.onlyTag) >= 0); }).map(function (u) { return u.id; });
     return ['all'];
   }
   function cast(b, a) {
@@ -271,8 +288,19 @@
     } else if (sp.kind === 'heal') {
       alive(b, side).forEach(function (x) { x.top = Math.min(x.hp, x.top + amt); });
       log(b, '英雄施放「' + sp.name + '」：全軍每隊回復 ' + amt);
+    } else if (sp.kind === 'drain') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var hb = (t.n - 1) * t.hp + t.top, dd = Math.round(amt), kd = applyDamage(b, t, dd);
+      var heal = Math.round(Math.min(dd, hb) * (sp.drain || 0.5)), mate = mostHurt(b, side, null), got = 0;
+      if (mate && heal > 0) { if (mate.n === 0) { mate.n = 1; mate.top = 1; heal -= 1; } got = revive(mate, heal); }
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dd + '，擊殺 ' + kd + (mate ? '；' + mate.name + ' 復活 ' + got + ' 名' : ''));
+    } else if (sp.kind === 'debuff') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var dv = Math.round(amt); t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv);
     } else if (sp.kind === 'resurrect') {
       t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
+      if (sp.onlyTag && t.tags.indexOf(sp.onlyTag) < 0) return err('這個法術只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊');
       if (t.n === 0) { t.n = 1; t.top = 1; amt -= 1; }
       var back = revive(t, amt); log(b, '英雄施放「' + sp.name + '」→ ' + t.name + ' 復活 ' + back + ' 名');
     }
@@ -281,6 +309,10 @@
     return { ok: true };
   }
 
+  function mostHurt(b, side, tag) {
+    var best = null; b.units.forEach(function (u) { if (u.side !== side || u.n0 <= 0) return; if (tag && u.tags.indexOf(tag) < 0) return; var miss = u.n0 * u.hp - ((u.n - 1) * u.hp + u.top) - (u.n === 0 ? 0 : 0); if (u.n === 0) miss = u.n0 * u.hp; if (miss > 0 && (!best || miss * u.tier > best.s)) best = { u: u, s: miss * u.tier }; });
+    return best && best.u;
+  }
   /* ---------- 撤退（規則 42） ---------- */
   function fleeChance(b) { return Math.max(0.05, b.fleeBase - 0.1 * b.fleeFails); }
   function flee(b) {
@@ -322,7 +354,15 @@
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
-        if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
+        if (sp.kind === 'drain') alive(b, 1 - side).forEach(function (t) {
+          var sc = Math.min(amt, (t.n - 1) * t.hp + t.top) / t.hp * value(t) * 1.3;
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'debuff') alive(b, 1 - side).forEach(function (t) {
+          if (t.atkMod) return; var sc = value(t) * t.n * Math.round(amt) * 0.08 / Math.max(1, t.tier);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0)) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
       });
       if (best && best.sc > 0.5) return best.a;
     }
@@ -344,7 +384,7 @@
         var gain = killScore(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: u.abil.shots > 0 });
         var tAfter = Math.max(0, (t.n - 1) * t.hp + t.top - expDamage(b, u, t, { charge: u.abil.charge ? moved : 0 }));
         var loss = 0;
-        if (tAfter > 0 && t.retal > 0) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
+        if (tAfter > 0 && t.retal > 0 && !u.abil.noRetal) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
         var sc = gain - loss * 0.8;
         if (!mb || sc > mb.sc) mb = { sc: sc, a: { type: 'attack', target: id, from: { c: s.c, r: s.r } } };
       });

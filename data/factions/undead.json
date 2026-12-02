@@ -1,0 +1,396 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "undead",
+  "name": "亡靈王國",
+  "region": "北方廢土",
+  "map": "north",
+  "rare": {
+    "id": "rare",
+    "name": "靈魂石"
+  },
+  "school": [
+    "dark"
+  ],
+  "trait": {
+    "name": "亡者號令",
+    "desc": "打贏後，被擊殺的敵方活物有 10% 的生命化為骷髏兵加入部隊（萬骸墓園再 +10%）",
+    "raise": 0.1
+  },
+  "buildings": {
+    "main": {
+      "name": "巫妖殿",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_undead_b_main"
+    },
+    "tavern": {
+      "name": "亡魂低語堂",
+      "img": "ark_undead_b_tavern"
+    },
+    "lumber": {
+      "name": "枯林伐木場",
+      "img": "ark_undead_b_lumber"
+    },
+    "mine": {
+      "name": "黑曜石礦場",
+      "img": "ark_undead_b_mine"
+    },
+    "refine": {
+      "name": "靈魂石礦井",
+      "img": "ark_undead_b_refine"
+    },
+    "special": {
+      "name": "萬骸墓園",
+      "desc": "亡者號令的骷髏轉化率再 +10%（蓋好立即生效）",
+      "effect": {
+        "raise": 0.1
+      },
+      "img": "ark_undead_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "骸骨墳場",
+        "ext": "骸骨墳場・擴建",
+        "img": "ark_undead_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "腐屍坑",
+        "ext": "腐屍坑・擴建",
+        "img": "ark_undead_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "怨靈塔",
+        "ext": "怨靈塔・擴建",
+        "img": "ark_undead_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "死靈學堂",
+        "ext": "死靈學堂・擴建",
+        "img": "ark_undead_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "冥騎廄",
+        "ext": "冥騎廄・擴建",
+        "img": "ark_undead_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "血月古堡",
+        "ext": "血月古堡・擴建",
+        "img": "ark_undead_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "骨龍墓穴",
+        "ext": "骨龍墓穴・擴建",
+        "img": "ark_undead_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "d1",
+      "tier": 1,
+      "name": "骷髏兵",
+      "atk": 5,
+      "def": 4,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 9,
+      "spd": 4,
+      "tags": [
+        "undead"
+      ],
+      "abil": {},
+      "img": "ark_undead_u1"
+    },
+    {
+      "id": "d1u",
+      "tier": 1,
+      "up": true,
+      "name": "骷髏戰士",
+      "atk": 6,
+      "def": 6,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 10,
+      "spd": 5,
+      "tags": [
+        "undead"
+      ],
+      "abil": {},
+      "img": "ark_undead_u1u"
+    },
+    {
+      "id": "d2",
+      "tier": 2,
+      "name": "殭屍",
+      "atk": 5,
+      "def": 5,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 17,
+      "spd": 3,
+      "tags": [
+        "undead"
+      ],
+      "abil": {},
+      "img": "ark_undead_u2"
+    },
+    {
+      "id": "d2u",
+      "tier": 2,
+      "up": true,
+      "name": "瘟疫殭屍",
+      "atk": 6,
+      "def": 6,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 21,
+      "spd": 4,
+      "tags": [
+        "undead"
+      ],
+      "abil": {},
+      "img": "ark_undead_u2u"
+    },
+    {
+      "id": "d3",
+      "tier": 3,
+      "name": "幽魂弓手",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 24,
+      "spd": 5,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "shots": 10
+      },
+      "img": "ark_undead_u3"
+    },
+    {
+      "id": "d3u",
+      "tier": 3,
+      "up": true,
+      "name": "冥火弓手",
+      "atk": 8,
+      "def": 6,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 27,
+      "spd": 7,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "shots": 16
+      },
+      "img": "ark_undead_u3u"
+    },
+    {
+      "id": "d4",
+      "tier": 4,
+      "name": "死靈法師",
+      "atk": 7,
+      "def": 5,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 30,
+      "spd": 5,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_undead_u4"
+    },
+    {
+      "id": "d4u",
+      "tier": 4,
+      "up": true,
+      "name": "巫妖",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 31,
+      "spd": 6,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "shots": 12,
+        "splash": true
+      },
+      "img": "ark_undead_u4u"
+    },
+    {
+      "id": "d5",
+      "tier": 5,
+      "name": "夜巡靈騎",
+      "atk": 12,
+      "def": 10,
+      "dmg": [
+        8,
+        14
+      ],
+      "hp": 62,
+      "spd": 7,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "charge": 0.05
+      },
+      "img": "ark_undead_u5"
+    },
+    {
+      "id": "d5u",
+      "tier": 5,
+      "up": true,
+      "name": "冥夜騎士",
+      "atk": 13,
+      "def": 11,
+      "dmg": [
+        8,
+        14
+      ],
+      "hp": 66,
+      "spd": 7,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "charge": 0.05,
+        "deathBlow": 0.2
+      },
+      "img": "ark_undead_u5u"
+    },
+    {
+      "id": "d6",
+      "tier": 6,
+      "name": "吸血鬼伯爵",
+      "atk": 14,
+      "def": 12,
+      "dmg": [
+        14,
+        20
+      ],
+      "hp": 96,
+      "spd": 9,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "fly": true,
+        "noRetal": true
+      },
+      "img": "ark_undead_u6"
+    },
+    {
+      "id": "d6u",
+      "tier": 6,
+      "up": true,
+      "name": "吸血鬼領主",
+      "atk": 15,
+      "def": 14,
+      "dmg": [
+        14,
+        20
+      ],
+      "hp": 96,
+      "spd": 10,
+      "tags": [
+        "undead"
+      ],
+      "abil": {
+        "fly": true,
+        "noRetal": true,
+        "drain": 0.5
+      },
+      "img": "ark_undead_u6u"
+    },
+    {
+      "id": "d7",
+      "tier": 7,
+      "name": "冥府骨龍",
+      "atk": 20,
+      "def": 19,
+      "dmg": [
+        30,
+        45
+      ],
+      "hp": 240,
+      "spd": 12,
+      "tags": [
+        "undead",
+        "dragon"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_undead_u7"
+    },
+    {
+      "id": "d7u",
+      "tier": 7,
+      "up": true,
+      "name": "遠古骨龍",
+      "atk": 21,
+      "def": 20,
+      "dmg": [
+        30,
+        45
+      ],
+      "hp": 260,
+      "spd": 13,
+      "tags": [
+        "undead",
+        "dragon"
+      ],
+      "abil": {
+        "fly": true,
+        "terror": 0.2
+      },
+      "img": "ark_undead_u7u"
+    }
+  ],
+  "spells": [
+    "drain_strike",
+    "shadow_curse",
+    "undead_call"
+  ],
+  "hero": {
+    "name": "莫瑞甘王后",
+    "title": "不死將領",
+    "img": "ark_portrait_morrigan"
+  },
+  "town": {
+    "img": "ark_town_undead_1"
+  }
+}

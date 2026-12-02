@@ -21,7 +21,7 @@
     rotateShops(st);
     return m;
   }
-  function ensure(st) { if (!st.map && M()) initMap(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
+  function ensure(st) { C().useMap(st); if (!st.map && M()) initMap(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
 
   /* ---------- 路徑 ---------- */
   function legDays(st, d) { return Math.max(1, d - C().eff(st).travelMinus); }

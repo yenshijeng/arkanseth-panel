@@ -11,10 +11,12 @@
     (data.spells.spells || data.spells).forEach(function (s) { sp[s.id] = s; });
     var it = {}; ((data.items && data.items.items) || []).concat((data.items && data.items.consumables) || []).forEach(function (x) { it[x.id] = x; });
     var sk = {}; ((data.skills && data.skills.skills) || []).forEach(function (x) { sk[x.id] = x; });
-    D = { rules: data.rules, factions: data.factions, spells: sp, neutrals: data.neutrals, items: it, itemData: data.items, skills: sk, skillList: (data.skills && data.skills.skills) || [], map: data.map };
+    D = { rules: data.rules, factions: data.factions, spells: sp, neutrals: data.neutrals, items: it, itemData: data.items, skills: sk, skillList: (data.skills && data.skills.skills) || [], maps: data.maps || { central: data.map }, map: data.map || (data.maps && data.maps.central) };
     return D;
   }
   function R() { return D.rules; }
+  /* 依陣營切換地圖（一次只玩一局，直接換 D.map） */
+  function useMap(st) { var f = st && D.factions[st.faction], m = f && f.map && D.maps[f.map]; D.map = m || D.maps.central || D.map; return D.map; }
   function fac(st) { return D.factions[st.faction]; }
   function unitById(st, id) {
     var f = fac(st); for (var i = 0; i < f.units.length; i++) if (f.units[i].id === id) return f.units[i];
@@ -42,7 +44,7 @@
   var EQ_SLOTS = ['weapon', 'offhand', 'head', 'body', 'acc1', 'acc2'];
   /* 技能＋裝備的效果加總 */
   function eff(st) {
-    var o = { atk: 0, def: 0, pow: 0, know: 0, speed: 0, morale: 0, manaMult: 0, regen: 0, flee: 0, dmgTaken: 0, spellPowMult: 0, spellCost: 0, growthMult: 0, recruitDiscount: 0, travelMinus: 0, firstAid: 0 };
+    var o = { atk: 0, def: 0, pow: 0, know: 0, speed: 0, morale: 0, manaMult: 0, regen: 0, flee: 0, dmgTaken: 0, spellPowMult: 0, spellCost: 0, growthMult: 0, recruitDiscount: 0, travelMinus: 0, firstAid: 0, raise: 0 };
     if (!st || !st.hero) return o;
     function add(e) { if (!e) return; for (var k in e) { if (k === 'regen') o.regen = Math.max(o.regen, e[k]); else o[k] = (o[k] || 0) + e[k]; } }
     (st.hero.skills || []).forEach(function (id) { var s = D.skills && D.skills[id]; if (s) add(s.eff); });
@@ -92,6 +94,7 @@
     r.start.army.forEach(function (a) { st.army.push({ u: unitOf(st, a.tier, false).id, n: a.n }); });
     st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {};
     st.hero.spells = spellsFor(st);
+    useMap(st);
     if (G.ARK.world && D.map) G.ARK.world.initMap(st);
     st.hero.mana = maxManaOf(st);
     addLog(st, { lvl: 'narrate', type: 'start', text: '拓荒領地成立' });
@@ -439,6 +442,7 @@
       });
       if (saved.length) ev.push({ lvl: 'digest', type: 'firstaid', text: '戰地急救救回：' + saved.join('、') });
     }
+    if (res.win) raiseDead(st, b, ev);
     if (res.win) {
       // 經驗＝√擊殺總生命 ×5（一般戰鬥約 50～150，對應規則 05）；戰利品＝√擊殺總生命 ×6（取整到 10）
       res.xp = Math.max(30, Math.round(Math.sqrt(sum.killedHP[0]) * 5));
@@ -450,7 +454,7 @@
     if (res.gameOver) { st.gameOver = { day: st.day, reason: 'battle' }; ev.push({ lvl: 'narrate', type: 'gameover', text: '英雄戰敗未能脫身' }); }
     if (G.ARK.world && G.ARK.world.afterBattle) G.ARK.world.afterBattle(st, st.battleCtx, res, ev);
     // 戰後窗口（規則 28）：本場有損失、英雄會生命回歸且法力夠
-    var canRes = res.win && st.hero.spells.indexOf('life_return') >= 0 && st.hero.mana >= D.spells.life_return.cost && res.lost.some(function (l) { return l.lost > 0; });
+    var ps = postSpell(st), canRes = res.win && !!ps && st.hero.mana >= ps.cost && res.lost.some(function (l) { return l.lost > 0 && (!ps.onlyTag || (unitById(st, l.uid).tags || []).indexOf(ps.onlyTag) >= 0); });
     st.lastBattle = { day: st.day, win: res.win, lost: res.lost, resWindow: canRes, resUsed: false, log: b.log.slice(-40), enc: st.battleCtx && st.battleCtx.enc };
     st.battle = null; st.battleCtx = null;
     if (st.army.length === 0 && !res.gameOver) { st.army = []; }
@@ -458,18 +462,33 @@
     ev.forEach(function (e) { addLog(st, e); });
     return { ok: true, res: res, events: ev };
   }
+  /* 亡者號令：打贏後，被擊殺的敵方活物生命 × 轉化率 → 1 階基本兵 */
+  function raiseRate(st) { var f = fac(st), r = (f.trait && f.trait.raise) || 0; if (!r) return 0; if (st.town.special && f.buildings.special.effect) r += f.buildings.special.effect.raise || 0; return r + eff(st).raise; }
+  function raiseDead(st, b, ev) {
+    var rate = raiseRate(st); if (!rate) return 0;
+    var hp = 0; b.units.forEach(function (u) { if (u.side === 1 && u.tags.indexOf('living') >= 0) hp += (u.n0 - u.n) * u.hp; });
+    var sk = unitOf(st, 1, false), n = Math.floor(hp * rate / sk.hp); if (n <= 0) return 0;
+    var i = stackIndex(st, sk.id);
+    if (i < 0) { if (st.army.length >= R().maxStacks) { ev.push({ lvl: 'digest', type: 'raise', text: '亡者號令：部隊已滿 7 隊，' + n + ' 名' + sk.name + '無處編入' }); return 0; } st.army.push({ u: sk.id, n: n }); }
+    else st.army[i].n += n;
+    ev.push({ lvl: 'digest', type: 'raise', text: '亡者號令：' + n + ' 名' + sk.name + '從戰場上站起來' });
+    return n;
+  }
+  function postSpell(st) { var ids = fac(st).spells.filter(function (id) { return D.spells[id].postBattle && st.hero.spells.indexOf(id) >= 0; }); return ids.length ? D.spells[ids[0]] : null; }
   /* 戰後窗口：對一隊有損失的部隊施放生命回歸（只限本場剛結束、只限一次） */
   function postBattleResurrect(st, src) {
     var lb = st.lastBattle; if (!lb || !lb.resWindow || lb.resUsed) return { ok: false, err: '戰後窗口已關閉' };
-    var sp = D.spells.life_return; if (st.hero.mana < sp.cost) return { ok: false, err: '法力不足' };
+    var sp = postSpell(st); if (!sp) return { ok: false, err: '不會戰後復活的法術' }; if (st.hero.mana < sp.cost) return { ok: false, err: '法力不足' };
     var l = lb.lost.filter(function (x) { return x.src === src && x.lost > 0; })[0]; if (!l) return { ok: false, err: '這隊沒有損失' };
-    var u = unitById(st, l.uid), back = Math.min(l.lost, Math.floor((sp.base + sp.perPow * st.hero.pow) / u.hp));
+    var u = unitById(st, l.uid);
+    if (sp.onlyTag && (u.tags || []).indexOf(sp.onlyTag) < 0) return { ok: false, err: sp.name + '只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊' };
+    var back = Math.min(l.lost, Math.floor((sp.base + sp.perPow * st.hero.pow) / u.hp));
     if (back <= 0) return { ok: false, err: '法力威力不足以復活任何一名' };
     var i = stackIndex(st, l.uid);
     if (i < 0) { if (st.army.length >= R().maxStacks) return { ok: false, err: '部隊已滿' }; st.army.push({ u: l.uid, n: back }); }
     else st.army[i].n += back;
     st.hero.mana -= sp.cost; lb.resUsed = true; lb.resWindow = false; st.rev++;
-    addLog(st, { lvl: 'digest', type: 'resurrect', text: '生命回歸：' + u.name + ' 復活 ' + back + ' 名' });
+    addLog(st, { lvl: 'digest', type: 'resurrect', text: sp.name + '：' + u.name + ' 復活 ' + back + ' 名' });
     return { ok: true, back: back, name: u.name };
   }
   function closeResWindow(st) { if (st.lastBattle) st.lastBattle.resWindow = false; }
@@ -505,7 +524,7 @@
 
   G.ARK = G.ARK || {};
   G.ARK.core = {
-    init: init, data: function () { return D; }, newGame: newGame, dateOf: dateOf,
+    init: init, data: function () { return D; }, useMap: useMap, raiseRate: raiseRate, postSpell: postSpell, newGame: newGame, dateOf: dateOf,
     fac: fac, unitById: unitById, unitOf: unitOf, resName: resName, RES: RES,
     maxMana: maxMana, xpNeed: xpNeed, spellsFor: spellsFor,
     buildInfo: buildInfo, listBuilds: listBuilds, startBuild: startBuild,

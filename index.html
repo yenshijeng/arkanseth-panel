@@ -81,7 +81,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
-<script>window.ARK_DATA={"rules":{"schema":"ark.rules.v1","_note":"數字來源：世界書規則 05、33、36、37、43、44、53；2026-11-30 依作者目標（天使之門約第 90 天）重新調整收入、建築成本與工期，見總規格 v0.3 第 15 節","start":{"res":{"gold":500,"wood":200,"ore":200,"rare":50},"main":1,"lumber":1,"mine":1,"refine":0,"dwell":[1],"army":[{"tier":1,"n":20}],"attrTotal":10,"attrMax":4},"aptitude":{"衝鋒陷陣":{"atk":4,"def":3,"pow":1,"know":2},"固守城池":{"atk":2,"def":4,"pow":1,"know":3},"奧術鑽研":{"atk":1,"def":2,"pow":4,"know":3},"運籌帷幄":{"atk":2,"def":2,"pow":2,"know":4},"均衡發展":{"atk":3,"def":3,"pow":2,"know":2}},"income":{"goldBase":2500,"goldPerMain":500,"woodPerLumber":300,"orePerMine":300,"rareBase":50,"rarePerRefine":25},"cost":{"main":{"gold":500,"wood":100,"ore":100,"rare":10,"days":1,"max":20},"dwell":{"gold":200,"wood":40,"ore":40,"rare":4,"daysBase":1,"daysPerTier":1,"mainReq":"N"},"ext":{"ratio":0.5},"lumber":{"gold":200,"ore":100,"days":1,"max":10},"mine":{"gold":200,"wood":100,"days":1,"max":10},"refine":{"gold":200,"wood":100,"ore":100,"days":1,"max":10},"special":{"gold":1000,"wood":300,"ore":300,"rare":100,"days":5,"mainReq":5}},"buildSlots":1,"recruit":{"gold":[15,30,60,100,180,300,600],"rare":[0,0,0,1,2,4,8],"weekly":[10,8,6,4,3,2,1],"extMult":1.5,"upMult":1.3},"market":{"orePerUnit":5,"woodPerUnit":2.5,"rareSell":20,"rareBuy":40},"mana":{"perKnow":10,"perLevel":5,"dailyRegen":0.2},"spellUnlock":[1,15,25],"xpPerLevel":100,"maxStacks":7},"spells":{"schema":"ark.spells.v1","spells":[{"id":"dispel_dark","school":"light","name":"驅散黑暗","cost":10,"target":"enemy","kind":"damage","base":20,"perPow":10,"vsTag":{"undead":0.5},"desc":"對一隊敵軍造成 魔力×10＋20 傷害，對亡靈 ×1.5"},{"id":"radiance","school":"light","name":"聖光普照","cost":20,"target":"allAllies","kind":"heal","base":10,"perPow":5,"desc":"全體友軍每隊回復 魔力×5＋10 生命，不復活"},{"id":"life_return","school":"light","name":"生命回歸","cost":30,"target":"ally","kind":"resurrect","base":40,"perPow":20,"postBattle":true,"desc":"復活一隊友軍 魔力×20＋40 生命；戰後窗口也可施放"}]},"neutrals":{"schema":"ark.neutrals.v1","_note":"中立生物（規則 19）。不借用未完成陣營的兵種。數值【草案值】，由 budget.js 檢查（目標 ±15%）。","units":[{"id":"n_bandit","tier":1,"name":"盜匪","atk":5,"def":3,"dmg":[1,3],"hp":10,"spd":5,"tags":["living"],"abil":{},"img":"ark_neutral_bandit"},{"id":"n_skel","tier":1,"name":"遊蕩骸骨","atk":4,"def":4,"dmg":[1,3],"hp":10,"spd":4,"tags":["undead"],"abil":{},"img":"ark_neutral_skel"},{"id":"n_wolf","tier":2,"name":"灰狼群","atk":6,"def":3,"dmg":[2,4],"hp":12,"spd":7,"tags":["living","beast"],"abil":{},"img":"ark_neutral_wolf"},{"id":"n_spear","tier":2,"name":"荒野投矛手","atk":5,"def":3,"dmg":[2,3],"hp":12,"spd":5,"tags":["living"],"abil":{"shots":8},"img":"ark_neutral_spear"},{"id":"n_garg","tier":3,"name":"石像鬼","atk":7,"def":9,"dmg":[3,5],"hp":24,"spd":6,"tags":["construct"],"abil":{"fly":true},"img":"ark_neutral_garg"},{"id":"n_ogre","tier":4,"name":"荒原食人魔","atk":8,"def":6,"dmg":[5,7],"hp":34,"spd":4,"tags":["living"],"abil":{},"img":"ark_neutral_ogre"},{"id":"n_centaur","tier":4,"name":"半人馬射手","atk":7,"def":5,"dmg":[3,6],"hp":30,"spd":7,"tags":["living"],"abil":{"shots":12},"img":"ark_neutral_centaur"},{"id":"n_echo","tier":5,"name":"元素殘響","atk":12,"def":10,"dmg":[9,14],"hp":60,"spd":7,"tags":["elemental"],"abil":{},"img":"ark_neutral_echo"},{"id":"n_wyvern","tier":6,"name":"雙足飛龍","atk":14,"def":12,"dmg":[14,20],"hp":100,"spd":9,"tags":["living","beast"],"abil":{"fly":true},"img":"ark_neutral_wyvern"},{"id":"n_titan","tier":7,"name":"山丘泰坦","atk":20,"def":20,"dmg":[35,45],"hp":220,"spd":9,"tags":["living"],"abil":{},"img":"ark_neutral_titan"}]},"items":{"schema":"ark.items.v1","_note":"規則 07、08、39。普通、稀有可買或掉落；史詩只從巢穴與遺跡掉落，整局控制在個位數；傳說只放固定地點；神話 v1 不開放。效果數值【草案值】。","slots":{"weapon":"武器","offhand":"副手","head":"頭部","body":"身體","acc":"飾品"},"items":[{"id":"c_sword","name":"鐵劍","rank":"普通","slot":"weapon","price":400,"eff":{"atk":1}},{"id":"c_shield","name":"皮盾","rank":"普通","slot":"offhand","price":400,"eff":{"def":1}},{"id":"c_staff","name":"學徒法杖","rank":"普通","slot":"weapon","price":400,"eff":{"pow":1}},{"id":"c_cloak","name":"旅人披風","rank":"普通","slot":"body","price":400,"eff":{"def":1}},{"id":"c_cap","name":"抄寫員帽","rank":"普通","slot":"head","price":400,"eff":{"know":1}},{"id":"c_ring","name":"銅戒","rank":"普通","slot":"acc","price":500,"eff":{"manaMult":0.1}},{"id":"r_longsword","name":"精鋼長劍","rank":"稀有","slot":"weapon","price":2000,"eff":{"atk":2}},{"id":"r_kite","name":"鳶盾","rank":"稀有","slot":"offhand","price":2000,"eff":{"def":2}},{"id":"r_beads","name":"祈禱念珠","rank":"稀有","slot":"acc","price":2200,"eff":{"pow":1,"know":1}},{"id":"r_boots","name":"行軍靴","rank":"稀有","slot":"acc","price":2500,"eff":{"speed":1}},{"id":"r_helm","name":"騎士頭盔","rank":"稀有","slot":"head","price":2200,"eff":{"def":1,"morale":1}},{"id":"r_robe","name":"秘紋長袍","rank":"稀有","slot":"body","price":2200,"eff":{"pow":2}},{"id":"e_mithril_helm","name":"秘銀戰盔","rank":"史詩","slot":"head","eff":{"def":3,"morale":1},"src":"物品19"},{"id":"e_gear_accel","name":"齒輪核心加速器","rank":"史詩","slot":"acc","eff":{"speed":1,"atk":1},"src":"物品18"},{"id":"e_wolf_armor","name":"荒原狼牙戰甲","rank":"史詩","slot":"body","eff":{"atk":2,"def":2},"src":"物品16"},{"id":"e_shadow_band","name":"暗影絲纏臂","rank":"史詩","slot":"acc","eff":{"atk":2,"dmgTaken":0.05},"src":"物品21"},{"id":"e_arcane_core","name":"奧術聚合核心","rank":"史詩","slot":"offhand","eff":{"pow":2,"spellCost":0.15},"src":"物品15"},{"id":"e_venom_flask","name":"龍息噴壺","rank":"史詩","slot":"offhand","eff":{"atk":1,"pow":2},"src":"物品17"},{"id":"legend_rift_shield","name":"騎士團裂罅盾","rank":"傳說","slot":"offhand","eff":{"def":5,"dmgTaken":0.1},"src":"物品11"}],"consumables":[{"id":"s_return","name":"回城卷軸","rank":"普通","price":300,"desc":"立即帶部隊回到主城（不能在戰鬥中用）","src":"物品23"},{"id":"s_teleport","name":"定向傳送卷軸","rank":"稀有","price":1500,"desc":"傳送到親自去過的任一據點（不能在戰鬥中用）","src":"物品24"},{"id":"s_escape","name":"戰場逃脫符","rank":"史詩","desc":"戰鬥中使用：本場撤退成功率 +40%","src":"物品25"}],"shops":{"home":{"consumables":["s_return"]},"port":{"items":["c_sword","c_shield","c_staff","c_cloak","c_cap","c_ring"],"rareRotate":3,"consumables":["s_return","s_teleport"],"buyRare":40},"capital":{"rareRotate":2,"consumables":["s_return","s_teleport"]}}},"skills":{"schema":"ark.skills.v1","_note":"規則 30：每 5 級 1 技能點，四類擇一習得，習得後不可更換。數值【草案值】。","skills":[{"id":"sk_initiative","cat":"戰術","name":"先發制人","desc":"全軍速度 +1","eff":{"speed":1}},{"id":"sk_morale","cat":"戰術","name":"士氣鼓舞","desc":"全軍士氣 +1（有機率多動一次）","eff":{"morale":1}},{"id":"sk_command","cat":"戰術","name":"戰陣指揮","desc":"英雄攻擊 +2","eff":{"atk":2}},{"id":"sk_muster","cat":"領導","name":"統御擴增","desc":"每週新兵名額 +25%","eff":{"growthMult":0.25}},{"id":"sk_discount","cat":"領導","name":"招募折扣","desc":"招募與升級兵種的金幣 −15%","eff":{"recruitDiscount":0.15}},{"id":"sk_logistics","cat":"領導","name":"後勤調度","desc":"每段行軍天數 −1（最少 1 日）","eff":{"travelMinus":1}},{"id":"sk_mastery","cat":"魔法親和","name":"學派精通","desc":"主修學派法術威力 +30%","eff":{"spellPowMult":0.3}},{"id":"sk_wellspring","cat":"魔法親和","name":"法力泉湧","desc":"法力上限 +30%，野外每日回復改為 40%","eff":{"manaMult":0.3,"regen":0.4}},{"id":"sk_thrift","cat":"魔法親和","name":"節約施法","desc":"所有法術法力消耗 −25%","eff":{"spellCost":0.25}},{"id":"sk_retreat","cat":"生存","name":"戰場撤退","desc":"撤退成功率 +20%","eff":{"flee":0.2}},{"id":"sk_guard","cat":"生存","name":"傷害減免","desc":"全軍受到的傷害 −10%","eff":{"dmgTaken":0.1}},{"id":"sk_firstaid","cat":"生存","name":"戰地急救","desc":"打贏後救回各隊陣亡者的 15%","eff":{"firstAid":0.15}}]},"map":{"schema":"ark.map.v1","id":"central","name":"中央平原","_note":"M3 第一張地圖：天堂區＋三界埠。守軍數量依『預定週數的典型部隊×強度』算好後寫死（地圖是固定的，不跟玩家變強）。天數照規則 41（同區 1 日、到三界埠跨區 3 日）。","start":"home","nodes":[{"id":"home","name":"你的領地","type":"town","x":18,"y":48,"desc":"拓荒聚落。英雄在這裡才能招募、升級兵種。"},{"id":"cross","name":"平原十字路口","type":"road","x":42,"y":42,"desc":"四通八達的石板路口，商隊與巡邏兵常在此歇腳。"},{"id":"saw","name":"白樺伐木場","type":"mine","res":"wood","x":10,"y":24,"week":1,"guard":[{"id":"n_bandit","n":14}],"desc":"被一夥盜匪占據的伐木場。"},{"id":"pit","name":"灰岩礦坑","type":"mine","res":"ore","x":14,"y":66,"week":1,"guard":[{"id":"n_skel","n":22}],"desc":"廢棄礦坑深處傳來骨頭碰撞的聲響。"},{"id":"gold1","name":"東坡金礦","type":"mine","res":"gold","x":46,"y":18,"week":2,"guard":[{"id":"n_wolf","n":16},{"id":"n_wolf","n":16}],"desc":"狼群把礦口當成了巢穴。"},{"id":"den1","name":"狼嚎林","type":"den","x":62,"y":30,"week":3,"guard":[{"id":"n_wolf","n":16},{"id":"n_spear","n":15}],"desc":"中立巢穴：每週都會有新的野獸與流寇聚集。"},{"id":"silver","name":"聖泉聖銀精煉點","type":"mine","res":"rare","x":80,"y":18,"week":4,"guard":[{"id":"n_garg","n":18}],"desc":"古老的聖泉旁，石像鬼守著精煉台。"},{"id":"capital","name":"天輝聖京","type":"capital","x":58,"y":56,"desc":"天堂首都。聖座議會與騎士團所在，高級商店販售定向傳送卷軸。"},{"id":"den2","name":"石像鬼高崗","type":"den","x":40,"y":68,"week":6,"guard":[{"id":"n_garg","n":20},{"id":"n_garg","n":20}],"desc":"中立巢穴：風化的高崗上，石像鬼一再從岩縫中甦醒。"},{"id":"gold2","name":"舊王道金礦","type":"mine","res":"gold","x":74,"y":66,"week":7,"guard":[{"id":"n_ogre","n":20},{"id":"n_centaur","n":20}],"desc":"舊王道旁的大金礦，被食人魔與半人馬輪流把持。"},{"id":"ruin","name":"聖裂古戰場","type":"ruin","x":90,"y":46,"week":12,"guard":[{"id":"n_echo","n":30},{"id":"n_wyvern","n":10},{"id":"n_echo","n":18}],"reward":{"items":["legend_rift_shield"],"epicRoll":1,"gold":3000},"desc":"聖裂之戰的古戰場，裂隙殘響至今未散。傳說騎士團的裂罅盾就埋在這裡。"},{"id":"port","name":"三界埠","type":"market","x":96,"y":6,"desc":"森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"}],"edges":[["home","cross",1],["home","saw",1],["home","pit",1],["cross","gold1",1],["cross","capital",1],["cross","den1",1],["cross","den2",1],["den1","silver",1],["den2","gold2",1],["capital","gold2",1],["gold2","ruin",1],["capital","ruin",2],["silver","port",3],["cross","port",4]],"mineIncome":{"gold":500,"wood":200,"ore":200,"rare":25},"denGrowth":0.15},"factions":{"heaven":{"schema":"ark.faction.v1","id":"heaven","name":"天堂","region":"中央平原","rare":{"id":"rare","name":"聖銀"},"school":["light"],"trait":{"name":"聖光克邪","desc":"全軍對亡靈傷害 +25%","vsTag":{"undead":0.25}},"buildings":{"main":{"name":"主教座堂","desc":"城鎮核心，等級即城鎮等級","img":"ark_heaven_b_main"},"tavern":{"name":"聖殿驛站","img":"ark_heaven_b_tavern"},"lumber":{"name":"伐木場","img":"ark_heaven_b_lumber"},"mine":{"name":"礦場","img":"ark_heaven_b_mine"},"refine":{"name":"聖銀精煉坊","img":"ark_heaven_b_refine"},"special":{"name":"光輝聖壇","desc":"守城時全軍防禦 +3（攻城戰階段才生效）","effect":{"siegeDef":3},"img":"ark_heaven_b_special"},"dwell":[{"tier":1,"name":"槍兵營","ext":"槍兵營・擴建","img":"ark_heaven_b_t1"},{"tier":2,"name":"弓術場","ext":"弓術場・擴建","img":"ark_heaven_b_t2"},{"tier":3,"name":"守護聖殿","ext":"守護聖殿・擴建","img":"ark_heaven_b_t3"},{"tier":4,"name":"修道院","ext":"修道院・擴建","img":"ark_heaven_b_t4"},{"tier":5,"name":"騎士團馬廄","ext":"騎士團馬廄・擴建","img":"ark_heaven_b_t5"},{"tier":6,"name":"獅鷲塔","ext":"獅鷲塔・擴建","img":"ark_heaven_b_t6"},{"tier":7,"name":"天使之門","ext":"天使之門・擴建","img":"ark_heaven_b_t7"}]},"units":[{"id":"h1","tier":1,"name":"聖堂槍兵","atk":4,"def":5,"dmg":[1,3],"hp":10,"spd":4,"tags":["living"],"abil":{},"img":"ark_heaven_u1"},{"id":"h1u","tier":1,"up":true,"name":"聖堂戟兵","atk":5,"def":5,"dmg":[1,3],"hp":11,"spd":5,"tags":["living"],"abil":{},"img":"ark_heaven_u1u"},{"id":"h2","tier":2,"name":"聖光弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":4,"tags":["living"],"abil":{"shots":12},"img":"ark_heaven_u2"},{"id":"h2u","tier":2,"up":true,"name":"神射聖弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":6,"tags":["living"],"abil":{"shots":24,"doubleShot":true},"img":"ark_heaven_u2u"},{"id":"h3","tier":3,"name":"聖殿衛士","atk":6,"def":9,"dmg":[3,6],"hp":28,"spd":4,"tags":["living"],"abil":{"defendX2":true},"img":"ark_heaven_u3"},{"id":"h3u","tier":3,"up":true,"name":"聖殿守護者","atk":7,"def":10,"dmg":[3,6],"hp":30,"spd":5,"tags":["living"],"abil":{"defendX2":true,"retal":2},"img":"ark_heaven_u3u"},{"id":"h4","tier":4,"name":"治療修女","atk":5,"def":6,"dmg":[3,5],"hp":32,"spd":5,"tags":["living"],"abil":{"shots":8,"heal":4},"img":"ark_heaven_u4"},{"id":"h4u","tier":4,"up":true,"name":"聖詠修女","atk":6,"def":7,"dmg":[3,5],"hp":36,"spd":6,"tags":["living"],"abil":{"shots":8,"heal":5,"noMeleePenalty":true},"img":"ark_heaven_u4u"},{"id":"h5","tier":5,"name":"白銀騎兵","atk":12,"def":10,"dmg":[8,14],"hp":60,"spd":7,"tags":["living"],"abil":{"charge":0.05},"img":"ark_heaven_u5"},{"id":"h5u","tier":5,"up":true,"name":"聖光騎士","atk":13,"def":11,"dmg":[9,15],"hp":66,"spd":8,"tags":["living"],"abil":{"charge":0.05},"img":"ark_heaven_u5u"},{"id":"h6","tier":6,"name":"聖翼獅鷲","atk":14,"def":12,"dmg":[15,22],"hp":100,"spd":9,"tags":["living","beast"],"abil":{"fly":true,"retal":2},"img":"ark_heaven_u6"},{"id":"h6u","tier":6,"up":true,"name":"皇家獅鷲","atk":15,"def":13,"dmg":[15,23],"hp":110,"spd":10,"tags":["living","beast"],"abil":{"fly":true,"retal":"inf"},"img":"ark_heaven_u6u"},{"id":"h7","tier":7,"name":"熾天使","atk":20,"def":20,"dmg":[35,45],"hp":200,"spd":12,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5}},"img":"ark_heaven_u7"},{"id":"h7u","tier":7,"up":true,"name":"大熾天使","atk":21,"def":20,"dmg":[35,45],"hp":210,"spd":13,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5},"resurrect":100},"img":"ark_heaven_u7u"}],"spells":["dispel_dark","radiance","life_return"],"hero":{"name":"塞拉菲娜・晨曦","title":"聖騎士","img":"ark_portrait_serafina"},"town":{"img":"ark_town_heaven_1"}}}};</script>
+<script>window.ARK_DATA={"rules":{"schema":"ark.rules.v1","_note":"數字來源：世界書規則 05、33、36、37、43、44、53；2026-11-30 依作者目標（天使之門約第 90 天）重新調整收入、建築成本與工期，見總規格 v0.3 第 15 節","start":{"res":{"gold":500,"wood":200,"ore":200,"rare":50},"main":1,"lumber":1,"mine":1,"refine":0,"dwell":[1],"army":[{"tier":1,"n":20}],"attrTotal":10,"attrMax":4},"aptitude":{"衝鋒陷陣":{"atk":4,"def":3,"pow":1,"know":2},"固守城池":{"atk":2,"def":4,"pow":1,"know":3},"奧術鑽研":{"atk":1,"def":2,"pow":4,"know":3},"運籌帷幄":{"atk":2,"def":2,"pow":2,"know":4},"均衡發展":{"atk":3,"def":3,"pow":2,"know":2}},"income":{"goldBase":2500,"goldPerMain":500,"woodPerLumber":300,"orePerMine":300,"rareBase":50,"rarePerRefine":25},"cost":{"main":{"gold":500,"wood":100,"ore":100,"rare":10,"days":1,"max":20},"dwell":{"gold":200,"wood":40,"ore":40,"rare":4,"daysBase":1,"daysPerTier":1,"mainReq":"N"},"ext":{"ratio":0.5},"lumber":{"gold":200,"ore":100,"days":1,"max":10},"mine":{"gold":200,"wood":100,"days":1,"max":10},"refine":{"gold":200,"wood":100,"ore":100,"days":1,"max":10},"special":{"gold":1000,"wood":300,"ore":300,"rare":100,"days":5,"mainReq":5}},"buildSlots":1,"recruit":{"gold":[15,30,60,100,180,300,600],"rare":[0,0,0,1,2,4,8],"weekly":[10,8,6,4,3,2,1],"extMult":1.5,"upMult":1.3},"market":{"orePerUnit":5,"woodPerUnit":2.5,"rareSell":20,"rareBuy":40},"mana":{"perKnow":10,"perLevel":5,"dailyRegen":0.2},"spellUnlock":[1,15,25],"xpPerLevel":100,"maxStacks":7},"spells":{"schema":"ark.spells.v1","spells":[{"id":"dispel_dark","school":"light","name":"驅散黑暗","cost":10,"target":"enemy","kind":"damage","base":20,"perPow":10,"vsTag":{"undead":0.5},"desc":"對一隊敵軍造成 魔力×10＋20 傷害，對亡靈 ×1.5"},{"id":"radiance","school":"light","name":"聖光普照","cost":20,"target":"allAllies","kind":"heal","base":10,"perPow":5,"desc":"全體友軍每隊回復 魔力×5＋10 生命，不復活"},{"id":"life_return","school":"light","name":"生命回歸","cost":30,"target":"ally","kind":"resurrect","base":40,"perPow":20,"postBattle":true,"desc":"復活一隊友軍 魔力×20＋40 生命；戰後窗口也可施放","onlyTag":"living"},{"id":"drain_strike","school":"dark","name":"吸血打擊","cost":10,"target":"enemy","kind":"drain","base":20,"perPow":10,"drain":0.3,"desc":"對一隊敵軍造成 魔力×10＋20 傷害，傷害的三成拿來治療或復活我方傷亡最多的一隊"},{"id":"shadow_curse","school":"dark","name":"暗影詛咒","cost":15,"target":"enemy","kind":"debuff","base":3,"perPow":0.5,"desc":"一隊敵軍本場攻擊與防禦各 −(3＋魔力×0.5)"},{"id":"undead_call","school":"dark","name":"亡靈號令","cost":30,"target":"ally","kind":"resurrect","base":40,"perPow":20,"onlyTag":"undead","postBattle":true,"desc":"復活一隊不死友軍 魔力×20＋40 生命；戰後窗口也可施放"}]},"neutrals":{"schema":"ark.neutrals.v1","_note":"中立生物（規則 19）。不借用未完成陣營的兵種。數值【草案值】，由 budget.js 檢查（目標 ±15%）。","units":[{"id":"n_bandit","tier":1,"name":"盜匪","atk":5,"def":3,"dmg":[1,3],"hp":10,"spd":5,"tags":["living"],"abil":{},"img":"ark_neutral_bandit"},{"id":"n_skel","tier":1,"name":"遊蕩骸骨","atk":4,"def":4,"dmg":[1,3],"hp":10,"spd":4,"tags":["undead"],"abil":{},"img":"ark_neutral_skel"},{"id":"n_wolf","tier":2,"name":"灰狼群","atk":6,"def":3,"dmg":[2,4],"hp":12,"spd":7,"tags":["living","beast"],"abil":{},"img":"ark_neutral_wolf"},{"id":"n_spear","tier":2,"name":"荒野投矛手","atk":5,"def":3,"dmg":[2,3],"hp":12,"spd":5,"tags":["living"],"abil":{"shots":8},"img":"ark_neutral_spear"},{"id":"n_garg","tier":3,"name":"石像鬼","atk":7,"def":9,"dmg":[3,5],"hp":24,"spd":6,"tags":["construct"],"abil":{"fly":true},"img":"ark_neutral_garg"},{"id":"n_ogre","tier":4,"name":"荒原食人魔","atk":8,"def":6,"dmg":[5,7],"hp":34,"spd":4,"tags":["living"],"abil":{},"img":"ark_neutral_ogre"},{"id":"n_centaur","tier":4,"name":"半人馬射手","atk":7,"def":5,"dmg":[3,6],"hp":30,"spd":7,"tags":["living"],"abil":{"shots":12},"img":"ark_neutral_centaur"},{"id":"n_echo","tier":5,"name":"元素殘響","atk":12,"def":10,"dmg":[9,14],"hp":60,"spd":7,"tags":["elemental"],"abil":{},"img":"ark_neutral_echo"},{"id":"n_wyvern","tier":6,"name":"雙足飛龍","atk":14,"def":12,"dmg":[14,20],"hp":100,"spd":9,"tags":["living","beast"],"abil":{"fly":true},"img":"ark_neutral_wyvern"},{"id":"n_titan","tier":7,"name":"山丘泰坦","atk":20,"def":20,"dmg":[35,45],"hp":220,"spd":9,"tags":["living"],"abil":{},"img":"ark_neutral_titan"}]},"items":{"schema":"ark.items.v1","_note":"規則 07、08、39。普通、稀有可買或掉落；史詩只從巢穴與遺跡掉落，整局控制在個位數；傳說只放固定地點；神話 v1 不開放。效果數值【草案值】。","slots":{"weapon":"武器","offhand":"副手","head":"頭部","body":"身體","acc":"飾品"},"items":[{"id":"c_sword","name":"鐵劍","rank":"普通","slot":"weapon","price":400,"eff":{"atk":1}},{"id":"c_shield","name":"皮盾","rank":"普通","slot":"offhand","price":400,"eff":{"def":1}},{"id":"c_staff","name":"學徒法杖","rank":"普通","slot":"weapon","price":400,"eff":{"pow":1}},{"id":"c_cloak","name":"旅人披風","rank":"普通","slot":"body","price":400,"eff":{"def":1}},{"id":"c_cap","name":"抄寫員帽","rank":"普通","slot":"head","price":400,"eff":{"know":1}},{"id":"c_ring","name":"銅戒","rank":"普通","slot":"acc","price":500,"eff":{"manaMult":0.1}},{"id":"r_longsword","name":"精鋼長劍","rank":"稀有","slot":"weapon","price":2000,"eff":{"atk":2}},{"id":"r_kite","name":"鳶盾","rank":"稀有","slot":"offhand","price":2000,"eff":{"def":2}},{"id":"r_beads","name":"祈禱念珠","rank":"稀有","slot":"acc","price":2200,"eff":{"pow":1,"know":1}},{"id":"r_boots","name":"行軍靴","rank":"稀有","slot":"acc","price":2500,"eff":{"speed":1}},{"id":"r_helm","name":"騎士頭盔","rank":"稀有","slot":"head","price":2200,"eff":{"def":1,"morale":1}},{"id":"r_robe","name":"秘紋長袍","rank":"稀有","slot":"body","price":2200,"eff":{"pow":2}},{"id":"e_mithril_helm","name":"秘銀戰盔","rank":"史詩","slot":"head","eff":{"def":3,"morale":1},"src":"物品19"},{"id":"e_gear_accel","name":"齒輪核心加速器","rank":"史詩","slot":"acc","eff":{"speed":1,"atk":1},"src":"物品18"},{"id":"e_wolf_armor","name":"荒原狼牙戰甲","rank":"史詩","slot":"body","eff":{"atk":2,"def":2},"src":"物品16"},{"id":"e_shadow_band","name":"暗影絲纏臂","rank":"史詩","slot":"acc","eff":{"atk":2,"dmgTaken":0.05},"src":"物品21"},{"id":"e_arcane_core","name":"奧術聚合核心","rank":"史詩","slot":"offhand","eff":{"pow":2,"spellCost":0.15},"src":"物品15"},{"id":"e_venom_flask","name":"龍息噴壺","rank":"史詩","slot":"offhand","eff":{"atk":1,"pow":2},"src":"物品17"},{"id":"legend_rift_shield","name":"騎士團裂罅盾","rank":"傳說","slot":"offhand","eff":{"def":5,"dmgTaken":0.1},"src":"物品11"},{"id":"legend_soul_ring","name":"靈魂囚縛戒","rank":"傳說","slot":"acc","eff":{"pow":2,"raise":0.1},"src":"物品14"}],"consumables":[{"id":"s_return","name":"回城卷軸","rank":"普通","price":300,"desc":"立即帶部隊回到主城（不能在戰鬥中用）","src":"物品23"},{"id":"s_teleport","name":"定向傳送卷軸","rank":"稀有","price":1500,"desc":"傳送到親自去過的任一據點（不能在戰鬥中用）","src":"物品24"},{"id":"s_escape","name":"戰場逃脫符","rank":"史詩","desc":"戰鬥中使用：本場撤退成功率 +40%","src":"物品25"}],"shops":{"home":{"consumables":["s_return"]},"port":{"items":["c_sword","c_shield","c_staff","c_cloak","c_cap","c_ring"],"rareRotate":3,"consumables":["s_return","s_teleport"],"buyRare":40},"capital":{"rareRotate":2,"consumables":["s_return","s_teleport"]}}},"skills":{"schema":"ark.skills.v1","_note":"規則 30：每 5 級 1 技能點，四類擇一習得，習得後不可更換。數值【草案值】。","skills":[{"id":"sk_initiative","cat":"戰術","name":"先發制人","desc":"全軍速度 +1","eff":{"speed":1}},{"id":"sk_morale","cat":"戰術","name":"士氣鼓舞","desc":"全軍士氣 +1（有機率多動一次）","eff":{"morale":1}},{"id":"sk_command","cat":"戰術","name":"戰陣指揮","desc":"英雄攻擊 +2","eff":{"atk":2}},{"id":"sk_muster","cat":"領導","name":"統御擴增","desc":"每週新兵名額 +25%","eff":{"growthMult":0.25}},{"id":"sk_discount","cat":"領導","name":"招募折扣","desc":"招募與升級兵種的金幣 −15%","eff":{"recruitDiscount":0.15}},{"id":"sk_logistics","cat":"領導","name":"後勤調度","desc":"每段行軍天數 −1（最少 1 日）","eff":{"travelMinus":1}},{"id":"sk_mastery","cat":"魔法親和","name":"學派精通","desc":"主修學派法術威力 +30%","eff":{"spellPowMult":0.3}},{"id":"sk_wellspring","cat":"魔法親和","name":"法力泉湧","desc":"法力上限 +30%，野外每日回復改為 40%","eff":{"manaMult":0.3,"regen":0.4}},{"id":"sk_thrift","cat":"魔法親和","name":"節約施法","desc":"所有法術法力消耗 −25%","eff":{"spellCost":0.25}},{"id":"sk_retreat","cat":"生存","name":"戰場撤退","desc":"撤退成功率 +20%","eff":{"flee":0.2}},{"id":"sk_guard","cat":"生存","name":"傷害減免","desc":"全軍受到的傷害 −10%","eff":{"dmgTaken":0.1}},{"id":"sk_firstaid","cat":"生存","name":"戰地急救","desc":"打贏後救回各隊陣亡者的 15%","eff":{"firstAid":0.15}}]},"maps":{"central":{"schema":"ark.map.v1","id":"central","name":"中央平原","_note":"M3 第一張地圖：天堂區＋三界埠。守軍數量依『預定週數的典型部隊×強度』算好後寫死（地圖是固定的，不跟玩家變強）。天數照規則 41（同區 1 日、到三界埠跨區 3 日）。","start":"home","nodes":[{"id":"home","name":"你的領地","type":"town","x":18,"y":48,"desc":"拓荒聚落。英雄在這裡才能招募、升級兵種。"},{"id":"cross","name":"平原十字路口","type":"road","x":42,"y":42,"desc":"四通八達的石板路口，商隊與巡邏兵常在此歇腳。"},{"id":"saw","name":"白樺伐木場","type":"mine","res":"wood","x":10,"y":24,"week":1,"guard":[{"id":"n_bandit","n":14}],"desc":"被一夥盜匪占據的伐木場。"},{"id":"pit","name":"灰岩礦坑","type":"mine","res":"ore","x":14,"y":66,"week":1,"guard":[{"id":"n_skel","n":22}],"desc":"廢棄礦坑深處傳來骨頭碰撞的聲響。"},{"id":"gold1","name":"東坡金礦","type":"mine","res":"gold","x":46,"y":18,"week":2,"guard":[{"id":"n_wolf","n":16},{"id":"n_wolf","n":16}],"desc":"狼群把礦口當成了巢穴。"},{"id":"den1","name":"狼嚎林","type":"den","x":62,"y":30,"week":3,"guard":[{"id":"n_wolf","n":16},{"id":"n_spear","n":15}],"desc":"中立巢穴：每週都會有新的野獸與流寇聚集。"},{"id":"silver","name":"聖泉聖銀精煉點","type":"mine","res":"rare","x":80,"y":18,"week":4,"guard":[{"id":"n_garg","n":18}],"desc":"古老的聖泉旁，石像鬼守著精煉台。"},{"id":"capital","name":"天輝聖京","type":"capital","x":58,"y":56,"desc":"天堂首都。聖座議會與騎士團所在，高級商店販售定向傳送卷軸。"},{"id":"den2","name":"石像鬼高崗","type":"den","x":40,"y":68,"week":6,"guard":[{"id":"n_garg","n":20},{"id":"n_garg","n":20}],"desc":"中立巢穴：風化的高崗上，石像鬼一再從岩縫中甦醒。"},{"id":"gold2","name":"舊王道金礦","type":"mine","res":"gold","x":74,"y":66,"week":7,"guard":[{"id":"n_ogre","n":20},{"id":"n_centaur","n":20}],"desc":"舊王道旁的大金礦，被食人魔與半人馬輪流把持。"},{"id":"ruin","name":"聖裂古戰場","type":"ruin","x":90,"y":46,"week":12,"guard":[{"id":"n_echo","n":30},{"id":"n_wyvern","n":10},{"id":"n_echo","n":18}],"reward":{"items":["legend_rift_shield"],"epicRoll":1,"gold":3000},"desc":"聖裂之戰的古戰場，裂隙殘響至今未散。傳說騎士團的裂罅盾就埋在這裡。"},{"id":"port","name":"三界埠","type":"market","x":96,"y":6,"desc":"森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"}],"edges":[["home","cross",1],["home","saw",1],["home","pit",1],["cross","gold1",1],["cross","capital",1],["cross","den1",1],["cross","den2",1],["den1","silver",1],["den2","gold2",1],["capital","gold2",1],["gold2","ruin",1],["capital","ruin",2],["silver","port",3],["cross","port",4]],"mineIncome":{"gold":500,"wood":200,"ore":200,"rare":25},"denGrowth":0.15},"north":{"schema":"ark.map.v1","id":"north","name":"北方廢土","_note":"M5 亡靈王國的地圖：北方廢土＋三界埠。結構與守軍強度沿用中央平原（同樣的預定週數），只換名稱與描述。","start":"home","nodes":[{"id":"home","name":"你的領地","type":"town","x":18,"y":48,"desc":"拓荒聚落。英雄在這裡才能招募、升級兵種。"},{"id":"cross","name":"灰燼岔路","type":"road","x":42,"y":42,"desc":"廢土上唯一還立著路標的岔口，烏鴉成群盤旋。"},{"id":"saw","name":"枯木林伐木場","type":"mine","res":"wood","x":10,"y":24,"week":1,"guard":[{"id":"n_bandit","n":14}],"desc":"一夥盜匪在枯死的林子裡紮營，砍樹換錢。"},{"id":"pit","name":"黑曜石礦坑","type":"mine","res":"ore","x":14,"y":66,"week":1,"guard":[{"id":"n_skel","n":22}],"desc":"古帝國的礦坑，坑底的骸骨不肯安息。"},{"id":"gold1","name":"鴉巢金礦","type":"mine","res":"gold","x":46,"y":18,"week":2,"guard":[{"id":"n_wolf","n":16},{"id":"n_wolf","n":16}],"desc":"狼群把廢棄的金礦當成了巢穴。"},{"id":"den1","name":"流寇谷","type":"den","x":62,"y":30,"week":3,"guard":[{"id":"n_wolf","n":16},{"id":"n_spear","n":15}],"desc":"野狼與投矛的流寇輪流盤踞的山谷。"},{"id":"silver","name":"靈魂石礦脈","type":"mine","res":"rare","x":80,"y":18,"week":4,"guard":[{"id":"n_garg","n":18}],"desc":"泛著幽光的靈魂石礦脈，被石像鬼守著。"},{"id":"capital","name":"寂滅王座","type":"capital","x":58,"y":56,"desc":"亡靈王國首都。巫妖君王的黑曜石王城，高級商店販售定向傳送卷軸。"},{"id":"den2","name":"風蝕石像群","type":"den","x":40,"y":68,"week":6,"guard":[{"id":"n_garg","n":20},{"id":"n_garg","n":20}],"desc":"風化的古代石像，入夜會一尊尊甦醒。"},{"id":"gold2","name":"舊帝國金礦","type":"mine","res":"gold","x":74,"y":66,"week":7,"guard":[{"id":"n_ogre","n":20},{"id":"n_centaur","n":20}],"desc":"食人魔與半人馬輪流把持的帝國舊礦。"},{"id":"ruin","name":"末代帝國陵寢","type":"ruin","x":90,"y":46,"week":12,"guard":[{"id":"n_echo","n":30},{"id":"n_wyvern","n":10},{"id":"n_echo","n":18}],"reward":{"items":["legend_soul_ring"],"epicRoll":1,"gold":3000},"desc":"古帝國末代皇族的陵寢，裂隙殘響在墓道裡遊蕩。傳說陵寢深處藏著一枚靈魂囚縛戒。"},{"id":"port","name":"三界埠","type":"market","x":96,"y":6,"desc":"森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"}],"edges":[["home","cross",1],["home","saw",1],["home","pit",1],["cross","gold1",1],["cross","capital",1],["cross","den1",1],["cross","den2",1],["den1","silver",1],["den2","gold2",1],["capital","gold2",1],["gold2","ruin",1],["capital","ruin",2],["silver","port",3],["cross","port",4]],"mineIncome":{"gold":500,"wood":200,"ore":200,"rare":25},"denGrowth":0.15}},"map":{"schema":"ark.map.v1","id":"central","name":"中央平原","_note":"M3 第一張地圖：天堂區＋三界埠。守軍數量依『預定週數的典型部隊×強度』算好後寫死（地圖是固定的，不跟玩家變強）。天數照規則 41（同區 1 日、到三界埠跨區 3 日）。","start":"home","nodes":[{"id":"home","name":"你的領地","type":"town","x":18,"y":48,"desc":"拓荒聚落。英雄在這裡才能招募、升級兵種。"},{"id":"cross","name":"平原十字路口","type":"road","x":42,"y":42,"desc":"四通八達的石板路口，商隊與巡邏兵常在此歇腳。"},{"id":"saw","name":"白樺伐木場","type":"mine","res":"wood","x":10,"y":24,"week":1,"guard":[{"id":"n_bandit","n":14}],"desc":"被一夥盜匪占據的伐木場。"},{"id":"pit","name":"灰岩礦坑","type":"mine","res":"ore","x":14,"y":66,"week":1,"guard":[{"id":"n_skel","n":22}],"desc":"廢棄礦坑深處傳來骨頭碰撞的聲響。"},{"id":"gold1","name":"東坡金礦","type":"mine","res":"gold","x":46,"y":18,"week":2,"guard":[{"id":"n_wolf","n":16},{"id":"n_wolf","n":16}],"desc":"狼群把礦口當成了巢穴。"},{"id":"den1","name":"狼嚎林","type":"den","x":62,"y":30,"week":3,"guard":[{"id":"n_wolf","n":16},{"id":"n_spear","n":15}],"desc":"中立巢穴：每週都會有新的野獸與流寇聚集。"},{"id":"silver","name":"聖泉聖銀精煉點","type":"mine","res":"rare","x":80,"y":18,"week":4,"guard":[{"id":"n_garg","n":18}],"desc":"古老的聖泉旁，石像鬼守著精煉台。"},{"id":"capital","name":"天輝聖京","type":"capital","x":58,"y":56,"desc":"天堂首都。聖座議會與騎士團所在，高級商店販售定向傳送卷軸。"},{"id":"den2","name":"石像鬼高崗","type":"den","x":40,"y":68,"week":6,"guard":[{"id":"n_garg","n":20},{"id":"n_garg","n":20}],"desc":"中立巢穴：風化的高崗上，石像鬼一再從岩縫中甦醒。"},{"id":"gold2","name":"舊王道金礦","type":"mine","res":"gold","x":74,"y":66,"week":7,"guard":[{"id":"n_ogre","n":20},{"id":"n_centaur","n":20}],"desc":"舊王道旁的大金礦，被食人魔與半人馬輪流把持。"},{"id":"ruin","name":"聖裂古戰場","type":"ruin","x":90,"y":46,"week":12,"guard":[{"id":"n_echo","n":30},{"id":"n_wyvern","n":10},{"id":"n_echo","n":18}],"reward":{"items":["legend_rift_shield"],"epicRoll":1,"gold":3000},"desc":"聖裂之戰的古戰場，裂隙殘響至今未散。傳說騎士團的裂罅盾就埋在這裡。"},{"id":"port","name":"三界埠","type":"market","x":96,"y":6,"desc":"森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"}],"edges":[["home","cross",1],["home","saw",1],["home","pit",1],["cross","gold1",1],["cross","capital",1],["cross","den1",1],["cross","den2",1],["den1","silver",1],["den2","gold2",1],["capital","gold2",1],["gold2","ruin",1],["capital","ruin",2],["silver","port",3],["cross","port",4]],"mineIncome":{"gold":500,"wood":200,"ore":200,"rare":25},"denGrowth":0.15},"factions":{"heaven":{"schema":"ark.faction.v1","id":"heaven","name":"天堂","region":"中央平原","rare":{"id":"rare","name":"聖銀"},"school":["light"],"trait":{"name":"聖光克邪","desc":"全軍對亡靈傷害 +25%","vsTag":{"undead":0.25}},"buildings":{"main":{"name":"主教座堂","desc":"城鎮核心，等級即城鎮等級","img":"ark_heaven_b_main"},"tavern":{"name":"聖殿驛站","img":"ark_heaven_b_tavern"},"lumber":{"name":"伐木場","img":"ark_heaven_b_lumber"},"mine":{"name":"礦場","img":"ark_heaven_b_mine"},"refine":{"name":"聖銀精煉坊","img":"ark_heaven_b_refine"},"special":{"name":"光輝聖壇","desc":"守城時全軍防禦 +3（攻城戰階段才生效）","effect":{"siegeDef":3},"img":"ark_heaven_b_special"},"dwell":[{"tier":1,"name":"槍兵營","ext":"槍兵營・擴建","img":"ark_heaven_b_t1"},{"tier":2,"name":"弓術場","ext":"弓術場・擴建","img":"ark_heaven_b_t2"},{"tier":3,"name":"守護聖殿","ext":"守護聖殿・擴建","img":"ark_heaven_b_t3"},{"tier":4,"name":"修道院","ext":"修道院・擴建","img":"ark_heaven_b_t4"},{"tier":5,"name":"騎士團馬廄","ext":"騎士團馬廄・擴建","img":"ark_heaven_b_t5"},{"tier":6,"name":"獅鷲塔","ext":"獅鷲塔・擴建","img":"ark_heaven_b_t6"},{"tier":7,"name":"天使之門","ext":"天使之門・擴建","img":"ark_heaven_b_t7"}]},"units":[{"id":"h1","tier":1,"name":"聖堂槍兵","atk":4,"def":5,"dmg":[1,3],"hp":10,"spd":4,"tags":["living"],"abil":{},"img":"ark_heaven_u1"},{"id":"h1u","tier":1,"up":true,"name":"聖堂戟兵","atk":5,"def":5,"dmg":[1,3],"hp":11,"spd":5,"tags":["living"],"abil":{},"img":"ark_heaven_u1u"},{"id":"h2","tier":2,"name":"聖光弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":4,"tags":["living"],"abil":{"shots":12},"img":"ark_heaven_u2"},{"id":"h2u","tier":2,"up":true,"name":"神射聖弓手","atk":6,"def":3,"dmg":[2,3],"hp":12,"spd":6,"tags":["living"],"abil":{"shots":24,"doubleShot":true},"img":"ark_heaven_u2u"},{"id":"h3","tier":3,"name":"聖殿衛士","atk":6,"def":9,"dmg":[3,6],"hp":28,"spd":4,"tags":["living"],"abil":{"defendX2":true},"img":"ark_heaven_u3"},{"id":"h3u","tier":3,"up":true,"name":"聖殿守護者","atk":7,"def":10,"dmg":[3,6],"hp":30,"spd":5,"tags":["living"],"abil":{"defendX2":true,"retal":2},"img":"ark_heaven_u3u"},{"id":"h4","tier":4,"name":"治療修女","atk":5,"def":6,"dmg":[3,5],"hp":32,"spd":5,"tags":["living"],"abil":{"shots":8,"heal":4},"img":"ark_heaven_u4"},{"id":"h4u","tier":4,"up":true,"name":"聖詠修女","atk":6,"def":7,"dmg":[3,5],"hp":36,"spd":6,"tags":["living"],"abil":{"shots":8,"heal":5,"noMeleePenalty":true},"img":"ark_heaven_u4u"},{"id":"h5","tier":5,"name":"白銀騎兵","atk":12,"def":10,"dmg":[8,14],"hp":60,"spd":7,"tags":["living"],"abil":{"charge":0.05},"img":"ark_heaven_u5"},{"id":"h5u","tier":5,"up":true,"name":"聖光騎士","atk":13,"def":11,"dmg":[9,15],"hp":66,"spd":8,"tags":["living"],"abil":{"charge":0.05},"img":"ark_heaven_u5u"},{"id":"h6","tier":6,"name":"聖翼獅鷲","atk":14,"def":12,"dmg":[15,22],"hp":100,"spd":9,"tags":["living","beast"],"abil":{"fly":true,"retal":2},"img":"ark_heaven_u6"},{"id":"h6u","tier":6,"up":true,"name":"皇家獅鷲","atk":15,"def":13,"dmg":[15,23],"hp":110,"spd":10,"tags":["living","beast"],"abil":{"fly":true,"retal":"inf"},"img":"ark_heaven_u6u"},{"id":"h7","tier":7,"name":"熾天使","atk":20,"def":20,"dmg":[35,45],"hp":200,"spd":12,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5}},"img":"ark_heaven_u7"},{"id":"h7u","tier":7,"up":true,"name":"大熾天使","atk":21,"def":20,"dmg":[35,45],"hp":210,"spd":13,"tags":["living","celestial"],"abil":{"fly":true,"vsTag":{"undead":0.5,"demon":0.5},"resurrect":100},"img":"ark_heaven_u7u"}],"spells":["dispel_dark","radiance","life_return"],"hero":{"name":"塞拉菲娜・晨曦","title":"聖騎士","img":"ark_portrait_serafina"},"town":{"img":"ark_town_heaven_1"},"map":"central"},"undead":{"schema":"ark.faction.v1","id":"undead","name":"亡靈王國","region":"北方廢土","map":"north","rare":{"id":"rare","name":"靈魂石"},"school":["dark"],"trait":{"name":"亡者號令","desc":"打贏後，被擊殺的敵方活物有 10% 的生命化為骷髏兵加入部隊（萬骸墓園再 +10%）","raise":0.1},"buildings":{"main":{"name":"巫妖殿","desc":"城鎮核心，等級即城鎮等級","img":"ark_undead_b_main"},"tavern":{"name":"亡魂低語堂","img":"ark_undead_b_tavern"},"lumber":{"name":"枯林伐木場","img":"ark_undead_b_lumber"},"mine":{"name":"黑曜石礦場","img":"ark_undead_b_mine"},"refine":{"name":"靈魂石礦井","img":"ark_undead_b_refine"},"special":{"name":"萬骸墓園","desc":"亡者號令的骷髏轉化率再 +10%（蓋好立即生效）","effect":{"raise":0.1},"img":"ark_undead_b_special"},"dwell":[{"tier":1,"name":"骸骨墳場","ext":"骸骨墳場・擴建","img":"ark_undead_b_t1"},{"tier":2,"name":"腐屍坑","ext":"腐屍坑・擴建","img":"ark_undead_b_t2"},{"tier":3,"name":"怨靈塔","ext":"怨靈塔・擴建","img":"ark_undead_b_t3"},{"tier":4,"name":"死靈學堂","ext":"死靈學堂・擴建","img":"ark_undead_b_t4"},{"tier":5,"name":"冥騎廄","ext":"冥騎廄・擴建","img":"ark_undead_b_t5"},{"tier":6,"name":"血月古堡","ext":"血月古堡・擴建","img":"ark_undead_b_t6"},{"tier":7,"name":"骨龍墓穴","ext":"骨龍墓穴・擴建","img":"ark_undead_b_t7"}]},"units":[{"id":"d1","tier":1,"name":"骷髏兵","atk":5,"def":4,"dmg":[1,3],"hp":9,"spd":4,"tags":["undead"],"abil":{},"img":"ark_undead_u1"},{"id":"d1u","tier":1,"up":true,"name":"骷髏戰士","atk":6,"def":6,"dmg":[1,3],"hp":10,"spd":5,"tags":["undead"],"abil":{},"img":"ark_undead_u1u"},{"id":"d2","tier":2,"name":"殭屍","atk":5,"def":5,"dmg":[2,3],"hp":17,"spd":3,"tags":["undead"],"abil":{},"img":"ark_undead_u2"},{"id":"d2u","tier":2,"up":true,"name":"瘟疫殭屍","atk":6,"def":6,"dmg":[2,3],"hp":21,"spd":4,"tags":["undead"],"abil":{},"img":"ark_undead_u2u"},{"id":"d3","tier":3,"name":"幽魂弓手","atk":7,"def":6,"dmg":[3,5],"hp":24,"spd":5,"tags":["undead"],"abil":{"shots":10},"img":"ark_undead_u3"},{"id":"d3u","tier":3,"up":true,"name":"冥火弓手","atk":8,"def":6,"dmg":[3,6],"hp":27,"spd":7,"tags":["undead"],"abil":{"shots":16},"img":"ark_undead_u3u"},{"id":"d4","tier":4,"name":"死靈法師","atk":7,"def":5,"dmg":[3,6],"hp":30,"spd":5,"tags":["undead"],"abil":{"shots":8},"img":"ark_undead_u4"},{"id":"d4u","tier":4,"up":true,"name":"巫妖","atk":7,"def":6,"dmg":[3,6],"hp":31,"spd":6,"tags":["undead"],"abil":{"shots":12,"splash":true},"img":"ark_undead_u4u"},{"id":"d5","tier":5,"name":"夜巡靈騎","atk":12,"def":10,"dmg":[8,14],"hp":62,"spd":7,"tags":["undead"],"abil":{"charge":0.05},"img":"ark_undead_u5"},{"id":"d5u","tier":5,"up":true,"name":"冥夜騎士","atk":13,"def":11,"dmg":[8,14],"hp":66,"spd":7,"tags":["undead"],"abil":{"charge":0.05,"deathBlow":0.2},"img":"ark_undead_u5u"},{"id":"d6","tier":6,"name":"吸血鬼伯爵","atk":14,"def":12,"dmg":[14,20],"hp":96,"spd":9,"tags":["undead"],"abil":{"fly":true,"noRetal":true},"img":"ark_undead_u6"},{"id":"d6u","tier":6,"up":true,"name":"吸血鬼領主","atk":15,"def":14,"dmg":[14,20],"hp":96,"spd":10,"tags":["undead"],"abil":{"fly":true,"noRetal":true,"drain":0.5},"img":"ark_undead_u6u"},{"id":"d7","tier":7,"name":"冥府骨龍","atk":20,"def":19,"dmg":[30,45],"hp":240,"spd":12,"tags":["undead","dragon"],"abil":{"fly":true},"img":"ark_undead_u7"},{"id":"d7u","tier":7,"up":true,"name":"遠古骨龍","atk":21,"def":20,"dmg":[30,45],"hp":260,"spd":13,"tags":["undead","dragon"],"abil":{"fly":true,"terror":0.2},"img":"ark_undead_u7u"}],"spells":["drain_strike","shadow_curse","undead_call"],"hero":{"name":"莫瑞甘王后","title":"不死將領","img":"ark_portrait_morrigan"},"town":{"img":"ark_town_undead_1"}}}};</script>
 <script>/* lt-store v1.0 — LunaTalk 面板共用存檔模組（原檔：專案「共用模組/lt-store_v1.0.js」，未修改）
  * 底層 IndexedDB，前面放一層記憶體快取：
  *   - 開機時 await store.ready（一次把這款遊戲的資料全部讀進記憶體）
@@ -363,6 +363,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       if (u && u.n > 0 && !u.acted) {
         u.defending = false; b.active = u.id;
         // 士氣（v1 天堂全 0）：低士氣有機率停一回合
+        if (u.stun) { u.stun = false; log(b, u.name + ' 被恐懼震懾，無法行動'); u.acted = true; continue; }
         if (u.morale < 0 && rnd(b) < -u.morale * 0.04) { log(b, u.name + ' 士氣低落，愣在原地'); u.acted = true; continue; }
         return;
       }
@@ -438,7 +439,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     else if (n <= 10) for (var i = 0; i < n; i++) base += rint(b, lo, hi);
     else { var s = 0; for (var j = 0; j < 10; j++) s += rint(b, lo, hi); base = s / 10 * n; }
     var ha = heroOf(b, a.side), hd = heroOf(b, d.side);
-    var A = a.atk + (ha ? ha.atk : 0), D = d.def + (hd ? hd.def : 0);
+    var A = Math.max(0, a.atk + (a.atkMod || 0) + (ha ? ha.atk : 0)), D = Math.max(0, d.def + (d.defMod || 0) + (hd ? hd.def : 0));
     if (d.defending) D = Math.ceil(D * (d.abil.defendX2 ? 1.4 : 1.2));
     var m = A >= D ? Math.min(3, 1 + 0.05 * (A - D)) : Math.max(0.3, 1 - 0.025 * (D - A));
     var bonus = 0; d.tags.forEach(function (t) { if (a.vs[t]) bonus += a.vs[t]; });
@@ -447,6 +448,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     if (o.ranged && o.far) m *= 0.5;
     if (o.meleeByShooter && !a.abil.noMeleePenalty) m *= 0.5;
     if (hd && hd.dmgTaken) m *= 1 - hd.dmgTaken;
+    if (o.deathBlow) m *= 2;
     return Math.max(1, Math.round(base * m));
   }
   function applyDamage(b, d, dmg) {
@@ -457,8 +459,23 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     return before - d.n;
   }
   function strike(b, a, d, o) {
+    o = o || {};
+    if (a.abil.deathBlow && !o.avg && rnd(b) < a.abil.deathBlow) o = Object.assign({}, o, { deathBlow: true });
+    var hpBefore = (d.n - 1) * d.hp + d.top;
     var dmg = calcDamage(b, a, d, o), killed = applyDamage(b, d, dmg);
-    log(b, a.name + (o.ranged ? ' 射擊 ' : o.retal ? ' 反擊 ' : ' 攻擊 ') + d.name + '：傷害 ' + dmg + '，擊殺 ' + killed + (d.n ? '' : '（全滅）'));
+    log(b, a.name + (o.ranged ? ' 射擊 ' : o.retal ? ' 反擊 ' : ' 攻擊 ') + d.name + (o.deathBlow ? '（致命一擊）' : '') + '：傷害 ' + dmg + '，擊殺 ' + killed + (d.n ? '' : '（全滅）'));
+    if (a.abil.drain && a.n > 0 && d.tags.indexOf('living') >= 0) {
+      var back = revive(a, Math.round(Math.min(dmg, hpBefore) * a.abil.drain));
+      if (back > 0) log(b, a.name + ' 吸取生命，復活 ' + back + ' 名');
+    }
+    if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
+    if (a.abil.splash && !o.retal && !o.splashed) {
+      neighbors(d.pos.c, d.pos.r).forEach(function (n) {
+        var e = at(b, n.c, n.r); if (!e || e.side === a.side || e.n <= 0) return;
+        var dd = calcDamage(b, a, e, Object.assign({}, o, { splashed: true })), kk = applyDamage(b, e, dd);
+        log(b, a.name + ' 的死亡之雲波及 ' + e.name + '：傷害 ' + dd + '，擊殺 ' + kk);
+      });
+    }
     return { dmg: dmg, killed: killed };
   }
 
@@ -483,7 +500,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
         u.pos = { c: from.c, r: from.r };
         var meleeShooter = u.abil.shots > 0;
         strike(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: meleeShooter });
-        if (t.n > 0 && t.retal > 0) { t.retal--; strike(b, t, u, { retal: true, meleeByShooter: t.abil.shots > 0 }); }
+        if (t.n > 0 && t.retal > 0 && !u.abil.noRetal) { t.retal--; strike(b, t, u, { retal: true, meleeByShooter: t.abil.shots > 0 }); }
         endTurn(b, u); return { ok: true };
       }
       case 'shoot': {
@@ -521,7 +538,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
   /* ---------- 英雄施法（每回合一次，不佔部隊行動） ---------- */
   function spellTargets(b, side, sp) {
     if (sp.target === 'enemy') return alive(b, 1 - side).map(function (u) { return u.id; });
-    if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp); }).map(function (u) { return u.id; });
+    if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp) && (!sp.onlyTag || u.tags.indexOf(sp.onlyTag) >= 0); }).map(function (u) { return u.id; });
     return ['all'];
   }
   function cast(b, a) {
@@ -539,8 +556,19 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     } else if (sp.kind === 'heal') {
       alive(b, side).forEach(function (x) { x.top = Math.min(x.hp, x.top + amt); });
       log(b, '英雄施放「' + sp.name + '」：全軍每隊回復 ' + amt);
+    } else if (sp.kind === 'drain') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var hb = (t.n - 1) * t.hp + t.top, dd = Math.round(amt), kd = applyDamage(b, t, dd);
+      var heal = Math.round(Math.min(dd, hb) * (sp.drain || 0.5)), mate = mostHurt(b, side, null), got = 0;
+      if (mate && heal > 0) { if (mate.n === 0) { mate.n = 1; mate.top = 1; heal -= 1; } got = revive(mate, heal); }
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dd + '，擊殺 ' + kd + (mate ? '；' + mate.name + ' 復活 ' + got + ' 名' : ''));
+    } else if (sp.kind === 'debuff') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var dv = Math.round(amt); t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv);
     } else if (sp.kind === 'resurrect') {
       t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
+      if (sp.onlyTag && t.tags.indexOf(sp.onlyTag) < 0) return err('這個法術只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊');
       if (t.n === 0) { t.n = 1; t.top = 1; amt -= 1; }
       var back = revive(t, amt); log(b, '英雄施放「' + sp.name + '」→ ' + t.name + ' 復活 ' + back + ' 名');
     }
@@ -549,6 +577,10 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     return { ok: true };
   }
 
+  function mostHurt(b, side, tag) {
+    var best = null; b.units.forEach(function (u) { if (u.side !== side || u.n0 <= 0) return; if (tag && u.tags.indexOf(tag) < 0) return; var miss = u.n0 * u.hp - ((u.n - 1) * u.hp + u.top) - (u.n === 0 ? 0 : 0); if (u.n === 0) miss = u.n0 * u.hp; if (miss > 0 && (!best || miss * u.tier > best.s)) best = { u: u, s: miss * u.tier }; });
+    return best && best.u;
+  }
   /* ---------- 撤退（規則 42） ---------- */
   function fleeChance(b) { return Math.max(0.05, b.fleeBase - 0.1 * b.fleeFails); }
   function flee(b) {
@@ -590,7 +622,15 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
-        if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
+        if (sp.kind === 'drain') alive(b, 1 - side).forEach(function (t) {
+          var sc = Math.min(amt, (t.n - 1) * t.hp + t.top) / t.hp * value(t) * 1.3;
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'debuff') alive(b, 1 - side).forEach(function (t) {
+          if (t.atkMod) return; var sc = value(t) * t.n * Math.round(amt) * 0.08 / Math.max(1, t.tier);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0)) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
       });
       if (best && best.sc > 0.5) return best.a;
     }
@@ -612,7 +652,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
         var gain = killScore(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: u.abil.shots > 0 });
         var tAfter = Math.max(0, (t.n - 1) * t.hp + t.top - expDamage(b, u, t, { charge: u.abil.charge ? moved : 0 }));
         var loss = 0;
-        if (tAfter > 0 && t.retal > 0) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
+        if (tAfter > 0 && t.retal > 0 && !u.abil.noRetal) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
         var sc = gain - loss * 0.8;
         if (!mb || sc > mb.sc) mb = { sc: sc, a: { type: 'attack', target: id, from: { c: s.c, r: s.r } } };
       });
@@ -680,7 +720,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     rotateShops(st);
     return m;
   }
-  function ensure(st) { if (!st.map && M()) initMap(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
+  function ensure(st) { C().useMap(st); if (!st.map && M()) initMap(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
 
   /* ---------- 路徑 ---------- */
   function legDays(st, d) { return Math.max(1, d - C().eff(st).travelMinus); }
@@ -900,7 +940,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       '英雄不在領地時，不要描寫城裡的建造與招募畫面。'];
     var at = W().node(st.map.at);
     if (at.type === 'market') o.push('三界埠城內不准動武；可以交易、打聽消息。');
-    if (at.type === 'capital') o.push('天輝聖京是天堂首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
+    if (at.type === 'capital') o.push(at.name + '是' + C().fac(st).name + '的首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
     if (st.lastBattle && st.lastBattle.day === st.day) o.push('戰鬥已在面板打完，照【戰鬥結果】描寫，不要重演、不要改結果、不要再發戰利品。');
     var today = C().dateOf(st.day).label + '｜';
     if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
@@ -974,7 +1014,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       switch (ev.type) {
         case 'note':
           var t = String(ev.text || '').slice(0, 40); if (!t) return out.rejected.push({ ev: ev, why: '沒有內容' });
-          if (q) { st.notes = (st.notes || []).concat([{ day: st.day, text: t }]).slice(-30); out.auto.push({ type: 'note', text: t }); }
+          if (q) { st.notes = (st.notes || []).concat([{ day: st.day, text: t }]).slice(-30); out.auto.push({ type: 'note', text: t, label: '情報：' + t }); }
           else out.confirm.push({ type: 'note', text: t, label: '情報：' + t });
           return;
         case 'gold': case 'xp': case 'rep':
@@ -982,13 +1022,15 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
           if (!(n > 0)) return out.rejected.push({ ev: ev, why: '數量不正確' });
           if (st.aiDay[ev.type] + n > cap[ev.type]) return out.rejected.push({ ev: ev, why: '超過今天的上限（' + cap[ev.type] + '）' });
           st.aiDay[ev.type] += n;
-          out.confirm.push({ type: ev.type, amount: n, reason: String(ev.reason || '').slice(0, 30), label: ({ gold: '金幣 +', xp: '經驗 +', rep: '聲望 +' })[ev.type] + n + (ev.reason ? '（' + String(ev.reason).slice(0, 30) + '）' : ''), quoteOk: q });
+          var x1 = { type: ev.type, amount: n, reason: String(ev.reason || '').slice(0, 30), label: ({ gold: '金幣 +', xp: '經驗 +', rep: '聲望 +' })[ev.type] + n + (ev.reason ? '（' + String(ev.reason).slice(0, 30) + '）' : ''), quoteOk: q };
+          if (q) { apply(st, x1); out.auto.push(x1); } else out.confirm.push(x1);
           return;
         case 'item':
           var it = itemByName(ev.name || ev.item);
           if (!it) return out.rejected.push({ ev: ev, why: '只能給普通或稀有裝備，且要是面板裡有的' });
           if (W().allItems(st).indexOf(it.id) >= 0) return out.rejected.push({ ev: ev, why: '已經有這件' });
-          out.confirm.push({ type: 'item', id: it.id, label: '裝備「' + it.name + '」（' + it.rank + '）', quoteOk: q });
+          var x2 = { type: 'item', id: it.id, label: '裝備「' + it.name + '」（' + it.rank + '）', quoteOk: q };
+          if (q) { apply(st, x2); out.auto.push(x2); } else out.confirm.push(x2);
           return;
         default:
           out.rejected.push({ ev: ev, why: '不在白名單（' + (ev.type || '無類型') + '）' });
@@ -1000,18 +1042,20 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     st.rev++;
     return out;
   }
+  /* 獎勵入帳（自動收下與手動收下共用） */
+  function apply(st, x) {
+    if (x.type === 'gold') st.res.gold += x.amount;
+    else if (x.type === 'rep') st.rep = (st.rep || 0) + x.amount;
+    else if (x.type === 'note') st.notes = (st.notes || []).concat([{ day: st.day, text: x.text }]).slice(-30);
+    else if (x.type === 'item') st.hero.bag.push(x.id);
+    else if (x.type === 'xp') { var ev = []; C().gainXP(st, x.amount, ev); ev.forEach(function (e) { C().addLog(st, e); }); }
+    C().addLog(st, { lvl: 'digest', type: 'ai.accept', text: '收下：' + x.label });
+  }
   function remember(st, id) { if (!id) return; st.aiSeen.push(id); if (st.aiSeen.length > 200) st.aiSeen.shift(); }
   function accept(st, key, take) {
     var i = (st.aiPending || []).findIndex(function (x) { return x.key === key; }); if (i < 0) return { ok: false, err: '找不到這筆' };
     var x = st.aiPending.splice(i, 1)[0];
-    if (take) {
-      if (x.type === 'gold') st.res.gold += x.amount;
-      else if (x.type === 'rep') st.rep = (st.rep || 0) + x.amount;
-      else if (x.type === 'note') st.notes = (st.notes || []).concat([{ day: st.day, text: x.text }]).slice(-30);
-      else if (x.type === 'item') st.hero.bag.push(x.id);
-      else if (x.type === 'xp') { var ev = []; C().gainXP(st, x.amount, ev); ev.forEach(function (e) { C().addLog(st, e); }); }
-      C().addLog(st, { lvl: 'digest', type: 'ai.accept', text: '收下：' + x.label });
-    }
+    if (take) apply(st, x);
     st.rev++;
     return { ok: true, item: x };
   }
@@ -1041,10 +1085,12 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     (data.spells.spells || data.spells).forEach(function (s) { sp[s.id] = s; });
     var it = {}; ((data.items && data.items.items) || []).concat((data.items && data.items.consumables) || []).forEach(function (x) { it[x.id] = x; });
     var sk = {}; ((data.skills && data.skills.skills) || []).forEach(function (x) { sk[x.id] = x; });
-    D = { rules: data.rules, factions: data.factions, spells: sp, neutrals: data.neutrals, items: it, itemData: data.items, skills: sk, skillList: (data.skills && data.skills.skills) || [], map: data.map };
+    D = { rules: data.rules, factions: data.factions, spells: sp, neutrals: data.neutrals, items: it, itemData: data.items, skills: sk, skillList: (data.skills && data.skills.skills) || [], maps: data.maps || { central: data.map }, map: data.map || (data.maps && data.maps.central) };
     return D;
   }
   function R() { return D.rules; }
+  /* 依陣營切換地圖（一次只玩一局，直接換 D.map） */
+  function useMap(st) { var f = st && D.factions[st.faction], m = f && f.map && D.maps[f.map]; D.map = m || D.maps.central || D.map; return D.map; }
   function fac(st) { return D.factions[st.faction]; }
   function unitById(st, id) {
     var f = fac(st); for (var i = 0; i < f.units.length; i++) if (f.units[i].id === id) return f.units[i];
@@ -1072,7 +1118,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
   var EQ_SLOTS = ['weapon', 'offhand', 'head', 'body', 'acc1', 'acc2'];
   /* 技能＋裝備的效果加總 */
   function eff(st) {
-    var o = { atk: 0, def: 0, pow: 0, know: 0, speed: 0, morale: 0, manaMult: 0, regen: 0, flee: 0, dmgTaken: 0, spellPowMult: 0, spellCost: 0, growthMult: 0, recruitDiscount: 0, travelMinus: 0, firstAid: 0 };
+    var o = { atk: 0, def: 0, pow: 0, know: 0, speed: 0, morale: 0, manaMult: 0, regen: 0, flee: 0, dmgTaken: 0, spellPowMult: 0, spellCost: 0, growthMult: 0, recruitDiscount: 0, travelMinus: 0, firstAid: 0, raise: 0 };
     if (!st || !st.hero) return o;
     function add(e) { if (!e) return; for (var k in e) { if (k === 'regen') o.regen = Math.max(o.regen, e[k]); else o[k] = (o[k] || 0) + e[k]; } }
     (st.hero.skills || []).forEach(function (id) { var s = D.skills && D.skills[id]; if (s) add(s.eff); });
@@ -1122,6 +1168,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     r.start.army.forEach(function (a) { st.army.push({ u: unitOf(st, a.tier, false).id, n: a.n }); });
     st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {};
     st.hero.spells = spellsFor(st);
+    useMap(st);
     if (G.ARK.world && D.map) G.ARK.world.initMap(st);
     st.hero.mana = maxManaOf(st);
     addLog(st, { lvl: 'narrate', type: 'start', text: '拓荒領地成立' });
@@ -1469,6 +1516,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       });
       if (saved.length) ev.push({ lvl: 'digest', type: 'firstaid', text: '戰地急救救回：' + saved.join('、') });
     }
+    if (res.win) raiseDead(st, b, ev);
     if (res.win) {
       // 經驗＝√擊殺總生命 ×5（一般戰鬥約 50～150，對應規則 05）；戰利品＝√擊殺總生命 ×6（取整到 10）
       res.xp = Math.max(30, Math.round(Math.sqrt(sum.killedHP[0]) * 5));
@@ -1480,7 +1528,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     if (res.gameOver) { st.gameOver = { day: st.day, reason: 'battle' }; ev.push({ lvl: 'narrate', type: 'gameover', text: '英雄戰敗未能脫身' }); }
     if (G.ARK.world && G.ARK.world.afterBattle) G.ARK.world.afterBattle(st, st.battleCtx, res, ev);
     // 戰後窗口（規則 28）：本場有損失、英雄會生命回歸且法力夠
-    var canRes = res.win && st.hero.spells.indexOf('life_return') >= 0 && st.hero.mana >= D.spells.life_return.cost && res.lost.some(function (l) { return l.lost > 0; });
+    var ps = postSpell(st), canRes = res.win && !!ps && st.hero.mana >= ps.cost && res.lost.some(function (l) { return l.lost > 0 && (!ps.onlyTag || (unitById(st, l.uid).tags || []).indexOf(ps.onlyTag) >= 0); });
     st.lastBattle = { day: st.day, win: res.win, lost: res.lost, resWindow: canRes, resUsed: false, log: b.log.slice(-40), enc: st.battleCtx && st.battleCtx.enc };
     st.battle = null; st.battleCtx = null;
     if (st.army.length === 0 && !res.gameOver) { st.army = []; }
@@ -1488,18 +1536,33 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     ev.forEach(function (e) { addLog(st, e); });
     return { ok: true, res: res, events: ev };
   }
+  /* 亡者號令：打贏後，被擊殺的敵方活物生命 × 轉化率 → 1 階基本兵 */
+  function raiseRate(st) { var f = fac(st), r = (f.trait && f.trait.raise) || 0; if (!r) return 0; if (st.town.special && f.buildings.special.effect) r += f.buildings.special.effect.raise || 0; return r + eff(st).raise; }
+  function raiseDead(st, b, ev) {
+    var rate = raiseRate(st); if (!rate) return 0;
+    var hp = 0; b.units.forEach(function (u) { if (u.side === 1 && u.tags.indexOf('living') >= 0) hp += (u.n0 - u.n) * u.hp; });
+    var sk = unitOf(st, 1, false), n = Math.floor(hp * rate / sk.hp); if (n <= 0) return 0;
+    var i = stackIndex(st, sk.id);
+    if (i < 0) { if (st.army.length >= R().maxStacks) { ev.push({ lvl: 'digest', type: 'raise', text: '亡者號令：部隊已滿 7 隊，' + n + ' 名' + sk.name + '無處編入' }); return 0; } st.army.push({ u: sk.id, n: n }); }
+    else st.army[i].n += n;
+    ev.push({ lvl: 'digest', type: 'raise', text: '亡者號令：' + n + ' 名' + sk.name + '從戰場上站起來' });
+    return n;
+  }
+  function postSpell(st) { var ids = fac(st).spells.filter(function (id) { return D.spells[id].postBattle && st.hero.spells.indexOf(id) >= 0; }); return ids.length ? D.spells[ids[0]] : null; }
   /* 戰後窗口：對一隊有損失的部隊施放生命回歸（只限本場剛結束、只限一次） */
   function postBattleResurrect(st, src) {
     var lb = st.lastBattle; if (!lb || !lb.resWindow || lb.resUsed) return { ok: false, err: '戰後窗口已關閉' };
-    var sp = D.spells.life_return; if (st.hero.mana < sp.cost) return { ok: false, err: '法力不足' };
+    var sp = postSpell(st); if (!sp) return { ok: false, err: '不會戰後復活的法術' }; if (st.hero.mana < sp.cost) return { ok: false, err: '法力不足' };
     var l = lb.lost.filter(function (x) { return x.src === src && x.lost > 0; })[0]; if (!l) return { ok: false, err: '這隊沒有損失' };
-    var u = unitById(st, l.uid), back = Math.min(l.lost, Math.floor((sp.base + sp.perPow * st.hero.pow) / u.hp));
+    var u = unitById(st, l.uid);
+    if (sp.onlyTag && (u.tags || []).indexOf(sp.onlyTag) < 0) return { ok: false, err: sp.name + '只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊' };
+    var back = Math.min(l.lost, Math.floor((sp.base + sp.perPow * st.hero.pow) / u.hp));
     if (back <= 0) return { ok: false, err: '法力威力不足以復活任何一名' };
     var i = stackIndex(st, l.uid);
     if (i < 0) { if (st.army.length >= R().maxStacks) return { ok: false, err: '部隊已滿' }; st.army.push({ u: l.uid, n: back }); }
     else st.army[i].n += back;
     st.hero.mana -= sp.cost; lb.resUsed = true; lb.resWindow = false; st.rev++;
-    addLog(st, { lvl: 'digest', type: 'resurrect', text: '生命回歸：' + u.name + ' 復活 ' + back + ' 名' });
+    addLog(st, { lvl: 'digest', type: 'resurrect', text: sp.name + '：' + u.name + ' 復活 ' + back + ' 名' });
     return { ok: true, back: back, name: u.name };
   }
   function closeResWindow(st) { if (st.lastBattle) st.lastBattle.resWindow = false; }
@@ -1535,7 +1598,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
 
   G.ARK = G.ARK || {};
   G.ARK.core = {
-    init: init, data: function () { return D; }, newGame: newGame, dateOf: dateOf,
+    init: init, data: function () { return D; }, useMap: useMap, raiseRate: raiseRate, postSpell: postSpell, newGame: newGame, dateOf: dateOf,
     fac: fac, unitById: unitById, unitOf: unitOf, resName: resName, RES: RES,
     maxMana: maxMana, xpNeed: xpNeed, spellsFor: spellsFor,
     buildInfo: buildInfo, listBuilds: listBuilds, startBuild: startBuild,
@@ -1553,7 +1616,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
 <script>/* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.2';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M5 0.5.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -1580,10 +1643,10 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
   /* ---------- 與載入器溝通 ---------- */
   function post(m) { if (EMB) try { window.parent.postMessage(Object.assign({ ak: 1 }, m), '*'); } catch (e) {} }
   function arm() { if (st && !st.battle && !st.gameOver) post({ t: 'arm', text: AI.snapshot(st), tail: '' }); else post({ t: 'arm', off: true }); }
-  function pendingHint() { var n = st && st.aiPending ? st.aiPending.length : 0; post({ t: 'hint', s: n ? n + ' 件待收下' : '' }); }
+  function pendingHint() { var n = st && st.aiPending ? st.aiPending.length : 0; post({ t: 'hint', s: n ? n + ' 件待確認' : '' }); }
   function sendToAI(text) {
     if (!EMB) { toast('目前是獨立網頁模式，要從 LunaTalk 卡片打開面板才能送給 AI'); return false; }
-    arm(); post({ t: 'fill', text: text, send: true, keep: false }); return true;
+    arm(); post({ t: 'fill', text: text, send: true, keep: true }); return true;
   }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ak !== 1 || e.source !== window.parent) return;
@@ -1595,9 +1658,11 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     else if (d.t === 'events') {
       if (!st) return post({ t: 'ingested', id: d.id, status: 'nosave' });
       var r = AI.process(st, d.text, d.reply || '', d.id); save();
-      var msg = [r.auto.length ? '已記下 ' + r.auto.length + ' 則情報' : '', r.confirm.length ? r.confirm.length + ' 件待收下' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('、');
-      post({ t: 'ingested', id: d.id, status: 'ok', msg: msg, notify: r.confirm.length > 0 }); pendingHint();
-      if (r.confirm.length) toast('AI 提出 ' + r.confirm.length + ' 件獎勵，請到「劇情」頁收下');
+      var got = r.auto.map(function (x) { return x.label; });
+      var msg = [got.length ? '已入帳：' + got.join('、') : '', r.confirm.length ? r.confirm.length + ' 件待確認' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('｜');
+      post({ t: 'ingested', id: d.id, status: 'ok', msg: msg, notify: got.length + r.confirm.length > 0 }); pendingHint();
+      if (got.length) toast('已入帳：' + got.join('、'));
+      else if (r.confirm.length) toast('AI 提出 ' + r.confirm.length + ' 件獎勵，劇情裡找不到對應的段落，請到「劇情」頁確認');
       render();
     } else if (d.t === 'conv') onConv(d.id, d.u);
   });
@@ -1623,9 +1688,9 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     var apt = Object.keys(C.data().rules.aptitude);
     app.innerHTML =
       '<div class="card" style="margin-top:16px;padding:0;overflow:hidden">' + pic('ark_port_bell', 'hero-img') + '</div><div class="card"><h3>英雄名冊登記</h3>' +
-      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（陣營目前只開放天堂，其他陣營製作中。）</p>' +
+      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（目前開放天堂與亡靈王國，其他陣營製作中。）</p>' +
       '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
-      '<p>效忠的陣營<br><select id="nFac"><option value="heaven">天堂</option></select></p>' +
+      '<p>效忠的陣營<br><select id="nFac">' + Object.keys(C.data().factions).map(function (k) { var f = C.data().factions[k]; return '<option value="' + k + '">' + esc(f.name) + '（' + esc(f.region) + '）</option>'; }).join('') + '</select></p>' +
       '<p>你比較擅長什麼？<br>' + apt.map(function (a, i) { return '<label class="opt"><input type="radio" name="apt" value="' + a + '"' + (i === 4 ? ' checked' : '') + '>' + a + '</label>'; }).join('') +
       '<label class="opt"><input type="radio" name="apt" value="custom">我想自己分配</label></p>' +
       '<p id="custom" style="display:none">攻擊 <input type="number" id="aAtk" min="0" max="4" value="3"> 防禦 <input type="number" id="aDef" min="0" max="4" value="3"> 魔力 <input type="number" id="aPow" min="0" max="4" value="2"> 知識 <input type="number" id="aKnow" min="0" max="4" value="2"><br><span class="dim">總和 10，單項不超過 4</span></p>' +
@@ -1642,7 +1707,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       st.bg = $('#nBg').value.trim(); st.apt = a === 'custom' ? '自己分配' : a;
       if (pendingConv) { st.conv = pendingConv; pendingConv = null; }
       save(); tab = EMB ? 'story' : 'home'; render();
-      if (EMB) sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠天堂。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
+      if (EMB) sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠' + C.fac(st).name + '。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
     };
   }
 
@@ -1803,7 +1868,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     var has = function (type) { return st.log.some(function (x) { return x.type === type; }); };
     var owned = st.map && ['saw', 'pit'].some(function (k) { return st.map.nodes[k] && st.map.nodes[k].owned; });
     return [
-      ['到「城鎮」開工一棟建築（例如槍兵營・擴建）', has('build.start')],
+      ['到「城鎮」開工一棟建築（例如' + C.fac(st).buildings.dwell[0].ext + '）', has('build.start')],
       ['到「地圖」的領地，巡邏城郊打一仗', !!st.lastBattle],
       ['出城佔領白樺伐木場或灰岩礦坑', owned],
       ['按「結束今天」，撐到第一次週結算（第 7 天結束）', st.day > 7],
@@ -1847,7 +1912,7 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
       }).join('') + '</div>';
       storyBtns = btns;
     } else if (EMB) html += '<div class="card dim">還沒有讀到 AI 的回覆。</div>';
-    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉聖京最近有什麼消息"></textarea><div class="sub dim">建造、招募、行軍、戰鬥請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
+    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉最近大陸上有什麼傳聞"></textarea><div class="sub dim">建造、招募、行軍、戰鬥請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
     return html;
   }
   var storyBtns = [];
@@ -2113,8 +2178,8 @@ img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto}
     var html = '<h3>' + (r.res.win ? '勝利' : r.res.fled ? '撤退' : r.res.gameOver ? '戰敗' : '未分勝負') + '</h3>' +
       r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<p class="dim">我方損失：' + esc(lostTxt) + '</p>';
     if (st.lastBattle && st.lastBattle.resWindow) {
-      html += '<p><b>戰後窗口</b>：可以施放「生命回歸」救回一隊的陣亡者（法力 ' + st.hero.mana + '）。關掉這個視窗就不能再補。</p>' +
-        st.lastBattle.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return '<button class="btn" data-res="' + l.src + '">救 ' + l.name + '（陣亡 ' + l.lost + '）</button> '; }).join('');
+      html += '<p><b>戰後窗口</b>：可以施放「' + esc(C.postSpell(st).name) + '」救回一隊的陣亡者（法力 ' + st.hero.mana + '）。關掉這個視窗就不能再補。</p>' +
+        st.lastBattle.lost.filter(function (l) { var ps = C.postSpell(st), u = C.unitById(st, l.uid); return l.lost > 0 && (!ps.onlyTag || (u.tags || []).indexOf(ps.onlyTag) >= 0); }).map(function (l) { return '<button class="btn" data-res="' + l.src + '">救 ' + l.name + '（陣亡 ' + l.lost + '）</button> '; }).join('');
     }
     html += '<p><button class="btn pri" id="mOk">好</button>' + (EMB ? ' <button class="btn" id="mTell">好，並交給 AI 演出</button>' : '') + '</p>';
     modal(html);

@@ -7,7 +7,11 @@ function loadData() {
   for (const f of fs.readdirSync(path.join(ROOT, 'data/factions'))) {
     if (f.endsWith('.json')) { const j = readJSON('data/factions/' + f); factions[j.id] = j; }
   }
-  return { rules: readJSON('data/rules.json'), spells: readJSON('data/spells.json'), neutrals: readJSON('data/neutrals.json'), items: readJSON('data/items.json'), skills: readJSON('data/skills.json'), map: readJSON('data/map_central.json'), factions };
+  const maps = {};
+  for (const f of fs.readdirSync(path.join(ROOT, 'data'))) {
+    const m = f.match(/^map_(.+)\.json$/); if (m) maps[m[1]] = readJSON('data/' + f);
+  }
+  return { rules: readJSON('data/rules.json'), spells: readJSON('data/spells.json'), neutrals: readJSON('data/neutrals.json'), items: readJSON('data/items.json'), skills: readJSON('data/skills.json'), maps, map: maps.central, factions };
 }
 function loadCore() {
   require(path.join(ROOT, 'src/battle.js')); require(path.join(ROOT, 'src/world.js')); require(path.join(ROOT, 'src/ai.js'));

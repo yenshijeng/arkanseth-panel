@@ -20,6 +20,11 @@ function abilMult(a) {
   if (a.charge) m *= 1.08;
   if (a.resurrect) m *= 1.2;
   if (a.vsTag) m *= 1.03;
+  if (a.noRetal) m *= 1.15;
+  if (a.drain) m *= 1 + a.drain * 0.4;
+  if (a.deathBlow) m *= 1 + a.deathBlow;
+  if (a.splash) m *= 1.25;
+  if (a.terror) m *= 1 + a.terror * 0.5;
   return m;
 }
 function power(u) {

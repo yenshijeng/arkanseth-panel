@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.2';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M5 0.5.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -28,10 +28,10 @@
   /* ---------- 與載入器溝通 ---------- */
   function post(m) { if (EMB) try { window.parent.postMessage(Object.assign({ ak: 1 }, m), '*'); } catch (e) {} }
   function arm() { if (st && !st.battle && !st.gameOver) post({ t: 'arm', text: AI.snapshot(st), tail: '' }); else post({ t: 'arm', off: true }); }
-  function pendingHint() { var n = st && st.aiPending ? st.aiPending.length : 0; post({ t: 'hint', s: n ? n + ' 件待收下' : '' }); }
+  function pendingHint() { var n = st && st.aiPending ? st.aiPending.length : 0; post({ t: 'hint', s: n ? n + ' 件待確認' : '' }); }
   function sendToAI(text) {
     if (!EMB) { toast('目前是獨立網頁模式，要從 LunaTalk 卡片打開面板才能送給 AI'); return false; }
-    arm(); post({ t: 'fill', text: text, send: true, keep: false }); return true;
+    arm(); post({ t: 'fill', text: text, send: true, keep: true }); return true;
   }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ak !== 1 || e.source !== window.parent) return;
@@ -43,9 +43,11 @@
     else if (d.t === 'events') {
       if (!st) return post({ t: 'ingested', id: d.id, status: 'nosave' });
       var r = AI.process(st, d.text, d.reply || '', d.id); save();
-      var msg = [r.auto.length ? '已記下 ' + r.auto.length + ' 則情報' : '', r.confirm.length ? r.confirm.length + ' 件待收下' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('、');
-      post({ t: 'ingested', id: d.id, status: 'ok', msg: msg, notify: r.confirm.length > 0 }); pendingHint();
-      if (r.confirm.length) toast('AI 提出 ' + r.confirm.length + ' 件獎勵，請到「劇情」頁收下');
+      var got = r.auto.map(function (x) { return x.label; });
+      var msg = [got.length ? '已入帳：' + got.join('、') : '', r.confirm.length ? r.confirm.length + ' 件待確認' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('｜');
+      post({ t: 'ingested', id: d.id, status: 'ok', msg: msg, notify: got.length + r.confirm.length > 0 }); pendingHint();
+      if (got.length) toast('已入帳：' + got.join('、'));
+      else if (r.confirm.length) toast('AI 提出 ' + r.confirm.length + ' 件獎勵，劇情裡找不到對應的段落，請到「劇情」頁確認');
       render();
     } else if (d.t === 'conv') onConv(d.id, d.u);
   });
@@ -71,9 +73,9 @@
     var apt = Object.keys(C.data().rules.aptitude);
     app.innerHTML =
       '<div class="card" style="margin-top:16px;padding:0;overflow:hidden">' + pic('ark_port_bell', 'hero-img') + '</div><div class="card"><h3>英雄名冊登記</h3>' +
-      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（陣營目前只開放天堂，其他陣營製作中。）</p>' +
+      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（目前開放天堂與亡靈王國，其他陣營製作中。）</p>' +
       '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
-      '<p>效忠的陣營<br><select id="nFac"><option value="heaven">天堂</option></select></p>' +
+      '<p>效忠的陣營<br><select id="nFac">' + Object.keys(C.data().factions).map(function (k) { var f = C.data().factions[k]; return '<option value="' + k + '">' + esc(f.name) + '（' + esc(f.region) + '）</option>'; }).join('') + '</select></p>' +
       '<p>你比較擅長什麼？<br>' + apt.map(function (a, i) { return '<label class="opt"><input type="radio" name="apt" value="' + a + '"' + (i === 4 ? ' checked' : '') + '>' + a + '</label>'; }).join('') +
       '<label class="opt"><input type="radio" name="apt" value="custom">我想自己分配</label></p>' +
       '<p id="custom" style="display:none">攻擊 <input type="number" id="aAtk" min="0" max="4" value="3"> 防禦 <input type="number" id="aDef" min="0" max="4" value="3"> 魔力 <input type="number" id="aPow" min="0" max="4" value="2"> 知識 <input type="number" id="aKnow" min="0" max="4" value="2"><br><span class="dim">總和 10，單項不超過 4</span></p>' +
@@ -90,7 +92,7 @@
       st.bg = $('#nBg').value.trim(); st.apt = a === 'custom' ? '自己分配' : a;
       if (pendingConv) { st.conv = pendingConv; pendingConv = null; }
       save(); tab = EMB ? 'story' : 'home'; render();
-      if (EMB) sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠天堂。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
+      if (EMB) sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠' + C.fac(st).name + '。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
     };
   }
 
@@ -251,7 +253,7 @@
     var has = function (type) { return st.log.some(function (x) { return x.type === type; }); };
     var owned = st.map && ['saw', 'pit'].some(function (k) { return st.map.nodes[k] && st.map.nodes[k].owned; });
     return [
-      ['到「城鎮」開工一棟建築（例如槍兵營・擴建）', has('build.start')],
+      ['到「城鎮」開工一棟建築（例如' + C.fac(st).buildings.dwell[0].ext + '）', has('build.start')],
       ['到「地圖」的領地，巡邏城郊打一仗', !!st.lastBattle],
       ['出城佔領白樺伐木場或灰岩礦坑', owned],
       ['按「結束今天」，撐到第一次週結算（第 7 天結束）', st.day > 7],
@@ -295,7 +297,7 @@
       }).join('') + '</div>';
       storyBtns = btns;
     } else if (EMB) html += '<div class="card dim">還沒有讀到 AI 的回覆。</div>';
-    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉聖京最近有什麼消息"></textarea><div class="sub dim">建造、招募、行軍、戰鬥請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
+    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉最近大陸上有什麼傳聞"></textarea><div class="sub dim">建造、招募、行軍、戰鬥請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
     return html;
   }
   var storyBtns = [];
@@ -561,8 +563,8 @@
     var html = '<h3>' + (r.res.win ? '勝利' : r.res.fled ? '撤退' : r.res.gameOver ? '戰敗' : '未分勝負') + '</h3>' +
       r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<p class="dim">我方損失：' + esc(lostTxt) + '</p>';
     if (st.lastBattle && st.lastBattle.resWindow) {
-      html += '<p><b>戰後窗口</b>：可以施放「生命回歸」救回一隊的陣亡者（法力 ' + st.hero.mana + '）。關掉這個視窗就不能再補。</p>' +
-        st.lastBattle.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return '<button class="btn" data-res="' + l.src + '">救 ' + l.name + '（陣亡 ' + l.lost + '）</button> '; }).join('');
+      html += '<p><b>戰後窗口</b>：可以施放「' + esc(C.postSpell(st).name) + '」救回一隊的陣亡者（法力 ' + st.hero.mana + '）。關掉這個視窗就不能再補。</p>' +
+        st.lastBattle.lost.filter(function (l) { var ps = C.postSpell(st), u = C.unitById(st, l.uid); return l.lost > 0 && (!ps.onlyTag || (u.tags || []).indexOf(ps.onlyTag) >= 0); }).map(function (l) { return '<button class="btn" data-res="' + l.src + '">救 ' + l.name + '（陣亡 ' + l.lost + '）</button> '; }).join('');
     }
     html += '<p><button class="btn pri" id="mOk">好</button>' + (EMB ? ' <button class="btn" id="mTell">好，並交給 AI 演出</button>' : '') + '</p>';
     modal(html);

@@ -409,5 +409,6 @@
   },
   "town": {
     "img": "ark_town_heaven_1"
-  }
+  },
+  "map": "central"
 }

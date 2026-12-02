@@ -22,7 +22,7 @@
       '英雄不在領地時，不要描寫城裡的建造與招募畫面。'];
     var at = W().node(st.map.at);
     if (at.type === 'market') o.push('三界埠城內不准動武；可以交易、打聽消息。');
-    if (at.type === 'capital') o.push('天輝聖京是天堂首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
+    if (at.type === 'capital') o.push(at.name + '是' + C().fac(st).name + '的首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
     if (st.lastBattle && st.lastBattle.day === st.day) o.push('戰鬥已在面板打完，照【戰鬥結果】描寫，不要重演、不要改結果、不要再發戰利品。');
     var today = C().dateOf(st.day).label + '｜';
     if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
@@ -96,7 +96,7 @@
       switch (ev.type) {
         case 'note':
           var t = String(ev.text || '').slice(0, 40); if (!t) return out.rejected.push({ ev: ev, why: '沒有內容' });
-          if (q) { st.notes = (st.notes || []).concat([{ day: st.day, text: t }]).slice(-30); out.auto.push({ type: 'note', text: t }); }
+          if (q) { st.notes = (st.notes || []).concat([{ day: st.day, text: t }]).slice(-30); out.auto.push({ type: 'note', text: t, label: '情報：' + t }); }
           else out.confirm.push({ type: 'note', text: t, label: '情報：' + t });
           return;
         case 'gold': case 'xp': case 'rep':
@@ -104,13 +104,15 @@
           if (!(n > 0)) return out.rejected.push({ ev: ev, why: '數量不正確' });
           if (st.aiDay[ev.type] + n > cap[ev.type]) return out.rejected.push({ ev: ev, why: '超過今天的上限（' + cap[ev.type] + '）' });
           st.aiDay[ev.type] += n;
-          out.confirm.push({ type: ev.type, amount: n, reason: String(ev.reason || '').slice(0, 30), label: ({ gold: '金幣 +', xp: '經驗 +', rep: '聲望 +' })[ev.type] + n + (ev.reason ? '（' + String(ev.reason).slice(0, 30) + '）' : ''), quoteOk: q });
+          var x1 = { type: ev.type, amount: n, reason: String(ev.reason || '').slice(0, 30), label: ({ gold: '金幣 +', xp: '經驗 +', rep: '聲望 +' })[ev.type] + n + (ev.reason ? '（' + String(ev.reason).slice(0, 30) + '）' : ''), quoteOk: q };
+          if (q) { apply(st, x1); out.auto.push(x1); } else out.confirm.push(x1);
           return;
         case 'item':
           var it = itemByName(ev.name || ev.item);
           if (!it) return out.rejected.push({ ev: ev, why: '只能給普通或稀有裝備，且要是面板裡有的' });
           if (W().allItems(st).indexOf(it.id) >= 0) return out.rejected.push({ ev: ev, why: '已經有這件' });
-          out.confirm.push({ type: 'item', id: it.id, label: '裝備「' + it.name + '」（' + it.rank + '）', quoteOk: q });
+          var x2 = { type: 'item', id: it.id, label: '裝備「' + it.name + '」（' + it.rank + '）', quoteOk: q };
+          if (q) { apply(st, x2); out.auto.push(x2); } else out.confirm.push(x2);
           return;
         default:
           out.rejected.push({ ev: ev, why: '不在白名單（' + (ev.type || '無類型') + '）' });
@@ -122,18 +124,20 @@
     st.rev++;
     return out;
   }
+  /* 獎勵入帳（自動收下與手動收下共用） */
+  function apply(st, x) {
+    if (x.type === 'gold') st.res.gold += x.amount;
+    else if (x.type === 'rep') st.rep = (st.rep || 0) + x.amount;
+    else if (x.type === 'note') st.notes = (st.notes || []).concat([{ day: st.day, text: x.text }]).slice(-30);
+    else if (x.type === 'item') st.hero.bag.push(x.id);
+    else if (x.type === 'xp') { var ev = []; C().gainXP(st, x.amount, ev); ev.forEach(function (e) { C().addLog(st, e); }); }
+    C().addLog(st, { lvl: 'digest', type: 'ai.accept', text: '收下：' + x.label });
+  }
   function remember(st, id) { if (!id) return; st.aiSeen.push(id); if (st.aiSeen.length > 200) st.aiSeen.shift(); }
   function accept(st, key, take) {
     var i = (st.aiPending || []).findIndex(function (x) { return x.key === key; }); if (i < 0) return { ok: false, err: '找不到這筆' };
     var x = st.aiPending.splice(i, 1)[0];
-    if (take) {
-      if (x.type === 'gold') st.res.gold += x.amount;
-      else if (x.type === 'rep') st.rep = (st.rep || 0) + x.amount;
-      else if (x.type === 'note') st.notes = (st.notes || []).concat([{ day: st.day, text: x.text }]).slice(-30);
-      else if (x.type === 'item') st.hero.bag.push(x.id);
-      else if (x.type === 'xp') { var ev = []; C().gainXP(st, x.amount, ev); ev.forEach(function (e) { C().addLog(st, e); }); }
-      C().addLog(st, { lvl: 'digest', type: 'ai.accept', text: '收下：' + x.label });
-    }
+    if (take) apply(st, x);
     st.rev++;
     return { ok: true, item: x };
   }
