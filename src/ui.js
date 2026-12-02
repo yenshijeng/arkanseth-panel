@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.1';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.2';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);

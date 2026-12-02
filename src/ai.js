@@ -24,7 +24,8 @@
     if (at.type === 'market') o.push('三界埠城內不准動武；可以交易、打聽消息。');
     if (at.type === 'capital') o.push('天輝聖京是天堂首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
     if (st.lastBattle && st.lastBattle.day === st.day) o.push('戰鬥已在面板打完，照【戰鬥結果】描寫，不要重演、不要改結果、不要再發戰利品。');
-    if (st.digest && st.digest.some(function (d) { return /佔領|清空|探索/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
+    var today = C().dateOf(st.day).label + '｜';
+    if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
     return o;
   }
 
@@ -40,7 +41,7 @@
     var lines = [
       '【系統面板資料】以下由面板計算，是唯一數值來源。照抄，不要自己算、不要補發。',
       '時間：' + d.label + '・' + d.season,
-      '位置：' + c.data().map.name + '・' + at.name + (home ? '（城內）' : '（野外）'),
+      '位置：' + c.data().map.name + '・' + at.name + (home || at.type === 'market' || at.type === 'capital' ? '（城內）' : '（野外）'),
       '英雄：' + h.name + '｜' + f.name + '｜Lv' + h.lv + '｜攻' + c.attr(st, 'atk') + ' 防' + c.attr(st, 'def') + ' 魔' + c.attr(st, 'pow') + ' 知' + c.attr(st, 'know') + '｜法力 ' + h.mana + '/' + c.maxManaOf(st) + '｜聲望 ' + repLevel(st.rep || 0),
       '領地：' + (st.town.name || '（未命名）') + ' Lv' + st.town.main + '（' + townWord(st.town.main) + '）｜工地：' + q,
       '資源：金幣 ' + fmt(st.res.gold) + '｜木材 ' + fmt(st.res.wood) + '｜礦石 ' + fmt(st.res.ore) + '｜' + f.rare.name + ' ' + fmt(st.res.rare),

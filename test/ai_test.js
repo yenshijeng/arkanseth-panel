@@ -64,4 +64,12 @@ t('聲望：佔領據點 +2，遺跡 +5；等級名稱', () => {
 t('按鈕轉分頁：招募→招募頁、前往→地圖頁、聊天不轉', () => {
   assert.strictEqual(A.buttonTab('回城招募新兵'), 'recruit'); assert.strictEqual(A.buttonTab('前往東坡金礦'), 'map'); assert.strictEqual(A.buttonTab('問薇拉關於聖京的事'), null);
 });
+t('佔領約定只在當天生效；隔天起 AI 可以再給委託報酬', () => {
+  const s = mk(); A.digest(s, '佔領「白樺伐木場」：每週 木材 +200');
+  assert.match(A.snapshot(s), /不要再發 gold/);
+  s.day += 1; assert.doesNotMatch(A.snapshot(s), /不要再發 gold/);
+});
+t('三界埠標成城內', () => {
+  const s = mk(); s.map.at = 'port'; assert.match(A.snapshot(s), /三界埠（城內）/); assert.match(A.snapshot(s), /不准動武/);
+});
 console.log('ai_test：' + n + ' 項通過');
