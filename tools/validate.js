@@ -1,7 +1,8 @@
 // 資料驗證：陣營檔欄位、兵種 14 隻、法術存在、升級型態成對
 const { loadData } = require('./load');
 const ABIL = new Set(['shots','doubleShot','fly','retal','defendX2','heal','noMeleePenalty','charge','resurrect','vsTag']);
-const UNIT_KEYS = new Set(['id','tier','up','name','atk','def','dmg','hp','spd','tags','abil']);
+const UNIT_KEYS = new Set(['id','tier','up','name','atk','def','dmg','hp','spd','tags','abil','img']);
+const fs = require('fs'), path = require('path');
 function run() {
   const d = loadData(), err = [], ids = new Set();
   const spellIds = new Set(d.spells.spells.map(s => s.id));
@@ -22,10 +23,12 @@ function run() {
       for (const k of ['atk','def','hp','spd']) if (!(Number.isInteger(u[k]) && u[k] > 0)) err.push(P + u.name + ' ' + k + ' 不正確');
       if (!(Array.isArray(u.dmg) && u.dmg[0] >= 1 && u.dmg[1] >= u.dmg[0])) err.push(P + u.name + ' 傷害範圍不正確');
       if (u.abil.doubleShot && !u.abil.shots) err.push(P + u.name + ' 連射但不是遠程');
+      if (u.img && !fs.existsSync(path.join(__dirname, '../img/' + u.img + '.webp'))) err.push(P + u.name + ' 找不到圖片 ' + u.img);
     }
     if (f.spells.length !== 3) err.push(P + '主修法術要 3 個');
     for (const s of f.spells) if (!spellIds.has(s)) err.push(P + '法術不存在 ' + s);
   }
+  for (const u of d.neutrals.units) if (u.img && !fs.existsSync(path.join(__dirname, '../img/' + u.img + '.webp'))) err.push('中立 ' + u.name + ' 找不到圖片');
   return err;
 }
 if (require.main === module) {

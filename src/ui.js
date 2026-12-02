@@ -1,7 +1,8 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M4 0.4.1';
+  function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
   var KS = LTStore.create('arkanseth', {});
@@ -69,7 +70,7 @@
   function renderNew() {
     var apt = Object.keys(C.data().rules.aptitude);
     app.innerHTML =
-      '<div class="card" style="margin-top:16px"><h3>英雄名冊登記</h3>' +
+      '<div class="card" style="margin-top:16px;padding:0;overflow:hidden">' + pic('ark_port_bell', 'hero-img') + '</div><div class="card"><h3>英雄名冊登記</h3>' +
       '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（陣營目前只開放天堂，其他陣營製作中。）</p>' +
       '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
       '<p>效忠的陣營<br><select id="nFac"><option value="heaven">天堂</option></select></p>' +
@@ -89,7 +90,7 @@
       st.bg = $('#nBg').value.trim(); st.apt = a === 'custom' ? '自己分配' : a;
       if (pendingConv) { st.conv = pendingConv; pendingConv = null; }
       save(); tab = EMB ? 'story' : 'home'; render();
-      sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠天堂。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
+      if (EMB) sendToAI('【開局】我在三界埠鐘樓下的英雄名冊上寫下名字「' + st.hero.name + '」，宣誓效忠天堂。薇拉問我擅長什麼，我回答：' + st.apt + '。' + (st.town.name ? '我想把領地取名為「' + st.town.name + '」。' : '') + (st.bg ? '（穿越前：' + st.bg + '）' : ''));
     };
   }
 
@@ -140,7 +141,7 @@
     var d = C.dateOf(st.day), inc = C.weeklyIncome(st), toWeek = 8 - d.dow, h = nextHint();
     var q = st.town.queue.map(function (x) { return '<div class="row"><div class="main">' + esc(x.name) + '<div class="sub">剩 ' + x.left + ' 日（共 ' + x.days + ' 日）</div></div></div>'; }).join('') || '<div class="dim">工地空著</div>';
     var army = st.army.map(function (s) { var u = C.unitById(st, s.u); return u.name + ' ×' + s.n; }).join('、');
-    return tutorialCard() + '<div class="card next"><h3>下一步</h3>' + esc(h[0]) + (h[1] ? ' <button class="btn" data-go="' + h[1] + '">前往</button>' : '') + '</div>' +
+    return '<div class="card" style="padding:0;overflow:hidden">' + pic((C.fac(st).town || {}).img, 'hero-img town-img') + '</div>' + tutorialCard() + '<div class="card next"><h3>下一步</h3>' + esc(h[0]) + (h[1] ? ' <button class="btn" data-go="' + h[1] + '">前往</button>' : '') + '</div>' +
       '<div class="card"><h3>本週</h3><div class="grid">' +
       '<div class="stat"><div class="k">距週結算</div><div class="v">' + toWeek + ' 日</div></div>' +
       C.RES.map(function (k) { return '<div class="stat"><div class="k">週產 ' + C.resName(st, k) + '</div><div class="v">+' + fmt(inc[k]) + '</div></div>'; }).join('') +
@@ -151,12 +152,12 @@
   function pageTown() {
     var T = st.town, f = C.fac(st);
     var built = '<div class="grid">' +
-      '<div class="stat"><div class="k">' + f.buildings.main.name + '</div><div class="v">Lv' + T.main + '</div></div>' +
-      '<div class="stat"><div class="k">伐木場</div><div class="v">Lv' + T.lumber + '</div></div>' +
-      '<div class="stat"><div class="k">礦場</div><div class="v">Lv' + T.mine + '</div></div>' +
-      '<div class="stat"><div class="k">' + f.buildings.refine.name + '</div><div class="v">Lv' + T.refine + '</div></div>' +
-      f.buildings.dwell.map(function (b) { var dw = T.dwell[b.tier]; return '<div class="stat"><div class="k">' + b.tier + '階 ' + b.name + '</div><div class="v ' + (dw.built ? 'good' : 'dim') + '">' + (dw.ext ? '已擴建' : dw.built ? '已建成' : '未建') + '</div></div>'; }).join('') +
-      '<div class="stat"><div class="k">' + f.buildings.special.name + '</div><div class="v ' + (T.special ? 'good' : 'dim') + '">' + (T.special ? '已建成' : '未建') + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.main.img, 'bi') + '<div class="k">' + f.buildings.main.name + '</div><div class="v">Lv' + T.main + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.lumber.img, 'bi') + '<div class="k">伐木場</div><div class="v">Lv' + T.lumber + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.mine.img, 'bi') + '<div class="k">礦場</div><div class="v">Lv' + T.mine + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.refine.img, 'bi') + '<div class="k">' + f.buildings.refine.name + '</div><div class="v">Lv' + T.refine + '</div></div>' +
+      f.buildings.dwell.map(function (b) { var dw = T.dwell[b.tier]; return '<div class="stat' + (dw.built ? '' : ' off') + '">' + pic(b.img, 'bi') + '<div class="k">' + b.tier + '階 ' + b.name + '</div><div class="v ' + (dw.built ? 'good' : 'dim') + '">' + (dw.ext ? '已擴建' : dw.built ? '已建成' : '未建') + '</div></div>'; }).join('') +
+      '<div class="stat' + (T.special ? '' : ' off') + '">' + pic(f.buildings.special.img, 'bi') + '<div class="k">' + f.buildings.special.name + '</div><div class="v ' + (T.special ? 'good' : 'dim') + '">' + (T.special ? '已建成' : '未建') + '</div></div>' +
       '</div>';
     var list = C.listBuilds(st).map(function (b) {
       return '<div class="row"><div class="main">' + esc(b.name) + ' <span class="tag">' + b.days + ' 日</span><div class="sub">' + costText(b.cost) + '</div>' +
@@ -174,7 +175,7 @@
         var u = C.unitOf(st, t, up), p = C.priceOf(t, up);
         var can = dw.built && (!up || dw.ext), max = can ? C.maxRecruit(st, t, up) : 0;
         var why = !dw.built ? '需要' + f.buildings.dwell[t - 1].name : up && !dw.ext ? '需要' + f.buildings.dwell[t - 1].ext : '';
-        rows += '<div class="row"><div class="main">' + t + '階 ' + u.name + (up ? ' <span class="tag">升級</span>' : '') +
+        rows += '<div class="row">' + pic(u.img) + '<div class="main">' + t + '階 ' + u.name + (up ? ' <span class="tag">升級</span>' : '') +
           '<div class="sub">每隻 ' + costText(p) + '｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div>' +
           (why ? '<div class="sub dim">' + why + '</div>' : (up ? '' : '<div class="sub">名額 ' + st.avail[t] + '（每週 +' + g + '）</div>')) + '</div>' +
           (can ? '<input type="number" min="1" max="' + max + '" value="' + max + '" id="rq' + t + up + '"><button class="btn pri" data-rec="' + t + ':' + (up ? 1 : 0) + '"' + (max ? '' : ' disabled') + '>招募</button>' : '') + '</div>';
@@ -194,7 +195,7 @@
     var rows = st.army.map(function (s, i) {
       var u = C.unitById(st, s.u), ui = C.upgradeInfo(st, i);
       var upBtn = ui && ui.to ? '<button class="btn" data-up="' + i + '"' + (ui.ok ? '' : ' disabled') + '>升級→' + ui.to.name + '（每隻 ' + costText(ui.per) + '）</button>' : ui && ui.reason ? '<span class="sub dim">' + esc(ui.reason) + '</span>' : '';
-      return '<div class="row"><div class="main">' + u.name + ' ×' + s.n + '<div class="sub">' + u.tier + '階｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div><div style="margin-top:4px">' + upBtn + '</div></div>' +
+      return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + ' ×' + s.n + '<div class="sub">' + u.tier + '階｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div><div style="margin-top:4px">' + upBtn + '</div></div>' +
         '<button class="btn" data-dis="' + i + '">遣散</button></div>';
     }).join('');
     return '<div class="card"><h3>部隊（' + st.army.length + '/7 隊）</h3>' + rows + '</div>';
@@ -282,7 +283,7 @@
       var body = '', btns = [];
       storyBlocks.forEach(function (b) {
         if (b.k === 'st') body += '<div class="sub" style="color:var(--gold);margin-bottom:6px">' + esc(b.t) + '</div>';
-        else if (b.k === 'd') body += '<p style="margin:6px 0;padding-left:8px;border-left:2px solid var(--accent)">' + esc(b.t) + '</p>';
+        else if (b.k === 'd') body += '<div class="dl">' + (/^薇拉/.test(b.t) ? pic('ark_portrait_vera', 'av') : /^塞拉菲娜/.test(b.t) ? pic('ark_portrait_serafina', 'av') : '') + '<p>' + esc(b.t) + '</p></div>';
         else if (b.k === 'p') body += '<p style="margin:6px 0">' + esc(b.t) + '</p>';
         else if (b.k === 'btn') btns.push(b);
         else if (b.k === 'col') body += '<details><summary class="dim">' + esc(b.h) + '</summary><div class="sub">' + esc(b.t) + '</div></details>';
@@ -387,7 +388,7 @@
     var n = W.node(id), s = st.map.nodes[id], here = id === st.map.at, stt = nodeStatus(id), html = '';
     html += '<div class="card next"><h3>' + (n.type === 'mine' ? '⛏ ' : ICON[n.type] + ' ') + esc(n.name) + (here ? ' <span class="tag">你在這裡</span>' : '') + '</h3><div class="sub">' + esc(n.desc || '') + '</div>' +
       (stt[0] ? '<p class="' + stt[1] + '">' + stt[0] + '</p>' : '');
-    if (W.guarded(st, id)) html += s.guard.map(function (g) { var u = C.neutralById(g.id); return '<div class="sub">・' + u.name + '：' + vague(g.n) + '（' + u.tier + '階）</div>'; }).join('');
+    if (W.guarded(st, id)) html += s.guard.map(function (g) { var u = C.neutralById(g.id); return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + '<div class="sub">' + vague(g.n) + '（' + u.tier + '階）</div></div></div>'; }).join('');
     if (!here) {
       var p = W.path(st, st.map.at, id);
       html += '<p>' + (p ? '行軍 ' + p.days + ' 日（經過 ' + p.nodes.slice(1, -1).map(function (x) { return W.node(x).name; }).join('、') + (p.nodes.length > 2 ? '' : '直達') + '）' : '到不了') + '</p>' +
@@ -405,7 +406,7 @@
     if (!st.army.length) return '<div class="card"><h3>巡邏城郊</h3><p>你目前沒有任何部隊。先到「招募」補充兵力。</p></div>';
     var p = todayPatrol();
     if (p.done) return '<div class="card"><h3>巡邏城郊</h3><p class="dim">今天已經巡邏過了。</p></div>';
-    var rows = p.enc.stacks.map(function (x) { var u = C.neutralById(x.id); return '<div class="sub">・' + u.name + '：' + vague(x.n) + '（' + u.tier + '階）</div>'; }).join('');
+    var rows = p.enc.stacks.map(function (x) { var u = C.neutralById(x.id); return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + '<div class="sub">' + vague(x.n) + '（' + u.tier + '階）</div></div></div>'; }).join('');
     return '<div class="card"><h3>巡邏城郊</h3><p>斥候回報城外有野生的敵人，看起來<b class="' + (p.enc.level === 'deadly' || p.enc.level === 'strong' ? 'bad' : '') + '">' + p.enc.label + '</b>。</p>' + rows +
       '<p class="dim">一天一次，不花時間。</p><button class="btn pri" id="pFight">迎戰（親自指揮）</button> <button class="btn" id="pAuto">迎戰（自動）</button> <button class="btn" id="pSkip">不打</button></div>';
   }
@@ -457,8 +458,12 @@
     BT.alive(b).forEach(function (x) {
       var p = hx(x.pos.c, x.pos.r), isAct = u && x.id === u.id;
       var tgt = mine && (bsel.mode === 'spell' ? isSpellTarget(x) : x.side === 1 ? (op.melee[x.id] || op.shoot.indexOf(x.id) >= 0) : (op.heal.indexOf(x.id) >= 0 || op.res.indexOf(x.id) >= 0));
-      svg += '<g class="tk" data-id="' + x.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (HS * 0.82) + '" class="' + (x.side ? 'en' : 'my') + (isAct ? ' act' : '') + (tgt ? ' tg' : '') + '"/>' +
-        '<text x="' + p.x + '" y="' + (p.y - 1) + '" class="nm">' + short(x.name) + '</text><text x="' + p.x + '" y="' + (p.y + 10) + '" class="ct">' + x.n + '</text></g>';
+      var R0 = HS * 0.82, cid = 'cp' + x.id;
+      svg += '<g class="tk" data-id="' + x.id + '"><clipPath id="' + cid + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + R0 + '"/></clipPath>' +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + R0 + '" class="bgc ' + (x.side ? 'en' : 'my') + '"/>' +
+        (x.img ? '<image href="img/' + x.img + '.webp" x="' + (p.x - R0) + '" y="' + (p.y - R0) + '" width="' + (2 * R0) + '" height="' + (2 * R0) + '" clip-path="url(#' + cid + ')" preserveAspectRatio="xMidYMid slice"' + (x.side ? ' transform="translate(' + (2 * p.x) + ',0) scale(-1,1)"' : '') + '/>' : '<text x="' + p.x + '" y="' + (p.y - 1) + '" class="nm">' + short(x.name) + '</text>') +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + R0 + '" class="rim ' + (x.side ? 'en' : 'my') + (isAct ? ' act' : '') + (tgt ? ' tg' : '') + '"/>' +
+        '<rect x="' + (p.x - 9) + '" y="' + (p.y + R0 - 7) + '" width="18" height="9" rx="2" class="cbg ' + (x.side ? 'en' : 'my') + '"/><text x="' + p.x + '" y="' + (p.y + R0) + '" class="ct">' + x.n + '</text></g>';
     });
     var h = b.heroes[0], hint = '';
     if (b.over) hint = '戰鬥結束';

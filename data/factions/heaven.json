@@ -20,62 +20,75 @@
   "buildings": {
     "main": {
       "name": "主教座堂",
-      "desc": "城鎮核心，等級即城鎮等級"
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_heaven_b_main"
     },
     "tavern": {
-      "name": "聖殿驛站"
+      "name": "聖殿驛站",
+      "img": "ark_heaven_b_tavern"
     },
     "lumber": {
-      "name": "伐木場"
+      "name": "伐木場",
+      "img": "ark_heaven_b_lumber"
     },
     "mine": {
-      "name": "礦場"
+      "name": "礦場",
+      "img": "ark_heaven_b_mine"
     },
     "refine": {
-      "name": "聖銀精煉坊"
+      "name": "聖銀精煉坊",
+      "img": "ark_heaven_b_refine"
     },
     "special": {
       "name": "光輝聖壇",
       "desc": "守城時全軍防禦 +3（攻城戰階段才生效）",
       "effect": {
         "siegeDef": 3
-      }
+      },
+      "img": "ark_heaven_b_special"
     },
     "dwell": [
       {
         "tier": 1,
         "name": "槍兵營",
-        "ext": "槍兵營・擴建"
+        "ext": "槍兵營・擴建",
+        "img": "ark_heaven_b_t1"
       },
       {
         "tier": 2,
         "name": "弓術場",
-        "ext": "弓術場・擴建"
+        "ext": "弓術場・擴建",
+        "img": "ark_heaven_b_t2"
       },
       {
         "tier": 3,
         "name": "守護聖殿",
-        "ext": "守護聖殿・擴建"
+        "ext": "守護聖殿・擴建",
+        "img": "ark_heaven_b_t3"
       },
       {
         "tier": 4,
         "name": "修道院",
-        "ext": "修道院・擴建"
+        "ext": "修道院・擴建",
+        "img": "ark_heaven_b_t4"
       },
       {
         "tier": 5,
         "name": "騎士團馬廄",
-        "ext": "騎士團馬廄・擴建"
+        "ext": "騎士團馬廄・擴建",
+        "img": "ark_heaven_b_t5"
       },
       {
         "tier": 6,
         "name": "獅鷲塔",
-        "ext": "獅鷲塔・擴建"
+        "ext": "獅鷲塔・擴建",
+        "img": "ark_heaven_b_t6"
       },
       {
         "tier": 7,
         "name": "天使之門",
-        "ext": "天使之門・擴建"
+        "ext": "天使之門・擴建",
+        "img": "ark_heaven_b_t7"
       }
     ]
   },
@@ -95,7 +108,8 @@
       "tags": [
         "living"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_heaven_u1"
     },
     {
       "id": "h1u",
@@ -113,7 +127,8 @@
       "tags": [
         "living"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_heaven_u1u"
     },
     {
       "id": "h2",
@@ -132,7 +147,8 @@
       ],
       "abil": {
         "shots": 12
-      }
+      },
+      "img": "ark_heaven_u2"
     },
     {
       "id": "h2u",
@@ -153,7 +169,8 @@
       "abil": {
         "shots": 24,
         "doubleShot": true
-      }
+      },
+      "img": "ark_heaven_u2u"
     },
     {
       "id": "h3",
@@ -172,7 +189,8 @@
       ],
       "abil": {
         "defendX2": true
-      }
+      },
+      "img": "ark_heaven_u3"
     },
     {
       "id": "h3u",
@@ -193,7 +211,8 @@
       "abil": {
         "defendX2": true,
         "retal": 2
-      }
+      },
+      "img": "ark_heaven_u3u"
     },
     {
       "id": "h4",
@@ -213,7 +232,8 @@
       "abil": {
         "shots": 8,
         "heal": 4
-      }
+      },
+      "img": "ark_heaven_u4"
     },
     {
       "id": "h4u",
@@ -235,7 +255,8 @@
         "shots": 8,
         "heal": 5,
         "noMeleePenalty": true
-      }
+      },
+      "img": "ark_heaven_u4u"
     },
     {
       "id": "h5",
@@ -254,7 +275,8 @@
       ],
       "abil": {
         "charge": 0.05
-      }
+      },
+      "img": "ark_heaven_u5"
     },
     {
       "id": "h5u",
@@ -274,7 +296,8 @@
       ],
       "abil": {
         "charge": 0.05
-      }
+      },
+      "img": "ark_heaven_u5u"
     },
     {
       "id": "h6",
@@ -295,7 +318,8 @@
       "abil": {
         "fly": true,
         "retal": 2
-      }
+      },
+      "img": "ark_heaven_u6"
     },
     {
       "id": "h6u",
@@ -317,7 +341,8 @@
       "abil": {
         "fly": true,
         "retal": "inf"
-      }
+      },
+      "img": "ark_heaven_u6u"
     },
     {
       "id": "h7",
@@ -341,7 +366,8 @@
           "undead": 0.5,
           "demon": 0.5
         }
-      }
+      },
+      "img": "ark_heaven_u7"
     },
     {
       "id": "h7u",
@@ -367,7 +393,8 @@
           "demon": 0.5
         },
         "resurrect": 100
-      }
+      },
+      "img": "ark_heaven_u7u"
     }
   ],
   "spells": [
@@ -377,6 +404,10 @@
   ],
   "hero": {
     "name": "塞拉菲娜・晨曦",
-    "title": "聖騎士"
+    "title": "聖騎士",
+    "img": "ark_portrait_serafina"
+  },
+  "town": {
+    "img": "ark_town_heaven_1"
   }
 }

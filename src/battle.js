@@ -37,7 +37,7 @@
     var vs = {};
     function add(o) { if (o) for (var k in o) vs[k] = (vs[k] || 0) + o[k]; }
     add(def.abil && def.abil.vsTag); add(extraVs);
-    return { uid: def.id, name: def.name, tier: def.tier, up: !!def.up, atk: def.atk, def: def.def, dmg: def.dmg.slice(), hp: def.hp, spd: def.spd, tags: (def.tags || []).slice(), abil: JSON.parse(JSON.stringify(def.abil || {})), vs: vs };
+    return { uid: def.id, img: def.img || '', name: def.name, tier: def.tier, up: !!def.up, atk: def.atk, def: def.def, dmg: def.dmg.slice(), hp: def.hp, spd: def.spd, tags: (def.tags || []).slice(), abil: JSON.parse(JSON.stringify(def.abil || {})), vs: vs };
   }
   /* side: { name, stacks:[{def(兵種資料), n, traitVs}], hero:{atk,def,pow,know,mana,spells:[spell物件...]}|null } */
   function create(o) {

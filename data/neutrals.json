@@ -17,7 +17,8 @@
       "tags": [
         "living"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_bandit"
     },
     {
       "id": "n_skel",
@@ -34,7 +35,8 @@
       "tags": [
         "undead"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_skel"
     },
     {
       "id": "n_wolf",
@@ -52,7 +54,8 @@
         "living",
         "beast"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_wolf"
     },
     {
       "id": "n_spear",
@@ -71,7 +74,8 @@
       ],
       "abil": {
         "shots": 8
-      }
+      },
+      "img": "ark_neutral_spear"
     },
     {
       "id": "n_garg",
@@ -90,7 +94,8 @@
       ],
       "abil": {
         "fly": true
-      }
+      },
+      "img": "ark_neutral_garg"
     },
     {
       "id": "n_ogre",
@@ -107,7 +112,8 @@
       "tags": [
         "living"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_ogre"
     },
     {
       "id": "n_centaur",
@@ -126,7 +132,8 @@
       ],
       "abil": {
         "shots": 12
-      }
+      },
+      "img": "ark_neutral_centaur"
     },
     {
       "id": "n_echo",
@@ -143,7 +150,8 @@
       "tags": [
         "elemental"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_echo"
     },
     {
       "id": "n_wyvern",
@@ -163,7 +171,8 @@
       ],
       "abil": {
         "fly": true
-      }
+      },
+      "img": "ark_neutral_wyvern"
     },
     {
       "id": "n_titan",
@@ -180,7 +189,8 @@
       "tags": [
         "living"
       ],
-      "abil": {}
+      "abil": {},
+      "img": "ark_neutral_titan"
     }
   ]
 }
