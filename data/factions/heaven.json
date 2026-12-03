@@ -410,5 +410,6 @@
   "town": {
     "img": "ark_town_heaven_1"
   },
-  "map": "central"
+  "map": "central",
+  "order": 1
 }

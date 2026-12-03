@@ -17,7 +17,7 @@ const ARMIES = {
 const LV = { 4: 3, 8: 5, 12: 7, 16: 9, 20: 11 };
 function side(fid, w) {
   const f = D.factions[fid];
-  const stacks = ARMIES[w].map(([t, up, n]) => ({ def: f.units.find(u => u.tier === t && !!u.up === !!up), n, traitVs: f.trait && f.trait.vsTag }));
+  const stacks = ARMIES[w].map(([t, up, n]) => ({ def: f.units.find(u => u.tier === t && !!u.up === !!up), n, traitVs: f.trait && f.trait.vsTag, spdBonus: process.env.NOSPD ? 0 : ((f.trait && f.trait.speed) || 0) }));
   const L = LV[w], bump = Math.floor((L - 1) / 4), un = D.rules.spellUnlock;
   const spells = f.spells.filter((id, i) => L >= un[i]).map(id => JSON.parse(JSON.stringify(D.spells.spells.find(s => s.id === id))));
   const hero = { atk: 2 + bump, def: 2 + bump, pow: 3 + bump, know: 3 + bump, mana: (3 + bump) * 10 + L * 5, spells };

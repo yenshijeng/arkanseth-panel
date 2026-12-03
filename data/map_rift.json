@@ -1,0 +1,276 @@
+{
+  "schema": "ark.map.v1",
+  "id": "rift",
+  "name": "裂隙地帶",
+  "_note": "M6 地獄軍團的地圖：裂隙地帶＋三界埠。結構與守軍強度沿用中央平原，只換名稱與描述。",
+  "start": "home",
+  "nodes": [
+    {
+      "id": "home",
+      "name": "你的領地",
+      "type": "town",
+      "x": 18,
+      "y": 48,
+      "desc": "拓荒聚落。英雄在這裡才能招募、升級兵種。"
+    },
+    {
+      "id": "cross",
+      "name": "灼風隘口",
+      "type": "road",
+      "x": 42,
+      "y": 42,
+      "desc": "裂隙谷地的出入口，熱風終年不停。"
+    },
+    {
+      "id": "saw",
+      "name": "焦木林伐木場",
+      "type": "mine",
+      "res": "wood",
+      "x": 10,
+      "y": 24,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_bandit",
+          "n": 14
+        }
+      ],
+      "desc": "一夥盜匪在燒焦的樹林裡砍柴賣錢。"
+    },
+    {
+      "id": "pit",
+      "name": "熔渣礦坑",
+      "type": "mine",
+      "res": "ore",
+      "x": 14,
+      "y": 66,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_skel",
+          "n": 22
+        }
+      ],
+      "desc": "冷卻的熔岩坑道，坑底有骸骨遊蕩。"
+    },
+    {
+      "id": "gold1",
+      "name": "赤砂金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 46,
+      "y": 18,
+      "week": 2,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_wolf",
+          "n": 16
+        }
+      ],
+      "desc": "金礦被狼群佔了，礦口滿是骨頭。"
+    },
+    {
+      "id": "den1",
+      "name": "裂谷匪窟",
+      "type": "den",
+      "x": 62,
+      "y": 30,
+      "week": 3,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_spear",
+          "n": 15
+        }
+      ],
+      "desc": "野狼與投矛流寇輪流盤踞的峽谷。"
+    },
+    {
+      "id": "silver",
+      "name": "硫磺泉眼",
+      "type": "mine",
+      "res": "rare",
+      "x": 80,
+      "y": 18,
+      "week": 4,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 18
+        }
+      ],
+      "desc": "冒著黃煙的硫磺泉，石像鬼守在泉邊。"
+    },
+    {
+      "id": "capital",
+      "name": "烈焰裂淵",
+      "type": "capital",
+      "x": 58,
+      "y": 56,
+      "desc": "地獄軍團的大本營，惡魔領主們的熔岩營壘；高級商店販售定向傳送卷軸。"
+    },
+    {
+      "id": "den2",
+      "name": "焦岩石像林",
+      "type": "den",
+      "x": 40,
+      "y": 68,
+      "week": 6,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 20
+        },
+        {
+          "id": "n_garg",
+          "n": 20
+        }
+      ],
+      "desc": "被熱風燻黑的石像，夜裡一尊尊甦醒。"
+    },
+    {
+      "id": "gold2",
+      "name": "舊熔爐金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 74,
+      "y": 66,
+      "week": 7,
+      "guard": [
+        {
+          "id": "n_ogre",
+          "n": 20
+        },
+        {
+          "id": "n_centaur",
+          "n": 20
+        }
+      ],
+      "desc": "食人魔與半人馬輪流把持的古老熔爐礦場。"
+    },
+    {
+      "id": "ruin",
+      "name": "聖裂戰痕",
+      "type": "ruin",
+      "x": 90,
+      "y": 46,
+      "week": 12,
+      "guard": [
+        {
+          "id": "n_echo",
+          "n": 30
+        },
+        {
+          "id": "n_wyvern",
+          "n": 10
+        },
+        {
+          "id": "n_echo",
+          "n": 18
+        }
+      ],
+      "reward": {
+        "items": [
+          "legend_chaos_blade"
+        ],
+        "epicRoll": 1,
+        "gold": 3000
+      },
+      "desc": "聖裂之戰時惡魔軍團的陣地遺址，裂隙殘響徘徊不去。傳說當年一柄熔岩巨劍就斷在這裡。"
+    },
+    {
+      "id": "port",
+      "name": "三界埠",
+      "type": "market",
+      "x": 96,
+      "y": 6,
+      "desc": "森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"
+    }
+  ],
+  "edges": [
+    [
+      "home",
+      "cross",
+      1
+    ],
+    [
+      "home",
+      "saw",
+      1
+    ],
+    [
+      "home",
+      "pit",
+      1
+    ],
+    [
+      "cross",
+      "gold1",
+      1
+    ],
+    [
+      "cross",
+      "capital",
+      1
+    ],
+    [
+      "cross",
+      "den1",
+      1
+    ],
+    [
+      "cross",
+      "den2",
+      1
+    ],
+    [
+      "den1",
+      "silver",
+      1
+    ],
+    [
+      "den2",
+      "gold2",
+      1
+    ],
+    [
+      "capital",
+      "gold2",
+      1
+    ],
+    [
+      "gold2",
+      "ruin",
+      1
+    ],
+    [
+      "capital",
+      "ruin",
+      2
+    ],
+    [
+      "silver",
+      "port",
+      3
+    ],
+    [
+      "cross",
+      "port",
+      4
+    ]
+  ],
+  "mineIncome": {
+    "gold": 500,
+    "wood": 200,
+    "ore": 200,
+    "rare": 25
+  },
+  "denGrowth": 0.15
+}

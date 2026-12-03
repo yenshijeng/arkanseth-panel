@@ -176,7 +176,9 @@
   /* ---------- 週產出與名額 ---------- */
   function weeklyIncome(st) {
     var i = R().income, T = st.town;
-    return { gold: (i.goldBase || 0) + T.main * i.goldPerMain, wood: T.lumber * i.woodPerLumber, ore: T.mine * i.orePerMine, rare: i.rareBase + T.refine * i.rarePerRefine };
+    var rare = i.rareBase + T.refine * i.rarePerRefine, sp = fac(st).buildings.special;
+    if (T.special && sp.effect && sp.effect.rareMult) rare = Math.round(rare * (1 + sp.effect.rareMult));
+    return { gold: (i.goldBase || 0) + T.main * i.goldPerMain, wood: T.lumber * i.woodPerLumber, ore: T.mine * i.orePerMine, rare: rare };
   }
   function weeklyGrowth(st, tier) {
     var rc = R().recruit, d = st.town.dwell[tier];
@@ -383,7 +385,7 @@
     var B = G.ARK.battle, f = fac(st), E = eff(st);
     st.battle = B.create({
       seed: opt.seed || (st.seed + st.day * 131 + st.rev),
-      attacker: { name: st.hero.name, hero: heroForBattle(st), stacks: st.army.map(function (s, i) { return { def: unitById(st, s.u), n: s.n, traitVs: f.trait && f.trait.vsTag, src: i, morale: E.morale, spdBonus: E.speed }; }) },
+      attacker: { name: st.hero.name, hero: heroForBattle(st), stacks: st.army.map(function (s, i) { return { def: unitById(st, s.u), n: s.n, traitVs: f.trait && f.trait.vsTag, src: i, morale: E.morale, spdBonus: E.speed + ((f.trait && f.trait.speed) || 0) }; }) },
       defender: { name: opt.enemyName || ('野外的' + enc.label + '敵人'), stacks: enc.stacks.map(function (x) { return { def: neutralById(x.id), n: x.n }; }) },
       fleeBase: (opt.fleeBase == null ? 0.5 : opt.fleeBase) + E.flee
     });

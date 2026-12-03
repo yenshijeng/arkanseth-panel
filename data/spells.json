@@ -74,6 +74,41 @@
    "onlyTag": "undead",
    "postBattle": true,
    "desc": "復活一隊不死友軍 魔力×20＋40 生命；戰後窗口也可施放"
+  },
+  {
+   "id": "fireball",
+   "school": "fire",
+   "element": "fire",
+   "name": "火球術",
+   "cost": 15,
+   "target": "enemy",
+   "kind": "area",
+   "base": 15,
+   "perPow": 8,
+   "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×8＋15 火焰傷害"
+  },
+  {
+   "id": "fire_shield",
+   "school": "fire",
+   "name": "烈焰護盾",
+   "cost": 15,
+   "target": "ally",
+   "kind": "shield",
+   "base": 0.3,
+   "perPow": 0,
+   "desc": "一隊友軍本場獲得烈焰護盾：近戰攻擊牠的敵人承受 30% 的反噬傷害"
+  },
+  {
+   "id": "inferno_blast",
+   "school": "fire",
+   "element": "fire",
+   "name": "煉獄之火",
+   "cost": 30,
+   "target": "enemy",
+   "kind": "damage",
+   "base": 40,
+   "perPow": 20,
+   "desc": "對一隊敵軍造成 魔力×20＋40 火焰傷害"
   }
  ]
 }

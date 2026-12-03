@@ -218,6 +218,17 @@
         "raise": 0.1
       },
       "src": "物品14"
+    },
+    {
+      "id": "legend_chaos_blade",
+      "name": "混沌吞噬者",
+      "rank": "傳說",
+      "slot": "weapon",
+      "eff": {
+        "atk": 4,
+        "speed": 1
+      },
+      "src": "物品13"
     }
   ],
   "consumables": [

@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M5 0.5.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M6 0.6.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -73,9 +73,9 @@
     var apt = Object.keys(C.data().rules.aptitude);
     app.innerHTML =
       '<div class="card" style="margin-top:16px;padding:0;overflow:hidden">' + pic('ark_port_bell', 'hero-img') + '</div><div class="card"><h3>英雄名冊登記</h3>' +
-      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（目前開放天堂與亡靈王國，其他陣營製作中。）</p>' +
+      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（目前開放天堂、亡靈王國、地獄軍團，其他陣營製作中。）</p>' +
       '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
-      '<p>效忠的陣營<br><select id="nFac">' + Object.keys(C.data().factions).map(function (k) { var f = C.data().factions[k]; return '<option value="' + k + '">' + esc(f.name) + '（' + esc(f.region) + '）</option>'; }).join('') + '</select></p>' +
+      '<p>效忠的陣營<br><select id="nFac">' + Object.keys(C.data().factions).sort(function (a, b) { return (C.data().factions[a].order || 99) - (C.data().factions[b].order || 99); }).map(function (k) { var f = C.data().factions[k]; return '<option value="' + k + '">' + esc(f.name) + '（' + esc(f.region) + '）</option>'; }).join('') + '</select></p>' +
       '<p>你比較擅長什麼？<br>' + apt.map(function (a, i) { return '<label class="opt"><input type="radio" name="apt" value="' + a + '"' + (i === 4 ? ' checked' : '') + '>' + a + '</label>'; }).join('') +
       '<label class="opt"><input type="radio" name="apt" value="custom">我想自己分配</label></p>' +
       '<p id="custom" style="display:none">攻擊 <input type="number" id="aAtk" min="0" max="4" value="3"> 防禦 <input type="number" id="aDef" min="0" max="4" value="3"> 魔力 <input type="number" id="aPow" min="0" max="4" value="2"> 知識 <input type="number" id="aKnow" min="0" max="4" value="2"><br><span class="dim">總和 10，單項不超過 4</span></p>' +
@@ -166,7 +166,8 @@
         (b.reason ? '<div class="sub bad">' + esc(b.reason) + '</div>' : '') + '</div>' +
         '<button class="btn pri" data-build="' + b.kind + ':' + b.tier + '"' + (b.ok ? '' : ' disabled') + '>開工</button></div>';
     }).join('');
-    return '<div class="card"><h3>現有建築</h3>' + built + '</div><div class="card"><h3>可以蓋的建築</h3><div class="sub dim">工地一次只能蓋一件；開工時就扣資源。</div>' + list + '</div>';
+    var nameCard = '<div class="card"><h3>領地名稱</h3><div style="display:flex;gap:6px"><input id="tName" maxlength="12" value="' + esc(T.name || '') + '" placeholder="還沒取名（可以和薇拉商量後填上）" style="flex:1;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px"><button class="btn" id="tNameGo">命名</button></div></div>';
+    return nameCard + '<div class="card"><h3>現有建築</h3>' + built + '</div><div class="card"><h3>可以蓋的建築</h3><div class="sub dim">工地一次只能蓋一件；開工時就扣資源。</div>' + list + '</div>';
   }
   function pageRecruit() {
     var f = C.fac(st), rows = '';
@@ -595,6 +596,7 @@
     if (tab === 'home') bindHome();
     if (tab === 'map') bindMap();
     if (tab === 'hero') bindHero();
+    var tn = $('#tNameGo'); if (tn) tn.onclick = function () { var v = $('#tName').value.trim().slice(0, 12); if (!v || v === st.town.name) return; st.town.name = v; C.addLog(st, { lvl: 'digest', type: 'town.name', text: '領地命名為「' + v + '」' }); st.rev++; save(); render(); toast('領地命名為「' + v + '」'); };
     app.querySelectorAll('[data-build]').forEach(function (b) {
       b.onclick = function () { var p = b.dataset.build.split(':'); var r = C.startBuild(st, p[0], +p[1] || 0); act(r, r.ok ? '開工：' + r.info.name : null); };
     });

@@ -25,6 +25,7 @@ function abilMult(a) {
   if (a.deathBlow) m *= 1 + a.deathBlow;
   if (a.splash) m *= 1.25;
   if (a.terror) m *= 1 + a.terror * 0.5;
+  if (a.fireShield) m *= 1 + a.fireShield * 0.5;
   return m;
 }
 function power(u) {

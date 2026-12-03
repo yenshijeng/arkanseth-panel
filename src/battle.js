@@ -200,6 +200,11 @@
       var back = revive(a, Math.round(Math.min(dmg, hpBefore) * a.abil.drain));
       if (back > 0) log(b, a.name + ' 吸取生命，復活 ' + back + ' 名');
     }
+    var fs = (d.abil.fireShield || 0) + (d.shield || 0);
+    if (fs > 0 && !o.ranged && a.n > 0 && a.tags.indexOf('fireproof') < 0) {
+      var back2 = Math.max(1, Math.round(dmg * fs)), kb = applyDamage(b, a, back2);
+      log(b, d.name + ' 的烈焰護盾反噬 ' + a.name + '：傷害 ' + back2 + '，擊殺 ' + kb + (a.n ? '' : '（全滅）'));
+    }
     if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
     if (a.abil.splash && !o.retal && !o.splashed) {
       neighbors(d.pos.c, d.pos.r).forEach(function (n) {
@@ -270,6 +275,7 @@
   /* ---------- 英雄施法（每回合一次，不佔部隊行動） ---------- */
   function spellTargets(b, side, sp) {
     if (sp.target === 'enemy') return alive(b, 1 - side).map(function (u) { return u.id; });
+    if (sp.kind === 'shield') return alive(b, side).filter(function (u) { return !u.shield; }).map(function (u) { return u.id; });
     if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp) && (!sp.onlyTag || u.tags.indexOf(sp.onlyTag) >= 0); }).map(function (u) { return u.id; });
     return ['all'];
   }
@@ -283,8 +289,18 @@
     if (sp.kind === 'damage') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
-      var dmg = Math.round(amt * (1 + bonus)), k = applyDamage(b, t, dmg);
-      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dmg + '，擊殺 ' + k);
+      if (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) { log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：免疫火焰'); }
+      else { var dmg = Math.round(amt * (1 + bonus)), k = applyDamage(b, t, dmg);
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dmg + '，擊殺 ' + k); }
+    } else if (sp.kind === 'area') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var hits = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
+      var parts = hits.map(function (e) { if (sp.element === 'fire' && e.tags.indexOf('fireproof') >= 0) return e.name + ' 免疫'; var dd2 = Math.round(amt), k2 = applyDamage(b, e, dd2); return e.name + ' 傷害 ' + dd2 + '、擊殺 ' + k2; });
+      log(b, '英雄施放「' + sp.name + '」：' + parts.join('；'));
+    } else if (sp.kind === 'shield') {
+      t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0) return err('目標不正確');
+      t.shield = Math.max(t.shield || 0, sp.base);
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：獲得烈焰護盾');
     } else if (sp.kind === 'heal') {
       alive(b, side).forEach(function (x) { x.top = Math.min(x.hp, x.top + amt); });
       log(b, '英雄施放「' + sp.name + '」：全軍每隊回復 ' + amt);
@@ -350,10 +366,19 @@
         var amt = sp.base + sp.perPow * h.pow;
         if (sp.kind === 'damage') alive(b, 1 - side).forEach(function (t) {
           var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
-          var sc = Math.min(amt * (1 + bonus), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
+          var sc = (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) ? 0 : Math.min(amt * (1 + bonus), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
+        if (sp.kind === 'area') alive(b, 1 - side).forEach(function (t) {
+          var grp = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
+          var sc = 0; grp.forEach(function (e) { if (sp.element === 'fire' && e.tags.indexOf('fireproof') >= 0) return; sc += Math.min(amt, (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'shield' && b.round <= 2) alive(b, side).forEach(function (t) {
+          if (t.shield || t.abil.shots) return; var sc = value(t) * t.n * 0.15;
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
         if (sp.kind === 'drain') alive(b, 1 - side).forEach(function (t) {
           var sc = Math.min(amt, (t.n - 1) * t.hp + t.top) / t.hp * value(t) * 1.3;
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
