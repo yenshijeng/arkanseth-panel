@@ -21,6 +21,7 @@ function side(fid, w) {
   const L = LV[w], bump = Math.floor((L - 1) / 4), un = D.rules.spellUnlock;
   const spells = f.spells.filter((id, i) => L >= un[i]).map(id => JSON.parse(JSON.stringify(D.spells.spells.find(s => s.id === id))));
   const hero = { atk: 2 + bump, def: 2 + bump, pow: 3 + bump, know: 3 + bump, mana: (3 + bump) * 10 + L * 5, spells };
+  const pm = (f.trait && f.trait.spellPow) || 0; if (pm) spells.forEach(s => { if (s.kind !== 'shield') { s.base *= 1 + pm; s.perPow *= 1 + pm; } });
   if (process.env.NOSPELL) hero.spells = [];
   return { name: f.name, stacks, hero };
 }

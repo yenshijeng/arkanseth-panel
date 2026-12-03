@@ -1,114 +1,149 @@
 {
- "schema": "ark.spells.v1",
- "spells": [
-  {
-   "id": "dispel_dark",
-   "school": "light",
-   "name": "驅散黑暗",
-   "cost": 10,
-   "target": "enemy",
-   "kind": "damage",
-   "base": 20,
-   "perPow": 10,
-   "vsTag": {
-    "undead": 0.5
-   },
-   "desc": "對一隊敵軍造成 魔力×10＋20 傷害，對亡靈 ×1.5"
-  },
-  {
-   "id": "radiance",
-   "school": "light",
-   "name": "聖光普照",
-   "cost": 20,
-   "target": "allAllies",
-   "kind": "heal",
-   "base": 10,
-   "perPow": 5,
-   "desc": "全體友軍每隊回復 魔力×5＋10 生命，不復活"
-  },
-  {
-   "id": "life_return",
-   "school": "light",
-   "name": "生命回歸",
-   "cost": 30,
-   "target": "ally",
-   "kind": "resurrect",
-   "base": 40,
-   "perPow": 20,
-   "postBattle": true,
-   "desc": "復活一隊友軍 魔力×20＋40 生命；戰後窗口也可施放",
-   "onlyTag": "living"
-  },
-  {
-   "id": "drain_strike",
-   "school": "dark",
-   "name": "吸血打擊",
-   "cost": 10,
-   "target": "enemy",
-   "kind": "drain",
-   "base": 20,
-   "perPow": 10,
-   "drain": 0.3,
-   "desc": "對一隊敵軍造成 魔力×10＋20 傷害，傷害的三成拿來治療或復活我方傷亡最多的一隊"
-  },
-  {
-   "id": "shadow_curse",
-   "school": "dark",
-   "name": "暗影詛咒",
-   "cost": 15,
-   "target": "enemy",
-   "kind": "debuff",
-   "base": 3,
-   "perPow": 0.5,
-   "desc": "一隊敵軍本場攻擊與防禦各 −(3＋魔力×0.5)"
-  },
-  {
-   "id": "undead_call",
-   "school": "dark",
-   "name": "亡靈號令",
-   "cost": 30,
-   "target": "ally",
-   "kind": "resurrect",
-   "base": 40,
-   "perPow": 20,
-   "onlyTag": "undead",
-   "postBattle": true,
-   "desc": "復活一隊不死友軍 魔力×20＋40 生命；戰後窗口也可施放"
-  },
-  {
-   "id": "fireball",
-   "school": "fire",
-   "element": "fire",
-   "name": "火球術",
-   "cost": 15,
-   "target": "enemy",
-   "kind": "area",
-   "base": 15,
-   "perPow": 8,
-   "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×8＋15 火焰傷害"
-  },
-  {
-   "id": "fire_shield",
-   "school": "fire",
-   "name": "烈焰護盾",
-   "cost": 15,
-   "target": "ally",
-   "kind": "shield",
-   "base": 0.3,
-   "perPow": 0,
-   "desc": "一隊友軍本場獲得烈焰護盾：近戰攻擊牠的敵人承受 30% 的反噬傷害"
-  },
-  {
-   "id": "inferno_blast",
-   "school": "fire",
-   "element": "fire",
-   "name": "煉獄之火",
-   "cost": 30,
-   "target": "enemy",
-   "kind": "damage",
-   "base": 40,
-   "perPow": 20,
-   "desc": "對一隊敵軍造成 魔力×20＋40 火焰傷害"
-  }
- ]
+  "schema": "ark.spells.v1",
+  "spells": [
+    {
+      "id": "dispel_dark",
+      "school": "light",
+      "name": "驅散黑暗",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 20,
+      "perPow": 10,
+      "vsTag": {
+        "undead": 0.5
+      },
+      "desc": "對一隊敵軍造成 魔力×10＋20 傷害，對亡靈 ×1.5"
+    },
+    {
+      "id": "radiance",
+      "school": "light",
+      "name": "聖光普照",
+      "cost": 20,
+      "target": "allAllies",
+      "kind": "heal",
+      "base": 10,
+      "perPow": 5,
+      "desc": "全體友軍每隊回復 魔力×5＋10 生命，不復活"
+    },
+    {
+      "id": "life_return",
+      "school": "light",
+      "name": "生命回歸",
+      "cost": 30,
+      "target": "ally",
+      "kind": "resurrect",
+      "base": 40,
+      "perPow": 20,
+      "postBattle": true,
+      "desc": "復活一隊友軍 魔力×20＋40 生命；戰後窗口也可施放",
+      "onlyTag": "living"
+    },
+    {
+      "id": "drain_strike",
+      "school": "dark",
+      "name": "吸血打擊",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "drain",
+      "base": 20,
+      "perPow": 10,
+      "drain": 0.3,
+      "desc": "對一隊敵軍造成 魔力×10＋20 傷害，傷害的三成拿來治療或復活我方傷亡最多的一隊"
+    },
+    {
+      "id": "shadow_curse",
+      "school": "dark",
+      "name": "暗影詛咒",
+      "cost": 15,
+      "target": "enemy",
+      "kind": "debuff",
+      "base": 3,
+      "perPow": 0.5,
+      "desc": "一隊敵軍本場攻擊與防禦各 −(3＋魔力×0.5)"
+    },
+    {
+      "id": "undead_call",
+      "school": "dark",
+      "name": "亡靈號令",
+      "cost": 30,
+      "target": "ally",
+      "kind": "resurrect",
+      "base": 40,
+      "perPow": 20,
+      "onlyTag": "undead",
+      "postBattle": true,
+      "desc": "復活一隊不死友軍 魔力×20＋40 生命；戰後窗口也可施放"
+    },
+    {
+      "id": "fireball",
+      "school": "fire",
+      "element": "fire",
+      "name": "火球術",
+      "cost": 15,
+      "target": "enemy",
+      "kind": "area",
+      "base": 15,
+      "perPow": 8,
+      "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×8＋15 火焰傷害"
+    },
+    {
+      "id": "fire_shield",
+      "school": "fire",
+      "name": "烈焰護盾",
+      "cost": 15,
+      "target": "ally",
+      "kind": "shield",
+      "base": 0.3,
+      "perPow": 0,
+      "desc": "一隊友軍本場獲得烈焰護盾：近戰攻擊牠的敵人承受 30% 的反噬傷害"
+    },
+    {
+      "id": "inferno_blast",
+      "school": "fire",
+      "element": "fire",
+      "name": "煉獄之火",
+      "cost": 30,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 40,
+      "perPow": 20,
+      "desc": "對一隊敵軍造成 魔力×20＋40 火焰傷害"
+    },
+    {
+      "id": "magic_arrow",
+      "school": "arcane",
+      "name": "魔法飛彈",
+      "cost": 8,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 15,
+      "perPow": 8,
+      "desc": "對一隊敵軍造成 魔力×8＋15 傷害；便宜好用"
+    },
+    {
+      "id": "slow",
+      "school": "arcane",
+      "name": "緩速術",
+      "cost": 12,
+      "target": "enemy",
+      "kind": "slow",
+      "base": 2,
+      "perPow": 0.3,
+      "desc": "一隊敵軍本場速度 −(2＋魔力×0.3)，最低剩 1"
+    },
+    {
+      "id": "chain_lightning",
+      "school": "arcane",
+      "name": "連鎖閃電",
+      "cost": 30,
+      "target": "enemy",
+      "kind": "chain",
+      "base": 35,
+      "perPow": 16,
+      "jumps": 3,
+      "falloff": 0.5,
+      "desc": "打中一隊敵軍造成 魔力×16＋35 傷害，再跳到最近的敵軍，每跳傷害減半，最多三隊"
+    }
+  ]
 }

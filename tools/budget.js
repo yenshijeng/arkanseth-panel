@@ -26,6 +26,7 @@ function abilMult(a) {
   if (a.splash) m *= 1.25;
   if (a.terror) m *= 1 + a.terror * 0.5;
   if (a.fireShield) m *= 1 + a.fireShield * 0.5;
+  if (a.spellResist) m *= 1 + a.spellResist * 0.1;
   return m;
 }
 function power(u) {

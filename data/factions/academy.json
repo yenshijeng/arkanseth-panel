@@ -1,0 +1,400 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "academy",
+  "name": "魔法學院",
+  "region": "中北高塔",
+  "map": "tower",
+  "rare": {
+    "id": "rare",
+    "name": "奧術水晶"
+  },
+  "school": [
+    "arcane"
+  ],
+  "trait": {
+    "name": "奧術精通",
+    "desc": "英雄法術威力 +20%",
+    "spellPow": 0.2
+  },
+  "buildings": {
+    "main": {
+      "name": "法師塔",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_academy_b_main"
+    },
+    "tavern": {
+      "name": "星辰酒館",
+      "img": "ark_academy_b_tavern"
+    },
+    "lumber": {
+      "name": "雲杉伐木場",
+      "img": "ark_academy_b_lumber"
+    },
+    "mine": {
+      "name": "山腹礦場",
+      "img": "ark_academy_b_mine"
+    },
+    "refine": {
+      "name": "水晶研磨所",
+      "img": "ark_academy_b_refine"
+    },
+    "special": {
+      "name": "尖塔圖書館",
+      "desc": "英雄取得的經驗值 +25%（蓋好立即生效）",
+      "effect": {
+        "xpMult": 0.25
+      },
+      "img": "ark_academy_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "學徒宿舍",
+        "ext": "學徒宿舍・擴建",
+        "img": "ark_academy_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "魔像工坊",
+        "ext": "魔像工坊・擴建",
+        "img": "ark_academy_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "元素祭壇",
+        "ext": "元素祭壇・擴建",
+        "img": "ark_academy_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "符文書院",
+        "ext": "符文書院・擴建",
+        "img": "ark_academy_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "燈靈神殿",
+        "ext": "燈靈神殿・擴建",
+        "img": "ark_academy_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "那迦金池",
+        "ext": "那迦金池・擴建",
+        "img": "ark_academy_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "雲頂巨人殿",
+        "ext": "雲頂巨人殿・擴建",
+        "img": "ark_academy_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "a1",
+      "tier": 1,
+      "name": "見習法師",
+      "atk": 4,
+      "def": 3,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 8,
+      "spd": 4,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_academy_u1"
+    },
+    {
+      "id": "a1u",
+      "tier": 1,
+      "up": true,
+      "name": "魔導學徒",
+      "atk": 5,
+      "def": 4,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 9,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 12,
+        "noMeleePenalty": true
+      },
+      "img": "ark_academy_u1u"
+    },
+    {
+      "id": "a2",
+      "tier": 2,
+      "name": "石魔像",
+      "atk": 5,
+      "def": 6,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 16,
+      "spd": 3,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "spellResist": 0.5
+      },
+      "img": "ark_academy_u2"
+    },
+    {
+      "id": "a2u",
+      "tier": 2,
+      "up": true,
+      "name": "鋼鐵魔像",
+      "atk": 6,
+      "def": 7,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 18,
+      "spd": 4,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "spellResist": 0.75
+      },
+      "img": "ark_academy_u2u"
+    },
+    {
+      "id": "a3",
+      "tier": 3,
+      "name": "風元素",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 26,
+      "spd": 7,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_academy_u3"
+    },
+    {
+      "id": "a3u",
+      "tier": 3,
+      "up": true,
+      "name": "雷霆元素",
+      "atk": 8,
+      "def": 6,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 26,
+      "spd": 8,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "fly": true,
+        "splash": true
+      },
+      "img": "ark_academy_u3u"
+    },
+    {
+      "id": "a4",
+      "tier": 4,
+      "name": "符文賢者",
+      "atk": 6,
+      "def": 6,
+      "dmg": [
+        4,
+        7
+      ],
+      "hp": 26,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 12
+      },
+      "img": "ark_academy_u4"
+    },
+    {
+      "id": "a4u",
+      "tier": 4,
+      "up": true,
+      "name": "大符文賢者",
+      "atk": 7,
+      "def": 7,
+      "dmg": [
+        4,
+        8
+      ],
+      "hp": 28,
+      "spd": 6,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 18,
+        "noMeleePenalty": true
+      },
+      "img": "ark_academy_u4u"
+    },
+    {
+      "id": "a5",
+      "tier": 5,
+      "name": "燈靈",
+      "atk": 11,
+      "def": 10,
+      "dmg": [
+        10,
+        14
+      ],
+      "hp": 56,
+      "spd": 9,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_academy_u5"
+    },
+    {
+      "id": "a5u",
+      "tier": 5,
+      "up": true,
+      "name": "大燈靈",
+      "atk": 12,
+      "def": 11,
+      "dmg": [
+        11,
+        15
+      ],
+      "hp": 60,
+      "spd": 10,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "fly": true,
+        "terror": 0.15
+      },
+      "img": "ark_academy_u5u"
+    },
+    {
+      "id": "a6",
+      "tier": 6,
+      "name": "那迦守衛",
+      "atk": 14,
+      "def": 13,
+      "dmg": [
+        16,
+        22
+      ],
+      "hp": 108,
+      "spd": 6,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "noRetal": true
+      },
+      "img": "ark_academy_u6"
+    },
+    {
+      "id": "a6u",
+      "tier": 6,
+      "up": true,
+      "name": "那迦女王",
+      "atk": 16,
+      "def": 14,
+      "dmg": [
+        16,
+        22
+      ],
+      "hp": 108,
+      "spd": 7,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "noRetal": true,
+        "retal": 2
+      },
+      "img": "ark_academy_u6u"
+    },
+    {
+      "id": "a7",
+      "tier": 7,
+      "name": "巨人",
+      "atk": 20,
+      "def": 20,
+      "dmg": [
+        40,
+        50
+      ],
+      "hp": 220,
+      "spd": 10,
+      "tags": [
+        "living"
+      ],
+      "abil": {},
+      "img": "ark_academy_u7"
+    },
+    {
+      "id": "a7u",
+      "tier": 7,
+      "up": true,
+      "name": "泰坦",
+      "atk": 21,
+      "def": 21,
+      "dmg": [
+        40,
+        50
+      ],
+      "hp": 200,
+      "spd": 10,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 16
+      },
+      "img": "ark_academy_u7u"
+    }
+  ],
+  "spells": [
+    "magic_arrow",
+    "slow",
+    "chain_lightning"
+  ],
+  "hero": {
+    "name": "維克圖斯・星算",
+    "title": "大魔導師",
+    "img": "ark_portrait_victus"
+  },
+  "town": {
+    "img": "ark_town_academy_1"
+  },
+  "order": 4
+}

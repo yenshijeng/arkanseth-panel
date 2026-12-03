@@ -288,14 +288,11 @@
     var amt = sp.base + sp.perPow * h.pow, t;
     if (sp.kind === 'damage') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
-      var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
-      if (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) { log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：免疫火焰'); }
-      else { var dmg = Math.round(amt * (1 + bonus)), k = applyDamage(b, t, dmg);
-      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dmg + '，擊殺 ' + k); }
+      log(b, '英雄施放「' + sp.name + '」→ ' + spellHit(b, sp, t, amt));
     } else if (sp.kind === 'area') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var hits = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
-      var parts = hits.map(function (e) { if (sp.element === 'fire' && e.tags.indexOf('fireproof') >= 0) return e.name + ' 免疫'; var dd2 = Math.round(amt), k2 = applyDamage(b, e, dd2); return e.name + ' 傷害 ' + dd2 + '、擊殺 ' + k2; });
+      var parts = hits.map(function (e) { return spellHit(b, sp, e, amt); });
       log(b, '英雄施放「' + sp.name + '」：' + parts.join('；'));
     } else if (sp.kind === 'shield') {
       t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0) return err('目標不正確');
@@ -306,7 +303,7 @@
       log(b, '英雄施放「' + sp.name + '」：全軍每隊回復 ' + amt);
     } else if (sp.kind === 'drain') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
-      var hb = (t.n - 1) * t.hp + t.top, dd = Math.round(amt), kd = applyDamage(b, t, dd);
+      var hb = (t.n - 1) * t.hp + t.top, dd = Math.round(amt * spellMul(sp, t)), kd = applyDamage(b, t, dd);
       var heal = Math.round(Math.min(dd, hb) * (sp.drain || 0.5)), mate = mostHurt(b, side, null), got = 0;
       if (mate && heal > 0) { if (mate.n === 0) { mate.n = 1; mate.top = 1; heal -= 1; } got = revive(mate, heal); }
       log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dd + '，擊殺 ' + kd + (mate ? '；' + mate.name + ' 復活 ' + got + ' 名' : ''));
@@ -314,6 +311,15 @@
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var dv = Math.round(amt); t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv;
       log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv);
+    } else if (sp.kind === 'slow') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var sv = Math.min(t.spd - 1, Math.round(amt)); t.spd -= sv; t.slowed = (t.slowed || 0) + sv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：速度 −' + sv + '（現在 ' + t.spd + '）');
+    } else if (sp.kind === 'chain') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      var chain = chainTargets(b, t, sp.jumps || 3), fall = sp.falloff || 0.5;
+      var cp = chain.map(function (e, i) { return spellHit(b, sp, e, amt * Math.pow(fall, i)); });
+      log(b, '英雄施放「' + sp.name + '」：' + cp.join('；'));
     } else if (sp.kind === 'resurrect') {
       t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
       if (sp.onlyTag && t.tags.indexOf(sp.onlyTag) < 0) return err('這個法術只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊');
@@ -325,6 +331,28 @@
     return { ok: true };
   }
 
+  /* 法術對目標的倍率：火焰免疫→0；vsTag 加成；spellResist 減免 */
+  /* 連鎖：從目標開始，每次跳到離上一個最近、還沒被打過的敵軍 */
+  function chainTargets(b, t, n) {
+    var out = [t];
+    while (out.length < n) {
+      var last = out[out.length - 1], nx = null, nd = 1e9;
+      alive(b, t.side).forEach(function (e) { if (out.indexOf(e) >= 0) return; var d = dist(last.pos, e.pos); if (d < nd) { nd = d; nx = e; } });
+      if (!nx) break; out.push(nx);
+    }
+    return out;
+  }
+  function spellMul(sp, t) {
+    if (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) return 0;
+    var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
+    return (1 + bonus) * (1 - Math.min(1, (t.abil && t.abil.spellResist) || 0));
+  }
+  function spellHit(b, sp, t, amt) {
+    var m = spellMul(sp, t);
+    if (m === 0) return t.name + ' 免疫';
+    var d = Math.round(amt * m), k = applyDamage(b, t, d);
+    return t.name + ' 傷害 ' + d + '、擊殺 ' + k + (t.abil && t.abil.spellResist ? '（魔法抗性）' : '');
+  }
   function mostHurt(b, side, tag) {
     var best = null; b.units.forEach(function (u) { if (u.side !== side || u.n0 <= 0) return; if (tag && u.tags.indexOf(tag) < 0) return; var miss = u.n0 * u.hp - ((u.n - 1) * u.hp + u.top) - (u.n === 0 ? 0 : 0); if (u.n === 0) miss = u.n0 * u.hp; if (miss > 0 && (!best || miss * u.tier > best.s)) best = { u: u, s: miss * u.tier }; });
     return best && best.u;
@@ -365,14 +393,13 @@
         if (h.mana < sp.cost) return;
         var amt = sp.base + sp.perPow * h.pow;
         if (sp.kind === 'damage') alive(b, 1 - side).forEach(function (t) {
-          var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
-          var sc = (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) ? 0 : Math.min(amt * (1 + bonus), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
+          var sc = Math.min(amt * spellMul(sp, t), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
         if (sp.kind === 'area') alive(b, 1 - side).forEach(function (t) {
           var grp = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
-          var sc = 0; grp.forEach(function (e) { if (sp.element === 'fire' && e.tags.indexOf('fireproof') >= 0) return; sc += Math.min(amt, (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
+          var sc = 0; grp.forEach(function (e) { sc += Math.min(amt * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'shield' && b.round <= 2) alive(b, side).forEach(function (t) {
@@ -380,11 +407,19 @@
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'drain') alive(b, 1 - side).forEach(function (t) {
-          var sc = Math.min(amt, (t.n - 1) * t.hp + t.top) / t.hp * value(t) * 1.3;
+          var sc = Math.min(amt * spellMul(sp, t), (t.n - 1) * t.hp + t.top) / t.hp * value(t) * 1.3;
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'debuff') alive(b, 1 - side).forEach(function (t) {
           if (t.atkMod) return; var sc = value(t) * t.n * Math.round(amt) * 0.08 / Math.max(1, t.tier);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'slow' && b.round <= 3) alive(b, 1 - side).forEach(function (t) {
+          if (t.slowed || t.spd <= 2) return; var sc = value(t) * t.n * Math.min(t.spd - 1, Math.round(amt)) * 0.06 / Math.max(1, t.tier) * (t.abil.shots ? 0.3 : 1);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'chain') alive(b, 1 - side).forEach(function (t) {
+          var sc = 0; chainTargets(b, t, sp.jumps || 3).forEach(function (e, i) { sc += Math.min(amt * Math.pow(sp.falloff || 0.5, i) * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0)) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });

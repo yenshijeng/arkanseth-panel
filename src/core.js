@@ -375,7 +375,8 @@
     var spells = h.spells.map(function (id) {
       var s = JSON.parse(JSON.stringify(D.spells[id]));
       s.cost = Math.max(1, Math.round(s.cost * (1 - e.spellCost)));
-      s.base = Math.round(s.base * (1 + e.spellPowMult)); s.perPow = Math.round(s.perPow * (1 + e.spellPowMult) * 10) / 10;
+      var pm = e.spellPowMult + ((fac(st).trait && fac(st).trait.spellPow) || 0);
+      if (s.kind !== 'shield') { s.base = Math.round(s.base * (1 + pm) * 10) / 10; s.perPow = Math.round(s.perPow * (1 + pm) * 10) / 10; }
       return s;
     });
     return { name: h.name, atk: h.atk + e.atk, def: h.def + e.def, pow: h.pow + e.pow, know: h.know + e.know, mana: h.mana, spells: spells, dmgTaken: e.dmgTaken };
@@ -400,8 +401,9 @@
     return 'know';
   }
   var ATTR_NAME = { atk: '攻擊', def: '防禦', pow: '魔力', know: '知識' };
+  function xpMult(st) { var f = fac(st), sp = f.buildings && f.buildings.special; return 1 + ((st.town && st.town.special && sp && sp.effect && sp.effect.xpMult) || 0); }
   function gainXP(st, xp, ev) {
-    var h = st.hero; h.xp += xp;
+    var h = st.hero; xp = Math.round(xp * xpMult(st)); h.xp += xp;
     while (h.xp >= xpNeed(h.lv) && h.lv < 30) {
       h.xp -= xpNeed(h.lv); h.lv++;
       var k = attrUp(st); h[k]++;
@@ -410,6 +412,7 @@
       ev.push({ lvl: 'narrate', type: 'levelup', text: h.name + ' 升到 ' + h.lv + ' 級，' + ATTR_NAME[k] + ' +1' + (newSp.length ? '；學會「' + newSp.map(function (s) { return D.spells[s].name; }).join('、') + '」' : '') + (h.lv % 5 === 0 ? '；獲得 1 技能點（M3 開放）' : '') });
       if (h.lv % 5 === 0) h.skillPts = (h.skillPts || 0) + 1;
     }
+    return xp;
   }
   function finishBattle(st) {
     var B = G.ARK.battle, b = st.battle; if (!b || !b.over) return { ok: false, err: '戰鬥尚未結束' };
@@ -450,7 +453,7 @@
       res.xp = Math.max(30, Math.round(Math.sqrt(sum.killedHP[0]) * 5));
       res.gold = Math.round(Math.sqrt(sum.killedHP[0]) * 6 / 10) * 10;
       st.res.gold += res.gold;
-      gainXP(st, res.xp, ev);
+      res.xp = gainXP(st, res.xp, ev);
       ev.unshift({ lvl: 'narrate', type: 'battle.win', text: '戰鬥勝利：經驗 +' + res.xp + '、戰利品金幣 +' + res.gold });
     }
     if (res.gameOver) { st.gameOver = { day: st.day, reason: 'battle' }; ev.push({ lvl: 'narrate', type: 'gameover', text: '英雄戰敗未能脫身' }); }

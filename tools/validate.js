@@ -1,6 +1,6 @@
 // 資料驗證：陣營檔欄位、兵種 14 隻、法術存在、升級型態成對
 const { loadData } = require('./load');
-const ABIL = new Set(['shots','doubleShot','fly','retal','defendX2','heal','noMeleePenalty','charge','resurrect','vsTag','noRetal','drain','deathBlow','splash','terror','fireShield']);
+const ABIL = new Set(['shots','doubleShot','fly','retal','defendX2','heal','noMeleePenalty','charge','resurrect','vsTag','noRetal','drain','deathBlow','splash','terror','fireShield','spellResist']);
 const UNIT_KEYS = new Set(['id','tier','up','name','atk','def','dmg','hp','spd','tags','abil','img']);
 const fs = require('fs'), path = require('path');
 function run() {

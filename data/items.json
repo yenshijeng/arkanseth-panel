@@ -229,6 +229,18 @@
         "speed": 1
       },
       "src": "物品13"
+    },
+    {
+      "id": "legend_infinite_tome",
+      "name": "無界推演之書",
+      "rank": "傳說",
+      "slot": "offhand",
+      "eff": {
+        "pow": 2,
+        "know": 2,
+        "spellPowMult": 0.1
+      },
+      "src": "物品03"
     }
   ],
   "consumables": [
