@@ -1,0 +1,276 @@
+{
+  "schema": "ark.map.v1",
+  "id": "forest",
+  "name": "西部森林",
+  "_note": "M8 妖精森林的地圖：西部森林＋三界埠。結構與守軍強度沿用中央平原，只換名稱與描述。",
+  "start": "home",
+  "nodes": [
+    {
+      "id": "home",
+      "name": "你的領地",
+      "type": "town",
+      "x": 18,
+      "y": 48,
+      "desc": "拓荒聚落。英雄在這裡才能招募、升級兵種。"
+    },
+    {
+      "id": "cross",
+      "name": "林徑分岔",
+      "type": "road",
+      "x": 42,
+      "y": 42,
+      "desc": "老樹根盤成的天然路口，路標刻在樹皮上。"
+    },
+    {
+      "id": "saw",
+      "name": "倒木林伐木場",
+      "type": "mine",
+      "res": "wood",
+      "x": 10,
+      "y": 24,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_bandit",
+          "n": 14
+        }
+      ],
+      "desc": "暴風吹倒的老樹堆成一片，一夥盜匪佔了這裡偷賣木材。"
+    },
+    {
+      "id": "pit",
+      "name": "苔石礦坑",
+      "type": "mine",
+      "res": "ore",
+      "x": 14,
+      "y": 66,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_skel",
+          "n": 22
+        }
+      ],
+      "desc": "爬滿青苔的舊礦坑，坑底有骸骨遊蕩。"
+    },
+    {
+      "id": "gold1",
+      "name": "鹿角金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 46,
+      "y": 18,
+      "week": 2,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_wolf",
+          "n": 16
+        }
+      ],
+      "desc": "狼群把礦口當成巢穴。"
+    },
+    {
+      "id": "den1",
+      "name": "荊棘匪窟",
+      "type": "den",
+      "x": 62,
+      "y": 30,
+      "week": 3,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_spear",
+          "n": 15
+        }
+      ],
+      "desc": "荊棘叢後的洞穴，野狼與投矛流寇輪流盤踞。"
+    },
+    {
+      "id": "silver",
+      "name": "精魄泉眼",
+      "type": "mine",
+      "res": "rare",
+      "x": 80,
+      "y": 18,
+      "week": 4,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 18
+        }
+      ],
+      "desc": "泛著綠光的泉眼，精魄水晶沉在泉底，石像鬼守在一旁。"
+    },
+    {
+      "id": "capital",
+      "name": "翠冠之心",
+      "type": "capital",
+      "x": 58,
+      "y": 56,
+      "desc": "妖精森林的首都，建在世界母樹之中；高級商店販售定向傳送卷軸。"
+    },
+    {
+      "id": "den2",
+      "name": "遺落神殿",
+      "type": "den",
+      "x": 40,
+      "y": 68,
+      "week": 6,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 20
+        },
+        {
+          "id": "n_garg",
+          "n": 20
+        }
+      ],
+      "desc": "被藤蔓吞沒的古老神殿，看守的石像夜裡會醒來。"
+    },
+    {
+      "id": "gold2",
+      "name": "林緣金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 74,
+      "y": 66,
+      "week": 7,
+      "guard": [
+        {
+          "id": "n_ogre",
+          "n": 20
+        },
+        {
+          "id": "n_centaur",
+          "n": 20
+        }
+      ],
+      "desc": "森林邊緣的金礦，食人魔與半人馬輪流把持。"
+    },
+    {
+      "id": "ruin",
+      "name": "枯萎之環",
+      "type": "ruin",
+      "x": 90,
+      "y": 46,
+      "week": 12,
+      "guard": [
+        {
+          "id": "n_echo",
+          "n": 30
+        },
+        {
+          "id": "n_wyvern",
+          "n": 10
+        },
+        {
+          "id": "n_echo",
+          "n": 18
+        }
+      ],
+      "reward": {
+        "items": [
+          "legend_wind_boots"
+        ],
+        "epicRoll": 1,
+        "gold": 3000
+      },
+      "desc": "一圈枯死的巨樹，傳說是元素異變時母樹差點撐不住的地方，殘響徘徊。據說翠影踏風靴就遺落在環心。"
+    },
+    {
+      "id": "port",
+      "name": "三界埠",
+      "type": "market",
+      "x": 96,
+      "y": 6,
+      "desc": "森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"
+    }
+  ],
+  "edges": [
+    [
+      "home",
+      "cross",
+      1
+    ],
+    [
+      "home",
+      "saw",
+      1
+    ],
+    [
+      "home",
+      "pit",
+      1
+    ],
+    [
+      "cross",
+      "gold1",
+      1
+    ],
+    [
+      "cross",
+      "capital",
+      1
+    ],
+    [
+      "cross",
+      "den1",
+      1
+    ],
+    [
+      "cross",
+      "den2",
+      1
+    ],
+    [
+      "den1",
+      "silver",
+      1
+    ],
+    [
+      "den2",
+      "gold2",
+      1
+    ],
+    [
+      "capital",
+      "gold2",
+      1
+    ],
+    [
+      "gold2",
+      "ruin",
+      1
+    ],
+    [
+      "capital",
+      "ruin",
+      2
+    ],
+    [
+      "silver",
+      "port",
+      3
+    ],
+    [
+      "cross",
+      "port",
+      4
+    ]
+  ],
+  "mineIncome": {
+    "gold": 500,
+    "wood": 200,
+    "ore": 200,
+    "rare": 25
+  },
+  "denGrowth": 0.15
+}

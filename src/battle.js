@@ -95,14 +95,14 @@
       if (u && u.n > 0 && !u.acted) {
         u.defending = false; b.active = u.id;
         // 士氣（v1 天堂全 0）：低士氣有機率停一回合
-        if (u.stun) { u.stun = false; log(b, u.name + ' 被恐懼震懾，無法行動'); u.acted = true; continue; }
+        if (u.stun) { u.stun = false; u.rooted = false; log(b, u.name + ' 被恐懼震懾，無法行動'); u.acted = true; continue; }
         if (u.morale < 0 && rnd(b) < -u.morale * 0.04) { log(b, u.name + ' 士氣低落，愣在原地'); u.acted = true; continue; }
         return;
       }
     }
   }
   function endTurn(b, u, extra) {
-    u.acted = true;
+    u.acted = true; if (u.rooted && !extra) { u.rooted = false; }
     if (!extra && u.morale > 0 && u.n > 0 && rnd(b) < u.morale * 0.04 && !checkEnd(b)) { u.acted = false; log(b, u.name + ' 士氣高昂，再動一次'); return; }
     b.active = null; next(b);
   }
@@ -118,6 +118,7 @@
   /* ---------- 移動 ---------- */
   function reachable(b, u) {
     var out = {}, start = key(u.pos.c, u.pos.r);
+    if (u.rooted) return out;
     if (u.abil.fly) {
       for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) {
         var d = dist(u.pos, { c: c, r: r });
@@ -205,7 +206,8 @@
       var back2 = Math.max(1, Math.round(dmg * fs)), kb = applyDamage(b, a, back2);
       log(b, d.name + ' 的烈焰護盾反噬 ' + a.name + '：傷害 ' + back2 + '，擊殺 ' + kb + (a.n ? '' : '（全滅）'));
     }
-    if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
+    if (a.abil.root && d.n > 0 && !o.retal && !o.splashed && !d.rooted) { d.rooted = true; log(b, d.name + ' 被樹根纏住，下次輪到時無法移動'); }
+    if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && d.tags.indexOf('nature') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
     if (a.abil.splash && !o.retal && !o.splashed) {
       neighbors(d.pos.c, d.pos.r).forEach(function (n) {
         var e = at(b, n.c, n.r); if (!e || e.side === a.side || e.n <= 0) return;
@@ -309,8 +311,9 @@
       log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：傷害 ' + dd + '，擊殺 ' + kd + (mate ? '；' + mate.name + ' 復活 ' + got + ' 名' : ''));
     } else if (sp.kind === 'debuff') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
-      var dv = Math.round(amt); t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv;
-      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv);
+      var dv = Math.round(amt);
+      if (t.tags.indexOf('nature') >= 0) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：心智堅定，不受影響');
+      else { t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv; log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv); }
     } else if (sp.kind === 'slow') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var sv = Math.min(t.spd - 1, Math.round(amt)); t.spd -= sv; t.slowed = (t.slowed || 0) + sv;
@@ -320,6 +323,9 @@
       var chain = chainTargets(b, t, sp.jumps || 3), fall = sp.falloff || 0.5;
       var cp = chain.map(function (e, i) { return spellHit(b, sp, e, amt * Math.pow(fall, i)); });
       log(b, '英雄施放「' + sp.name + '」：' + cp.join('；'));
+    } else if (sp.kind === 'mend') {
+      t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0) return err('目標不正確');
+      var mb = revive(t, Math.round(amt)); log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：回復生命' + (mb ? '，倒下的 ' + mb + ' 名重新站起' : ''));
     } else if (sp.kind === 'resurrect') {
       t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
       if (sp.onlyTag && t.tags.indexOf(sp.onlyTag) < 0) return err('這個法術只能用在' + (sp.onlyTag === 'undead' ? '不死' : '活著的') + '部隊');
@@ -411,7 +417,7 @@
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'debuff') alive(b, 1 - side).forEach(function (t) {
-          if (t.atkMod) return; var sc = value(t) * t.n * Math.round(amt) * 0.08 / Math.max(1, t.tier);
+          if (t.atkMod || t.tags.indexOf('nature') >= 0) return; var sc = value(t) * t.n * Math.round(amt) * 0.08 / Math.max(1, t.tier);
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'slow' && b.round <= 3) alive(b, 1 - side).forEach(function (t) {
@@ -422,6 +428,7 @@
           var sc = 0; chainTargets(b, t, sp.jumps || 3).forEach(function (e, i) { sc += Math.min(amt * Math.pow(sp.falloff || 0.5, i) * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
+        if (sp.kind === 'mend') alive(b, side).forEach(function (x) { var lost = (x.n0 * x.hp) - ((x.n - 1) * x.hp + x.top); if (lost <= 0) return; var sc = Math.min(amt, lost) / x.hp * value(x) * 1.1; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; });
         if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0)) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
       });
       if (best && best.sc > 0.5) return best.a;

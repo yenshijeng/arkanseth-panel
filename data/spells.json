@@ -144,6 +144,39 @@
       "jumps": 3,
       "falloff": 0.5,
       "desc": "打中一隊敵軍造成 魔力×16＋35 傷害，再跳到最近的敵軍，每跳傷害減半，最多三隊"
+    },
+    {
+      "id": "frost_bolt",
+      "school": "water",
+      "name": "冰霜箭",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 18,
+      "perPow": 9,
+      "desc": "對一隊敵軍造成 魔力×9＋18 冰霜傷害"
+    },
+    {
+      "id": "regrowth",
+      "school": "water",
+      "name": "回春術",
+      "cost": 15,
+      "target": "ally",
+      "kind": "mend",
+      "base": 20,
+      "perPow": 12,
+      "desc": "一隊還活著的友軍回復 魔力×12＋20 生命，倒下的同伴可以重新站起；全滅的部隊救不回來"
+    },
+    {
+      "id": "blizzard",
+      "school": "water",
+      "name": "暴風雪",
+      "cost": 25,
+      "target": "enemy",
+      "kind": "area",
+      "base": 20,
+      "perPow": 10,
+      "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×10＋20 冰霜傷害"
     }
   ]
 }

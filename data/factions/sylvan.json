@@ -1,0 +1,415 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "sylvan",
+  "name": "妖精森林",
+  "region": "西部森林",
+  "map": "forest",
+  "rare": {
+    "id": "rare",
+    "name": "精魄水晶"
+  },
+  "school": [
+    "water"
+  ],
+  "trait": {
+    "name": "心智堅定",
+    "desc": "森林部隊不會被震懾，也不受詛咒削弱"
+  },
+  "buildings": {
+    "main": {
+      "name": "母樹議事廳",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_sylvan_b_main"
+    },
+    "tavern": {
+      "name": "林間酒坊",
+      "img": "ark_sylvan_b_tavern"
+    },
+    "lumber": {
+      "name": "落木場",
+      "img": "ark_sylvan_b_lumber"
+    },
+    "mine": {
+      "name": "苔石採石場",
+      "img": "ark_sylvan_b_mine"
+    },
+    "refine": {
+      "name": "精魄泉",
+      "img": "ark_sylvan_b_refine"
+    },
+    "special": {
+      "name": "母樹分蔭園",
+      "desc": "每週精魄水晶 +30%，英雄法術威力 +10%（蓋好立即生效）",
+      "effect": {
+        "rareMult": 0.3,
+        "spellPow": 0.1
+      },
+      "img": "ark_sylvan_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "斥候營地",
+        "ext": "斥候營地・擴建",
+        "img": "ark_sylvan_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "樹人林",
+        "ext": "樹人林・擴建",
+        "img": "ark_sylvan_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "月光弓院",
+        "ext": "月光弓院・擴建",
+        "img": "ark_sylvan_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "德魯伊石環",
+        "ext": "德魯伊石環・擴建",
+        "img": "ark_sylvan_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "獨角獸谷",
+        "ext": "獨角獸谷・擴建",
+        "img": "ark_sylvan_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "巨鷹崖",
+        "ext": "巨鷹崖・擴建",
+        "img": "ark_sylvan_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "翡翠龍巢",
+        "ext": "翡翠龍巢・擴建",
+        "img": "ark_sylvan_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "s1",
+      "tier": 1,
+      "name": "精靈斥候",
+      "atk": 4,
+      "def": 3,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 10,
+      "spd": 6,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {},
+      "img": "ark_sylvan_u1"
+    },
+    {
+      "id": "s1u",
+      "tier": 1,
+      "up": true,
+      "name": "林地遊俠",
+      "atk": 5,
+      "def": 4,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 10,
+      "spd": 7,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "retal": 2
+      },
+      "img": "ark_sylvan_u1u"
+    },
+    {
+      "id": "s2",
+      "tier": 2,
+      "name": "樹人守衛",
+      "atk": 4,
+      "def": 6,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 16,
+      "spd": 3,
+      "tags": [
+        "nature"
+      ],
+      "abil": {
+        "root": true
+      },
+      "img": "ark_sylvan_u2"
+    },
+    {
+      "id": "s2u",
+      "tier": 2,
+      "up": true,
+      "name": "古樹守衛",
+      "atk": 5,
+      "def": 7,
+      "dmg": [
+        2,
+        3
+      ],
+      "hp": 18,
+      "spd": 3,
+      "tags": [
+        "nature"
+      ],
+      "abil": {
+        "root": true,
+        "retal": 2
+      },
+      "img": "ark_sylvan_u2u"
+    },
+    {
+      "id": "s3",
+      "tier": 3,
+      "name": "月光弓箭手",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 22,
+      "spd": 6,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "shots": 12
+      },
+      "img": "ark_sylvan_u3"
+    },
+    {
+      "id": "s3u",
+      "tier": 3,
+      "up": true,
+      "name": "月影神射手",
+      "atk": 8,
+      "def": 7,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 22,
+      "spd": 7,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "shots": 16,
+        "doubleShot": true
+      },
+      "img": "ark_sylvan_u3u"
+    },
+    {
+      "id": "s4",
+      "tier": 4,
+      "name": "水澤德魯伊",
+      "atk": 6,
+      "def": 6,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 34,
+      "spd": 5,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_sylvan_u4"
+    },
+    {
+      "id": "s4u",
+      "tier": 4,
+      "up": true,
+      "name": "大德魯伊",
+      "atk": 7,
+      "def": 7,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 35,
+      "spd": 6,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "shots": 10,
+        "heal": 4
+      },
+      "img": "ark_sylvan_u4u"
+    },
+    {
+      "id": "s5",
+      "tier": 5,
+      "name": "獨角獸",
+      "atk": 12,
+      "def": 10,
+      "dmg": [
+        10,
+        14
+      ],
+      "hp": 64,
+      "spd": 7,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "spellResist": 0.3
+      },
+      "img": "ark_sylvan_u5"
+    },
+    {
+      "id": "s5u",
+      "tier": 5,
+      "up": true,
+      "name": "白銀獨角獸",
+      "atk": 13,
+      "def": 11,
+      "dmg": [
+        10,
+        15
+      ],
+      "hp": 68,
+      "spd": 8,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "spellResist": 0.5,
+        "terror": 0.2
+      },
+      "img": "ark_sylvan_u5u"
+    },
+    {
+      "id": "s6",
+      "tier": 6,
+      "name": "森林巨鷹",
+      "atk": 14,
+      "def": 11,
+      "dmg": [
+        14,
+        20
+      ],
+      "hp": 100,
+      "spd": 10,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "fly": true,
+        "charge": 0.05
+      },
+      "img": "ark_sylvan_u6"
+    },
+    {
+      "id": "s6u",
+      "tier": 6,
+      "up": true,
+      "name": "風暴巨鷹",
+      "atk": 15,
+      "def": 12,
+      "dmg": [
+        15,
+        21
+      ],
+      "hp": 110,
+      "spd": 12,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "fly": true,
+        "charge": 0.08
+      },
+      "img": "ark_sylvan_u6u"
+    },
+    {
+      "id": "s7",
+      "tier": 7,
+      "name": "翡翠飛龍",
+      "atk": 20,
+      "def": 20,
+      "dmg": [
+        40,
+        50
+      ],
+      "hp": 190,
+      "spd": 11,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_sylvan_u7"
+    },
+    {
+      "id": "s7u",
+      "tier": 7,
+      "up": true,
+      "name": "黃金飛龍",
+      "atk": 21,
+      "def": 20,
+      "dmg": [
+        40,
+        50
+      ],
+      "hp": 190,
+      "spd": 12,
+      "tags": [
+        "living",
+        "nature"
+      ],
+      "abil": {
+        "fly": true,
+        "splash": true,
+        "spellResist": 0.5
+      },
+      "img": "ark_sylvan_u7u"
+    }
+  ],
+  "spells": [
+    "frost_bolt",
+    "regrowth",
+    "blizzard"
+  ],
+  "hero": {
+    "name": "伊瑟蘭・織影",
+    "title": "德魯伊",
+    "img": "ark_portrait_ithelan"
+  },
+  "town": {
+    "img": "ark_town_sylvan_1"
+  },
+  "order": 5
+}

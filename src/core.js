@@ -375,7 +375,8 @@
     var spells = h.spells.map(function (id) {
       var s = JSON.parse(JSON.stringify(D.spells[id]));
       s.cost = Math.max(1, Math.round(s.cost * (1 - e.spellCost)));
-      var pm = e.spellPowMult + ((fac(st).trait && fac(st).trait.spellPow) || 0);
+      var spB = fac(st).buildings && fac(st).buildings.special;
+      var pm = e.spellPowMult + ((fac(st).trait && fac(st).trait.spellPow) || 0) + ((st.town && st.town.special && spB && spB.effect && spB.effect.spellPow) || 0);
       if (s.kind !== 'shield') { s.base = Math.round(s.base * (1 + pm) * 10) / 10; s.perPow = Math.round(s.perPow * (1 + pm) * 10) / 10; }
       return s;
     });

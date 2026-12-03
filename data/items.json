@@ -241,6 +241,18 @@
         "spellPowMult": 0.1
       },
       "src": "物品03"
+    },
+    {
+      "id": "legend_wind_boots",
+      "name": "翠影踏風靴",
+      "rank": "傳說",
+      "slot": "acc",
+      "eff": {
+        "speed": 1,
+        "def": 2,
+        "know": 1
+      },
+      "src": "物品12"
     }
   ],
   "consumables": [
