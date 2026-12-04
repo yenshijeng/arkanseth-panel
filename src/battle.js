@@ -182,6 +182,8 @@
     if (o.meleeByShooter && !a.abil.noMeleePenalty) m *= 0.5;
     if (hd && hd.dmgTaken) m *= 1 - hd.dmgTaken;
     if (o.deathBlow) m *= 2;
+    if (b.round === 1 && !o.retal && a.tags.indexOf('shadow') >= 0) m *= 1.25;
+    if (a.tags.indexOf('orc') >= 0 && a.n * 2 < a.n0) m *= 1.3;
     return Math.max(1, Math.round(base * m));
   }
   function applyDamage(b, d, dmg) {
@@ -206,8 +208,8 @@
       var back2 = Math.max(1, Math.round(dmg * fs)), kb = applyDamage(b, a, back2);
       log(b, d.name + ' 的烈焰護盾反噬 ' + a.name + '：傷害 ' + back2 + '，擊殺 ' + kb + (a.n ? '' : '（全滅）'));
     }
-    if (a.abil.root && d.n > 0 && !o.retal && !o.splashed && !d.rooted) { d.rooted = true; log(b, d.name + ' 被樹根纏住，下次輪到時無法移動'); }
-    if (a.abil.terror && d.n > 0 && !o.retal && d.tags.indexOf('undead') < 0 && d.tags.indexOf('nature') < 0 && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
+    if (a.abil.root && d.n > 0 && !o.retal && !o.splashed && !d.rooted && d.tags.indexOf('dwarf') < 0) { d.rooted = true; log(b, d.name + ' 被樹根纏住，下次輪到時無法移動'); }
+    if (a.abil.terror && d.n > 0 && !o.retal && !mindProof(d) && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
     if (a.abil.splash && !o.retal && !o.splashed) {
       neighbors(d.pos.c, d.pos.r).forEach(function (n) {
         var e = at(b, n.c, n.r); if (!e || e.side === a.side || e.n <= 0) return;
@@ -278,6 +280,8 @@
   function spellTargets(b, side, sp) {
     if (sp.target === 'enemy') return alive(b, 1 - side).map(function (u) { return u.id; });
     if (sp.kind === 'shield') return alive(b, side).filter(function (u) { return !u.shield; }).map(function (u) { return u.id; });
+    if (sp.kind === 'ward') return alive(b, side).filter(function (u) { return !u.warded; }).map(function (u) { return u.id; });
+    if (sp.kind === 'rally') return alive(b, side).filter(function (u) { return !u.rallied; }).map(function (u) { return u.id; });
     if (sp.target === 'ally') return b.units.filter(function (u) { return u.side === side && u.n0 > 0 && (u.n < u.n0 || u.top < u.hp) && (!sp.onlyTag || u.tags.indexOf(sp.onlyTag) >= 0); }).map(function (u) { return u.id; });
     return ['all'];
   }
@@ -296,6 +300,18 @@
       var hits = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
       var parts = hits.map(function (e) { return spellHit(b, sp, e, amt); });
       log(b, '英雄施放「' + sp.name + '」：' + parts.join('；'));
+    } else if (sp.kind === 'blind') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      if (mindProof(t)) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：不受影響');
+      else { t.stun = true; log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：雙眼被黑霧蒙住，下次輪到時無法行動'); }
+    } else if (sp.kind === 'rally') {
+      t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0 || t.rallied) return err('目標不正確');
+      var rv = Math.round(amt); t.rallied = rv; t.atkMod = (t.atkMod || 0) + rv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊 +' + rv);
+    } else if (sp.kind === 'ward') {
+      t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0 || t.warded) return err('目標不正確');
+      var wv = Math.round(amt); t.warded = wv; t.defMod = (t.defMod || 0) + wv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：防禦 +' + wv);
     } else if (sp.kind === 'shield') {
       t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0) return err('目標不正確');
       t.shield = Math.max(t.shield || 0, sp.base);
@@ -316,8 +332,9 @@
       else { t.atkMod = (t.atkMod || 0) - dv; t.defMod = (t.defMod || 0) - dv; log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：攻擊、防禦各 −' + dv); }
     } else if (sp.kind === 'slow') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
-      var sv = Math.min(t.spd - 1, Math.round(amt)); t.spd -= sv; t.slowed = (t.slowed || 0) + sv;
-      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：速度 −' + sv + '（現在 ' + t.spd + '）');
+      if (t.tags.indexOf('dwarf') >= 0) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：山岩意志，不受影響');
+      else { var sv = Math.min(t.spd - 1, Math.round(amt)); t.spd -= sv; t.slowed = (t.slowed || 0) + sv;
+      log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：速度 −' + sv + '（現在 ' + t.spd + '）'); }
     } else if (sp.kind === 'chain') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var chain = chainTargets(b, t, sp.jumps || 3), fall = sp.falloff || 0.5;
@@ -348,6 +365,8 @@
     }
     return out;
   }
+  /* 不會被震懾／致盲的部隊：亡靈、森林（心智堅定）、矮人（山岩意志） */
+  function mindProof(t) { return ['undead', 'nature', 'dwarf'].some(function (g) { return t.tags.indexOf(g) >= 0; }); }
   function spellMul(sp, t) {
     if (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) return 0;
     var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
@@ -408,6 +427,18 @@
           var sc = 0; grp.forEach(function (e) { sc += Math.min(amt * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
+        if (sp.kind === 'blind') alive(b, 1 - side).forEach(function (t) {
+          if (t.stun || mindProof(t)) return; var sc = value(t) * t.n * 0.12 * (t.acted ? 0.8 : 1);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'rally' && b.round <= 3) alive(b, side).forEach(function (t) {
+          if (t.rallied) return; var sc = value(t) * t.n * 0.05 * Math.round(amt);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'ward' && b.round <= 2) alive(b, side).forEach(function (t) {
+          if (t.warded) return; var sc = value(t) * t.n * 0.04 * Math.round(amt) * (t.abil.shots ? 0.4 : 1);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
         if (sp.kind === 'shield' && b.round <= 2) alive(b, side).forEach(function (t) {
           if (t.shield || t.abil.shots) return; var sc = value(t) * t.n * 0.15;
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
@@ -421,7 +452,7 @@
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'slow' && b.round <= 3) alive(b, 1 - side).forEach(function (t) {
-          if (t.slowed || t.spd <= 2) return; var sc = value(t) * t.n * Math.min(t.spd - 1, Math.round(amt)) * 0.06 / Math.max(1, t.tier) * (t.abil.shots ? 0.3 : 1);
+          if (t.slowed || t.spd <= 2 || t.tags.indexOf('dwarf') >= 0) return; var sc = value(t) * t.n * Math.min(t.spd - 1, Math.round(amt)) * 0.06 / Math.max(1, t.tier) * (t.abil.shots ? 0.3 : 1);
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'chain') alive(b, 1 - side).forEach(function (t) {

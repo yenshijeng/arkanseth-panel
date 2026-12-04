@@ -253,6 +253,41 @@
         "know": 1
       },
       "src": "物品12"
+    },
+    {
+      "id": "legend_vein_heart",
+      "name": "無盡礦脈之心",
+      "rank": "傳說",
+      "slot": "offhand",
+      "eff": {
+        "def": 3,
+        "pow": 1,
+        "know": 1
+      },
+      "src": "物品20"
+    },
+    {
+      "id": "legend_spider_fangs",
+      "name": "蛛后之牙",
+      "rank": "傳說",
+      "slot": "weapon",
+      "eff": {
+        "atk": 2,
+        "pow": 2,
+        "speed": 1
+      },
+      "src": "物品22"
+    },
+    {
+      "id": "legend_wolf_armor",
+      "name": "荒原狼牙戰甲",
+      "rank": "傳說",
+      "slot": "body",
+      "eff": {
+        "atk": 2,
+        "def": 3
+      },
+      "src": "物品16"
     }
   ],
   "consumables": [

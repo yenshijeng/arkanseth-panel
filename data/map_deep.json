@@ -1,0 +1,276 @@
+{
+  "schema": "ark.map.v1",
+  "id": "deep",
+  "name": "地底深層",
+  "_note": "M10 地下城的地圖：地底深層＋三界埠。結構與守軍強度沿用中央平原，只換名稱與描述。",
+  "start": "home",
+  "nodes": [
+    {
+      "id": "home",
+      "name": "你的領地",
+      "type": "town",
+      "x": 18,
+      "y": 48,
+      "desc": "拓荒聚落。英雄在這裡才能招募、升級兵種。"
+    },
+    {
+      "id": "cross",
+      "name": "鐘乳石岔口",
+      "type": "road",
+      "x": 42,
+      "y": 42,
+      "desc": "巨大鐘乳石垂成柱林的岔口，牆上刻著蛛網形的路標。"
+    },
+    {
+      "id": "saw",
+      "name": "巨蕈林伐木場",
+      "type": "mine",
+      "res": "wood",
+      "x": 10,
+      "y": 24,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_bandit",
+          "n": 14
+        }
+      ],
+      "desc": "比樹還高的地底巨蕈長成一片，蕈柄能當木材；一夥盜匪佔了這裡。"
+    },
+    {
+      "id": "pit",
+      "name": "塌陷礦坑",
+      "type": "mine",
+      "res": "ore",
+      "x": 14,
+      "y": 66,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_skel",
+          "n": 22
+        }
+      ],
+      "desc": "崩塌了一半的舊礦坑，坑底有骸骨遊蕩。"
+    },
+    {
+      "id": "gold1",
+      "name": "暗河金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 46,
+      "y": 18,
+      "week": 2,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_wolf",
+          "n": 16
+        }
+      ],
+      "desc": "地下暗河沖出的金砂灘，狼群在這裡築巢。"
+    },
+    {
+      "id": "den1",
+      "name": "迴音匪窟",
+      "type": "den",
+      "x": 62,
+      "y": 30,
+      "week": 3,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_spear",
+          "n": 15
+        }
+      ],
+      "desc": "聲音會一直回響的洞窟，野狼與投矛流寇輪流盤踞。"
+    },
+    {
+      "id": "silver",
+      "name": "織網深淵",
+      "type": "mine",
+      "res": "rare",
+      "x": 80,
+      "y": 18,
+      "week": 4,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 18
+        }
+      ],
+      "desc": "掛滿古老蛛網的深坑，網上凝著能紡成暗影絲的絲露，石像鬼守在坑邊。"
+    },
+    {
+      "id": "capital",
+      "name": "淵默都城",
+      "type": "capital",
+      "x": 58,
+      "y": 56,
+      "desc": "地下城的首都，以巨大鐘乳石為骨架建成；高級商店販售定向傳送卷軸。"
+    },
+    {
+      "id": "den2",
+      "name": "無聲神殿",
+      "type": "den",
+      "x": 40,
+      "y": 68,
+      "week": 6,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 20
+        },
+        {
+          "id": "n_garg",
+          "n": 20
+        }
+      ],
+      "desc": "被遺棄的蛛后舊神殿，看守的石像夜裡會醒來。"
+    },
+    {
+      "id": "gold2",
+      "name": "熔岩金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 74,
+      "y": 66,
+      "week": 7,
+      "guard": [
+        {
+          "id": "n_ogre",
+          "n": 20
+        },
+        {
+          "id": "n_centaur",
+          "n": 20
+        }
+      ],
+      "desc": "靠近熔岩河的金礦，食人魔與半人馬輪流把持。"
+    },
+    {
+      "id": "ruin",
+      "name": "蛻殼之間",
+      "type": "ruin",
+      "x": 90,
+      "y": 46,
+      "week": 12,
+      "guard": [
+        {
+          "id": "n_echo",
+          "n": 30
+        },
+        {
+          "id": "n_wyvern",
+          "n": 10
+        },
+        {
+          "id": "n_echo",
+          "n": 18
+        }
+      ],
+      "reward": {
+        "items": [
+          "legend_spider_fangs"
+        ],
+        "epicRoll": 1,
+        "gold": 3000
+      },
+      "desc": "傳說開國蛛后蛻殼的地方，裂隙殘響徘徊；據說蛛后之牙就供在最深處。"
+    },
+    {
+      "id": "port",
+      "name": "三界埠",
+      "type": "market",
+      "x": 96,
+      "y": 6,
+      "desc": "森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"
+    }
+  ],
+  "edges": [
+    [
+      "home",
+      "cross",
+      1
+    ],
+    [
+      "home",
+      "saw",
+      1
+    ],
+    [
+      "home",
+      "pit",
+      1
+    ],
+    [
+      "cross",
+      "gold1",
+      1
+    ],
+    [
+      "cross",
+      "capital",
+      1
+    ],
+    [
+      "cross",
+      "den1",
+      1
+    ],
+    [
+      "cross",
+      "den2",
+      1
+    ],
+    [
+      "den1",
+      "silver",
+      1
+    ],
+    [
+      "den2",
+      "gold2",
+      1
+    ],
+    [
+      "capital",
+      "gold2",
+      1
+    ],
+    [
+      "gold2",
+      "ruin",
+      1
+    ],
+    [
+      "capital",
+      "ruin",
+      2
+    ],
+    [
+      "silver",
+      "port",
+      3
+    ],
+    [
+      "cross",
+      "port",
+      4
+    ]
+  ],
+  "mineIncome": {
+    "gold": 500,
+    "wood": 200,
+    "ore": 200,
+    "rare": 25
+  },
+  "denGrowth": 0.15
+}

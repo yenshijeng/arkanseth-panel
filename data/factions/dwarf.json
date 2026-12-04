@@ -1,0 +1,415 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "dwarf",
+  "name": "矮人王國",
+  "region": "地底淺層",
+  "map": "mines",
+  "rare": {
+    "id": "rare",
+    "name": "秘銀"
+  },
+  "school": [
+    "earth"
+  ],
+  "trait": {
+    "name": "山岩意志",
+    "desc": "矮人部隊不會被震懾、緩速或纏住"
+  },
+  "buildings": {
+    "main": {
+      "name": "氏族議事廳",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_dwarf_b_main"
+    },
+    "tavern": {
+      "name": "熔爐酒館",
+      "img": "ark_dwarf_b_tavern"
+    },
+    "lumber": {
+      "name": "坑木場",
+      "img": "ark_dwarf_b_lumber"
+    },
+    "mine": {
+      "name": "深坑礦場",
+      "img": "ark_dwarf_b_mine"
+    },
+    "refine": {
+      "name": "秘銀熔爐",
+      "img": "ark_dwarf_b_refine"
+    },
+    "special": {
+      "name": "深層礦道",
+      "desc": "每週秘銀 +50%、礦石 +100（蓋好立即生效）",
+      "effect": {
+        "rareMult": 0.5,
+        "oreAdd": 100
+      },
+      "img": "ark_dwarf_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "民兵營房",
+        "ext": "民兵營房・擴建",
+        "img": "ark_dwarf_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "弩手射坊",
+        "ext": "弩手射坊・擴建",
+        "img": "ark_dwarf_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "鐵衛兵營",
+        "ext": "鐵衛兵營・擴建",
+        "img": "ark_dwarf_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "符文工坊",
+        "ext": "符文工坊・擴建",
+        "img": "ark_dwarf_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "攻城器坊",
+        "ext": "攻城器坊・擴建",
+        "img": "ark_dwarf_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "熊廄",
+        "ext": "熊廄・擴建",
+        "img": "ark_dwarf_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "熔岩龍穴",
+        "ext": "熔岩龍穴・擴建",
+        "img": "ark_dwarf_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "w1",
+      "tier": 1,
+      "name": "礦工民兵",
+      "atk": 4,
+      "def": 5,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 10,
+      "spd": 3,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {},
+      "img": "ark_dwarf_u1"
+    },
+    {
+      "id": "w1u",
+      "tier": 1,
+      "up": true,
+      "name": "盾衛礦工",
+      "atk": 5,
+      "def": 6,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 11,
+      "spd": 4,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "defendX2": true
+      },
+      "img": "ark_dwarf_u1u"
+    },
+    {
+      "id": "w2",
+      "tier": 2,
+      "name": "十字弩手",
+      "atk": 6,
+      "def": 4,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 10,
+      "spd": 3,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 10
+      },
+      "img": "ark_dwarf_u2"
+    },
+    {
+      "id": "w2u",
+      "tier": 2,
+      "up": true,
+      "name": "重弩手",
+      "atk": 7,
+      "def": 5,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 11,
+      "spd": 4,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 14,
+        "noMeleePenalty": true
+      },
+      "img": "ark_dwarf_u2u"
+    },
+    {
+      "id": "w3",
+      "tier": 3,
+      "name": "重裝步兵",
+      "atk": 7,
+      "def": 10,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 32,
+      "spd": 3,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "defendX2": true
+      },
+      "img": "ark_dwarf_u3"
+    },
+    {
+      "id": "w3u",
+      "tier": 3,
+      "up": true,
+      "name": "鐵壁衛士",
+      "atk": 8,
+      "def": 11,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 34,
+      "spd": 4,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "defendX2": true,
+        "retal": 2
+      },
+      "img": "ark_dwarf_u3u"
+    },
+    {
+      "id": "w4",
+      "tier": 4,
+      "name": "符文匠",
+      "atk": 7,
+      "def": 7,
+      "dmg": [
+        4,
+        6
+      ],
+      "hp": 28,
+      "spd": 4,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_dwarf_u4"
+    },
+    {
+      "id": "w4u",
+      "tier": 4,
+      "up": true,
+      "name": "符文大師",
+      "atk": 8,
+      "def": 8,
+      "dmg": [
+        4,
+        7
+      ],
+      "hp": 30,
+      "spd": 5,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 10,
+        "noMeleePenalty": true
+      },
+      "img": "ark_dwarf_u4u"
+    },
+    {
+      "id": "w5",
+      "tier": 5,
+      "name": "重弩車",
+      "atk": 12,
+      "def": 8,
+      "dmg": [
+        12,
+        18
+      ],
+      "hp": 50,
+      "spd": 2,
+      "tags": [
+        "construct",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_dwarf_u5"
+    },
+    {
+      "id": "w5u",
+      "tier": 5,
+      "up": true,
+      "name": "符文巨弩",
+      "atk": 13,
+      "def": 9,
+      "dmg": [
+        12,
+        18
+      ],
+      "hp": 54,
+      "spd": 3,
+      "tags": [
+        "construct",
+        "dwarf"
+      ],
+      "abil": {
+        "shots": 12,
+        "noMeleePenalty": true
+      },
+      "img": "ark_dwarf_u5u"
+    },
+    {
+      "id": "w6",
+      "tier": 6,
+      "name": "戰熊騎士",
+      "atk": 15,
+      "def": 14,
+      "dmg": [
+        14,
+        20
+      ],
+      "hp": 110,
+      "spd": 6,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "charge": 0.05
+      },
+      "img": "ark_dwarf_u6"
+    },
+    {
+      "id": "w6u",
+      "tier": 6,
+      "up": true,
+      "name": "鐵甲熊騎",
+      "atk": 16,
+      "def": 15,
+      "dmg": [
+        15,
+        21
+      ],
+      "hp": 120,
+      "spd": 7,
+      "tags": [
+        "living",
+        "dwarf"
+      ],
+      "abil": {
+        "charge": 0.05,
+        "retal": 2
+      },
+      "img": "ark_dwarf_u6u"
+    },
+    {
+      "id": "w7",
+      "tier": 7,
+      "name": "熔岩巨龍",
+      "atk": 21,
+      "def": 21,
+      "dmg": [
+        38,
+        48
+      ],
+      "hp": 190,
+      "spd": 8,
+      "tags": [
+        "dwarf",
+        "fireproof"
+      ],
+      "abil": {
+        "splash": true
+      },
+      "img": "ark_dwarf_u7"
+    },
+    {
+      "id": "w7u",
+      "tier": 7,
+      "up": true,
+      "name": "熔岩古龍",
+      "atk": 22,
+      "def": 22,
+      "dmg": [
+        38,
+        48
+      ],
+      "hp": 200,
+      "spd": 9,
+      "tags": [
+        "dwarf",
+        "fireproof"
+      ],
+      "abil": {
+        "splash": true,
+        "fireShield": 0.3
+      },
+      "img": "ark_dwarf_u7u"
+    }
+  ],
+  "spells": [
+    "rockfall",
+    "stoneskin",
+    "fissure"
+  ],
+  "hero": {
+    "name": "博林・熔火鬚",
+    "title": "鍛造宗師",
+    "img": "ark_portrait_borin"
+  },
+  "town": {
+    "img": "ark_town_dwarf_1"
+  },
+  "order": 6
+}

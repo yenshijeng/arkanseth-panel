@@ -177,6 +177,105 @@
       "base": 20,
       "perPow": 10,
       "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×10＋20 冰霜傷害"
+    },
+    {
+      "id": "rockfall",
+      "school": "earth",
+      "name": "落石術",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 20,
+      "perPow": 9,
+      "desc": "巨石砸向一隊敵軍，造成 魔力×9＋20 傷害"
+    },
+    {
+      "id": "stoneskin",
+      "school": "earth",
+      "name": "石膚術",
+      "cost": 12,
+      "target": "ally",
+      "kind": "ward",
+      "base": 3,
+      "perPow": 0.5,
+      "desc": "一隊友軍本場防禦 +(3＋魔力×0.5)；同一隊不能重複施放"
+    },
+    {
+      "id": "fissure",
+      "school": "earth",
+      "name": "地裂術",
+      "cost": 25,
+      "target": "enemy",
+      "kind": "area",
+      "base": 22,
+      "perPow": 10,
+      "desc": "地面裂開，目標和牠旁邊的所有敵軍各受 魔力×10＋22 傷害"
+    },
+    {
+      "id": "shadow_bolt",
+      "school": "dark",
+      "name": "暗影箭",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 18,
+      "perPow": 9,
+      "desc": "一道暗影射向一隊敵軍，造成 魔力×9＋18 傷害"
+    },
+    {
+      "id": "blind",
+      "school": "dark",
+      "name": "致盲術",
+      "cost": 20,
+      "target": "enemy",
+      "kind": "blind",
+      "base": 0,
+      "perPow": 0,
+      "desc": "黑霧蒙住一隊敵軍的眼睛，牠下次輪到時無法行動；亡靈、森林部隊、矮人不受影響"
+    },
+    {
+      "id": "venom_cloud",
+      "school": "dark",
+      "name": "毒霧術",
+      "cost": 25,
+      "target": "enemy",
+      "kind": "area",
+      "base": 20,
+      "perPow": 10,
+      "desc": "毒霧籠罩一隊敵軍和牠旁邊的所有敵軍，各造成 魔力×10＋20 傷害"
+    },
+    {
+      "id": "thunder_strike",
+      "school": "air",
+      "name": "雷擊",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 18,
+      "perPow": 9,
+      "desc": "薩滿召下一道雷，打一隊敵軍 魔力×9＋18 傷害"
+    },
+    {
+      "id": "war_cry",
+      "school": "air",
+      "name": "戰吼",
+      "cost": 12,
+      "target": "ally",
+      "kind": "rally",
+      "base": 3,
+      "perPow": 0.5,
+      "desc": "一隊友軍本場攻擊 +(3＋魔力×0.5)；同一隊不能重複施放"
+    },
+    {
+      "id": "storm_call",
+      "school": "air",
+      "name": "雷暴",
+      "cost": 25,
+      "target": "enemy",
+      "kind": "area",
+      "base": 20,
+      "perPow": 10,
+      "desc": "雷雲落在一隊敵軍頭上，牠和旁邊的所有敵軍各受 魔力×10＋20 傷害"
     }
   ]
 }

@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M8 0.8.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M11 0.11.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -155,8 +155,8 @@
     var T = st.town, f = C.fac(st);
     var built = '<div class="grid">' +
       '<div class="stat">' + pic(f.buildings.main.img, 'bi') + '<div class="k">' + f.buildings.main.name + '</div><div class="v">Lv' + T.main + '</div></div>' +
-      '<div class="stat">' + pic(f.buildings.lumber.img, 'bi') + '<div class="k">伐木場</div><div class="v">Lv' + T.lumber + '</div></div>' +
-      '<div class="stat">' + pic(f.buildings.mine.img, 'bi') + '<div class="k">礦場</div><div class="v">Lv' + T.mine + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.lumber.img, 'bi') + '<div class="k">' + f.buildings.lumber.name + '</div><div class="v">Lv' + T.lumber + '</div></div>' +
+      '<div class="stat">' + pic(f.buildings.mine.img, 'bi') + '<div class="k">' + f.buildings.mine.name + '</div><div class="v">Lv' + T.mine + '</div></div>' +
       '<div class="stat">' + pic(f.buildings.refine.img, 'bi') + '<div class="k">' + f.buildings.refine.name + '</div><div class="v">Lv' + T.refine + '</div></div>' +
       f.buildings.dwell.map(function (b) { var dw = T.dwell[b.tier]; return '<div class="stat' + (dw.built ? '' : ' off') + '">' + pic(b.img, 'bi') + '<div class="k">' + b.tier + '階 ' + b.name + '</div><div class="v ' + (dw.built ? 'good' : 'dim') + '">' + (dw.ext ? '已擴建' : dw.built ? '已建成' : '未建') + '</div></div>'; }).join('') +
       '<div class="stat' + (T.special ? '' : ' off') + '">' + pic(f.buildings.special.img, 'bi') + '<div class="k">' + f.buildings.special.name + '</div><div class="v ' + (T.special ? 'good' : 'dim') + '">' + (T.special ? '已建成' : '未建') + '</div></div>' +
@@ -252,13 +252,14 @@
   }
   function vague(n) { return n < 5 ? '幾隻（1～4）' : n < 10 ? '一小群（5～9）' : n < 20 ? '一群（10～19）' : n < 50 ? '很多（20～49）' : n < 100 ? '大群（50～99）' : '成群結隊（100 以上）'; }
   /* ---------- 新手任務（薇拉交代的五件事） ---------- */
+  function nodeName(id) { var n = (C.data().map.nodes || []).filter(function (x) { return x.id === id; })[0]; return n ? n.name : id; }
   function tutorialSteps() {
     var has = function (type) { return st.log.some(function (x) { return x.type === type; }); };
     var owned = st.map && ['saw', 'pit'].some(function (k) { return st.map.nodes[k] && st.map.nodes[k].owned; });
     return [
       ['到「城鎮」開工一棟建築（例如' + C.fac(st).buildings.dwell[0].ext + '）', has('build.start')],
       ['到「地圖」的領地，巡邏城郊打一仗', !!st.lastBattle],
-      ['出城佔領白樺伐木場或灰岩礦坑', owned],
+      ['出城佔領' + nodeName('saw') + '或' + nodeName('pit'), owned],
       ['按「結束今天」，撐到第一次週結算（第 7 天結束）', st.day > 7],
       ['用新的名額招募士兵', has('recruit')]
     ];
@@ -499,6 +500,9 @@
   function isSpellTarget(x) {
     var sp = D().spells[bsel.spell]; if (!sp) return false;
     if (sp.target === 'enemy') return x.side === 1;
+    if (sp.kind === 'shield') return x.side === 0 && x.n > 0 && !x.shield;
+    if (sp.kind === 'ward') return x.side === 0 && x.n > 0 && !x.warded;
+    if (sp.kind === 'rally') return x.side === 0 && x.n > 0 && !x.rallied;
     if (sp.target === 'ally') return x.side === 0 && (x.n < x.n0 || x.top < x.hp) && (sp.kind !== 'mend' || x.n > 0);
     return x.side === 0;
   }

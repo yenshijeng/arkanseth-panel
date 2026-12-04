@@ -1,0 +1,416 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "dungeon",
+  "name": "地下城",
+  "region": "地底深層",
+  "map": "deep",
+  "rare": {
+    "id": "rare",
+    "name": "暗影絲"
+  },
+  "school": [
+    "dark"
+  ],
+  "trait": {
+    "name": "暗處伏擊",
+    "desc": "地下城部隊在戰鬥第一回合造成的傷害 +25%",
+    "ambush": 0.25
+  },
+  "buildings": {
+    "main": {
+      "name": "蛛后大殿",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_dungeon_b_main"
+    },
+    "tavern": {
+      "name": "暗影酒窖",
+      "img": "ark_dungeon_b_tavern"
+    },
+    "lumber": {
+      "name": "蕈木場",
+      "img": "ark_dungeon_b_lumber"
+    },
+    "mine": {
+      "name": "黑岩礦場",
+      "img": "ark_dungeon_b_mine"
+    },
+    "refine": {
+      "name": "織絲坊",
+      "img": "ark_dungeon_b_refine"
+    },
+    "special": {
+      "name": "蛛網議事廳",
+      "desc": "每週各兵種新兵名額 +20%（蓋好立即生效）",
+      "effect": {
+        "growthMult": 0.2
+      },
+      "img": "ark_dungeon_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "潛行者巢穴",
+        "ext": "潛行者巢穴・擴建",
+        "img": "ark_dungeon_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "暗影射廊",
+        "ext": "暗影射廊・擴建",
+        "img": "ark_dungeon_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "巨蛛巢",
+        "ext": "巨蛛巢・擴建",
+        "img": "ark_dungeon_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "黑暗神殿",
+        "ext": "黑暗神殿・擴建",
+        "img": "ark_dungeon_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "迷宮",
+        "ext": "迷宮・擴建",
+        "img": "ark_dungeon_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "夜翼魔崖穴",
+        "ext": "夜翼魔崖穴・擴建",
+        "img": "ark_dungeon_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "黑龍洞窟",
+        "ext": "黑龍洞窟・擴建",
+        "img": "ark_dungeon_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "k1",
+      "tier": 1,
+      "name": "地底潛行者",
+      "atk": 5,
+      "def": 3,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 9,
+      "spd": 6,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {},
+      "img": "ark_dungeon_u1"
+    },
+    {
+      "id": "k1u",
+      "tier": 1,
+      "up": true,
+      "name": "暗影刺客",
+      "atk": 6,
+      "def": 4,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 9,
+      "spd": 7,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "noRetal": true
+      },
+      "img": "ark_dungeon_u1u"
+    },
+    {
+      "id": "k2",
+      "tier": 2,
+      "name": "暗影弓手",
+      "atk": 6,
+      "def": 3,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 10,
+      "spd": 4,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "shots": 12
+      },
+      "img": "ark_dungeon_u2"
+    },
+    {
+      "id": "k2u",
+      "tier": 2,
+      "up": true,
+      "name": "暗影神射手",
+      "atk": 7,
+      "def": 4,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 11,
+      "spd": 5,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "shots": 16,
+        "noMeleePenalty": true
+      },
+      "img": "ark_dungeon_u2u"
+    },
+    {
+      "id": "k3",
+      "tier": 3,
+      "name": "巨穴蜘蛛",
+      "atk": 7,
+      "def": 7,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 30,
+      "spd": 5,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "root": true
+      },
+      "img": "ark_dungeon_u3"
+    },
+    {
+      "id": "k3u",
+      "tier": 3,
+      "up": true,
+      "name": "劇毒巨蛛",
+      "atk": 8,
+      "def": 8,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 30,
+      "spd": 6,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "root": true,
+        "deathBlow": 0.1
+      },
+      "img": "ark_dungeon_u3u"
+    },
+    {
+      "id": "k4",
+      "tier": 4,
+      "name": "黑暗祭司",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        4,
+        6
+      ],
+      "hp": 28,
+      "spd": 4,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_dungeon_u4"
+    },
+    {
+      "id": "k4u",
+      "tier": 4,
+      "up": true,
+      "name": "蛛后祭司",
+      "atk": 8,
+      "def": 7,
+      "dmg": [
+        4,
+        7
+      ],
+      "hp": 30,
+      "spd": 5,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "shots": 10,
+        "noMeleePenalty": true
+      },
+      "img": "ark_dungeon_u4u"
+    },
+    {
+      "id": "k5",
+      "tier": 5,
+      "name": "米諾陶戰士",
+      "atk": 13,
+      "def": 10,
+      "dmg": [
+        11,
+        15
+      ],
+      "hp": 56,
+      "spd": 6,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "retal": 2
+      },
+      "img": "ark_dungeon_u5"
+    },
+    {
+      "id": "k5u",
+      "tier": 5,
+      "up": true,
+      "name": "米諾陶王",
+      "atk": 14,
+      "def": 11,
+      "dmg": [
+        11,
+        16
+      ],
+      "hp": 60,
+      "spd": 7,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "retal": 2,
+        "deathBlow": 0.1
+      },
+      "img": "ark_dungeon_u5u"
+    },
+    {
+      "id": "k6",
+      "tier": 6,
+      "name": "夜翼魔",
+      "atk": 15,
+      "def": 12,
+      "dmg": [
+        15,
+        21
+      ],
+      "hp": 100,
+      "spd": 9,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_dungeon_u6"
+    },
+    {
+      "id": "k6u",
+      "tier": 6,
+      "up": true,
+      "name": "夜魔",
+      "atk": 16,
+      "def": 13,
+      "dmg": [
+        15,
+        22
+      ],
+      "hp": 110,
+      "spd": 11,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "fly": true,
+        "terror": 0.15
+      },
+      "img": "ark_dungeon_u6u"
+    },
+    {
+      "id": "k7",
+      "tier": 7,
+      "name": "暗影黑龍",
+      "atk": 20,
+      "def": 20,
+      "dmg": [
+        38,
+        48
+      ],
+      "hp": 190,
+      "spd": 10,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "fly": true,
+        "spellResist": 0.5
+      },
+      "img": "ark_dungeon_u7"
+    },
+    {
+      "id": "k7u",
+      "tier": 7,
+      "up": true,
+      "name": "深淵黑龍",
+      "atk": 21,
+      "def": 21,
+      "dmg": [
+        40,
+        50
+      ],
+      "hp": 200,
+      "spd": 11,
+      "tags": [
+        "living",
+        "shadow"
+      ],
+      "abil": {
+        "fly": true,
+        "spellResist": 1
+      },
+      "img": "ark_dungeon_u7u"
+    }
+  ],
+  "spells": [
+    "shadow_bolt",
+    "blind",
+    "venom_cloud"
+  ],
+  "hero": {
+    "name": "涅菈・蛛語",
+    "title": "暗影刺客",
+    "img": "ark_portrait_nera"
+  },
+  "town": {
+    "img": "ark_town_dungeon_1"
+  },
+  "order": 7
+}

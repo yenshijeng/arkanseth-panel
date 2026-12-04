@@ -50,6 +50,8 @@
     (st.hero.skills || []).forEach(function (id) { var s = D.skills && D.skills[id]; if (s) add(s.eff); });
     var eq = st.hero.equip || {};
     EQ_SLOTS.forEach(function (k) { var it = eq[k] && D.items && D.items[eq[k]]; if (it) add(it.eff); });
+    var fs = D.factions && D.factions[st.faction], spc = fs && fs.buildings && fs.buildings.special;
+    if (st.town && st.town.special && spc && spc.effect && spc.effect.hero) add(spc.effect.hero);
     o.dmgTaken = Math.min(0.5, o.dmgTaken); o.spellCost = Math.min(0.6, o.spellCost); o.recruitDiscount = Math.min(0.4, o.recruitDiscount);
     return o;
   }
@@ -178,14 +180,16 @@
     var i = R().income, T = st.town;
     var rare = i.rareBase + T.refine * i.rarePerRefine, sp = fac(st).buildings.special;
     if (T.special && sp.effect && sp.effect.rareMult) rare = Math.round(rare * (1 + sp.effect.rareMult));
-    return { gold: (i.goldBase || 0) + T.main * i.goldPerMain, wood: T.lumber * i.woodPerLumber, ore: T.mine * i.orePerMine, rare: rare };
+    var oreAdd = (T.special && sp.effect && sp.effect.oreAdd) || 0;
+    return { gold: (i.goldBase || 0) + T.main * i.goldPerMain, wood: T.lumber * i.woodPerLumber, ore: T.mine * i.orePerMine + oreAdd, rare: rare };
   }
   function weeklyGrowth(st, tier) {
     var rc = R().recruit, d = st.town.dwell[tier];
     if (!d.built) return 0;
     var g = rc.weekly[tier - 1];
     if (d.ext) g *= rc.extMult;
-    return Math.floor(g * (1 + eff(st).growthMult));
+    var sp = fac(st).buildings.special, sg = (st.town.special && sp && sp.effect && sp.effect.growthMult) || 0;
+    return Math.floor(g * (1 + eff(st).growthMult + sg));
   }
   function mineIncome(st) {
     var o = { gold: 0, wood: 0, ore: 0, rare: 0 };
