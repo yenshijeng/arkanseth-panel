@@ -186,6 +186,55 @@
       "desc": "傳說開國蛛后蛻殼的地方，裂隙殘響徘徊；據說蛛后之牙就供在最深處。"
     },
     {
+      "id": "op1",
+      "name": "鐵鬚堡壘門",
+      "type": "outpost",
+      "fac": "dwarf",
+      "x": 28,
+      "y": 6,
+      "week": 6,
+      "guard": [],
+      "desc": "矮人在深淺層交界的坑道裡築起的石門堡壘。"
+    },
+    {
+      "id": "op2",
+      "name": "熔隙魔窟",
+      "type": "outpost",
+      "fac": "inferno",
+      "x": 95,
+      "y": 28,
+      "week": 6,
+      "guard": [],
+      "desc": "地獄軍團從深層裂隙鑽出來的魔窟，洞口終年冒著硫磺煙。"
+    },
+    {
+      "id": "rift",
+      "name": "歸途裂隙",
+      "type": "rift",
+      "hidden": true,
+      "x": 64,
+      "y": 6,
+      "guard": [
+        {
+          "id": "n_shadow",
+          "n": 1
+        },
+        {
+          "id": "n_elemlord",
+          "n": 13
+        },
+        {
+          "id": "n_echo",
+          "n": 95
+        },
+        {
+          "id": "n_shard",
+          "n": 250
+        }
+      ],
+      "desc": "一道從未被記錄過的裂隙，只有異界者的面板看得見它的座標。光的另一頭，是原本的世界；歸途之影守在門前。"
+    },
+    {
       "id": "port",
       "name": "三界埠",
       "type": "market",
@@ -264,6 +313,36 @@
       "cross",
       "port",
       4
+    ],
+    [
+      "saw",
+      "op1",
+      2
+    ],
+    [
+      "gold1",
+      "op1",
+      2
+    ],
+    [
+      "silver",
+      "op2",
+      2
+    ],
+    [
+      "ruin",
+      "op2",
+      2
+    ],
+    [
+      "gold1",
+      "rift",
+      3
+    ],
+    [
+      "silver",
+      "rift",
+      3
     ]
   ],
   "mineIncome": {
@@ -272,5 +351,13 @@
     "ore": 200,
     "rare": 25
   },
-  "denGrowth": 0.15
+  "denGrowth": 0.15,
+  "neighbors": [
+    "dwarf",
+    "inferno"
+  ],
+  "outpostIncome": {
+    "gold": 750,
+    "ore": 150
+  }
 }

@@ -40,7 +40,7 @@ t('留駐軍：英雄在城裡才能調動，同兵種合併', () => {
 });
 t('英雄在城裡：怪潮抵達那天停住，要先守城才能過下一天', () => {
   const s = game(); toDay(s, 42);
-  assert.strictEqual(s.pendingSiege, true); assert.deepStrictEqual(C.endDay(s), []);
+  assert.strictEqual(s.pendingSiege, 'wave'); assert.deepStrictEqual(C.endDay(s), []);
   assert.match(A.snapshot(s), /裂隙怪潮正在攻城/);
   const r = S.startSiege(s); assert.ok(r.ok); assert.strictEqual(s.battleCtx.kind, 'siege'); assert.ok(s.battle.siege);
 });

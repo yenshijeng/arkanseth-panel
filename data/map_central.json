@@ -186,6 +186,55 @@
       "desc": "聖裂之戰的古戰場，裂隙殘響至今未散。傳說騎士團的裂罅盾就埋在這裡。"
     },
     {
+      "id": "op1",
+      "name": "北境骸骨哨站",
+      "type": "outpost",
+      "fac": "undead",
+      "x": 28,
+      "y": 6,
+      "week": 6,
+      "guard": [],
+      "desc": "亡靈王國在平原北緣插下的骨牆哨站，骷髏兵日夜沿牆巡邏。"
+    },
+    {
+      "id": "op2",
+      "name": "東陲狼騎營",
+      "type": "outpost",
+      "fac": "horde",
+      "x": 95,
+      "y": 28,
+      "week": 6,
+      "guard": [],
+      "desc": "部落在平原東緣搭起的木樁營地，狼騎兵從這裡南下劫掠商隊。"
+    },
+    {
+      "id": "rift",
+      "name": "歸途裂隙",
+      "type": "rift",
+      "hidden": true,
+      "x": 64,
+      "y": 6,
+      "guard": [
+        {
+          "id": "n_shadow",
+          "n": 1
+        },
+        {
+          "id": "n_elemlord",
+          "n": 13
+        },
+        {
+          "id": "n_echo",
+          "n": 95
+        },
+        {
+          "id": "n_shard",
+          "n": 250
+        }
+      ],
+      "desc": "一道從未被記錄過的裂隙，只有異界者的面板看得見它的座標。光的另一頭，是原本的世界；歸途之影守在門前。"
+    },
+    {
       "id": "port",
       "name": "三界埠",
       "type": "market",
@@ -264,6 +313,36 @@
       "cross",
       "port",
       4
+    ],
+    [
+      "saw",
+      "op1",
+      2
+    ],
+    [
+      "gold1",
+      "op1",
+      2
+    ],
+    [
+      "silver",
+      "op2",
+      2
+    ],
+    [
+      "ruin",
+      "op2",
+      2
+    ],
+    [
+      "gold1",
+      "rift",
+      3
+    ],
+    [
+      "silver",
+      "rift",
+      3
     ]
   ],
   "mineIncome": {
@@ -272,5 +351,13 @@
     "ore": 200,
     "rare": 25
   },
-  "denGrowth": 0.15
+  "denGrowth": 0.15,
+  "neighbors": [
+    "undead",
+    "horde"
+  ],
+  "outpostIncome": {
+    "gold": 750,
+    "ore": 150
+  }
 }

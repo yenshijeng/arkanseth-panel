@@ -186,6 +186,55 @@
       "desc": "龍神圖騰最初現身的沼心石台，裂隙殘響徘徊；傳說龍神鱗甲就供在石台底下。"
     },
     {
+      "id": "op1",
+      "name": "蘆影林哨",
+      "type": "outpost",
+      "fac": "sylvan",
+      "x": 28,
+      "y": 6,
+      "week": 6,
+      "guard": [],
+      "desc": "妖精森林在濕地北緣林子裡設的哨所，精靈斥候藏在樹上。"
+    },
+    {
+      "id": "op2",
+      "name": "沉窟暗哨",
+      "type": "outpost",
+      "fac": "dungeon",
+      "x": 95,
+      "y": 28,
+      "week": 6,
+      "guard": [],
+      "desc": "地下城從沼底岩洞冒出來的暗哨，夜裡會亮起紫光。"
+    },
+    {
+      "id": "rift",
+      "name": "歸途裂隙",
+      "type": "rift",
+      "hidden": true,
+      "x": 64,
+      "y": 6,
+      "guard": [
+        {
+          "id": "n_shadow",
+          "n": 1
+        },
+        {
+          "id": "n_elemlord",
+          "n": 13
+        },
+        {
+          "id": "n_echo",
+          "n": 95
+        },
+        {
+          "id": "n_shard",
+          "n": 250
+        }
+      ],
+      "desc": "一道從未被記錄過的裂隙，只有異界者的面板看得見它的座標。光的另一頭，是原本的世界；歸途之影守在門前。"
+    },
+    {
       "id": "port",
       "name": "三界埠",
       "type": "market",
@@ -264,6 +313,36 @@
       "cross",
       "port",
       4
+    ],
+    [
+      "saw",
+      "op1",
+      2
+    ],
+    [
+      "gold1",
+      "op1",
+      2
+    ],
+    [
+      "silver",
+      "op2",
+      2
+    ],
+    [
+      "ruin",
+      "op2",
+      2
+    ],
+    [
+      "gold1",
+      "rift",
+      3
+    ],
+    [
+      "silver",
+      "rift",
+      3
     ]
   ],
   "mineIncome": {
@@ -272,5 +351,13 @@
     "ore": 200,
     "rare": 25
   },
-  "denGrowth": 0.15
+  "denGrowth": 0.15,
+  "neighbors": [
+    "sylvan",
+    "dungeon"
+  ],
+  "outpostIncome": {
+    "gold": 750,
+    "ore": 150
+  }
 }

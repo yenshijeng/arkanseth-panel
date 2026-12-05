@@ -229,6 +229,27 @@
         "spellResist": 0.3
       },
       "img": "ark_neutral_elemlord"
+    },
+    {
+      "id": "n_shadow",
+      "name": "歸途之影",
+      "tier": 7,
+      "atk": 36,
+      "def": 33,
+      "dmg": [
+        115,
+        155
+      ],
+      "hp": 5500,
+      "spd": 8,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "spellResist": 0.5,
+        "retal": "inf"
+      },
+      "img": "ark_neutral_shadow"
     }
   ]
 }

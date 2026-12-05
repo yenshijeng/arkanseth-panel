@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, VERSION = 'M14-2 0.14.2';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, DP = ARK.diplo, EG = ARK.endgame, VERSION = 'M14-4 0.14.4';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -97,7 +97,7 @@
   }
 
   /* ---------- 共用框架 ---------- */
-  var TABS = [['story', '劇情'], ['home', '總覽'], ['map', '地圖'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
+  var TABS = [['story', '劇情'], ['home', '總覽'], ['map', '地圖'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['diplo', '外交'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
   function frame(body) {
     var d = C.dateOf(st.day), f = C.fac(st);
     var resHtml = C.RES.map(function (k) { return '<span>' + C.resName(st, k) + ' <b>' + fmt(st.res[k]) + '</b></span>'; }).join('');
@@ -108,7 +108,7 @@
       '<div class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="banner" id="banner"></div>' + body +
       '<div class="foot">面板 ' + VERSION + '｜存檔 ' + KS.mode + '｜修訂 ' + st.rev + '</div>' +
-      '<div class="endday">' + (st.pendingSiege ? '<button class="btn pri" id="endDay" style="background:#a33">迎戰裂隙怪潮 ⚔</button>' : '<button class="btn pri" id="endDay">結束今天 ▶</button>') + '</div>';
+      '<div class="endday">' + (st.pendingSiege ? '<button class="btn pri" id="endDay" style="background:#a33">迎戰' + esc(SG.threatName(st)) + ' ⚔</button>' : '<button class="btn pri" id="endDay">結束今天 ▶</button>') + '</div>';
     app.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); window.scrollTo(0, 0); }; });
     $('#endDay').onclick = st.pendingSiege ? startSiege : endDay;
     if (KS.lastError) KS.onError(KS.lastError);
@@ -165,10 +165,13 @@
     var nx = st.siege.next, left = nx.day - st.day, dv = C.defOf(st), warn = left <= C.data().rules.siege.warnDays;
     var gar = st.garrison.map(function (s) { return C.unitById(st, s.u).name + ' ×' + s.n; }).join('、') || '沒有駐軍';
     var dtxt = (dv.wall ? C.data().rules.defense.wall.names[dv.wall - 1] : '沒有城牆') + '｜箭塔 ' + dv.tower + ' 座｜結界祭壇 Lv' + dv.altar;
-    if (st.pendingSiege) return '<div class="card bad"><h3>⚔ 裂隙怪潮兵臨城下</h3>' + esc(SG.waveText(nx.stacks)) + '<div class="sub">英雄部隊和駐軍一起守城。城防：' + esc(dtxt) + '</div><button class="btn pri" data-siege="1" style="margin-top:6px">迎戰</button></div>';
-    return '<div class="card' + (warn ? ' bad' : '') + '"><h3>裂隙怪潮</h3>' +
+    var aid = DP && C.data().rules.diplo ? DP.allyAid(st) : null, aidTxt = aid ? '<div class="sub good">同盟的' + DP.facName(aid.fac) + '會派 ' + C.neutralById(aid.id).name + ' ' + aid.n + ' 名助守</div>' : '';
+    if (st.pendingSiege) { var th = SG.threat(st); return '<div class="card bad"><h3>⚔ ' + esc(th.name) + '兵臨城下</h3>' + esc(SG.waveText(th.stacks)) + '<div class="sub">英雄部隊和駐軍一起守城。城防：' + esc(dtxt) + '</div>' + aidTxt + '<button class="btn pri" data-siege="1" style="margin-top:6px">迎戰</button></div>'; }
+    var rd = st.siege.raid, raid = '';
+    if (rd) { var rl = rd.day - st.day, rw = rl <= C.data().rules.diplo.raid.warnDays; raid = '<div class="card' + (rw ? ' bad' : '') + '"><h3>' + esc((rd.leader ? rd.leader + '率領的' : '') + DP.facName(rd.fac)) + '軍</h3>' + (rw ? '<b>' + rl + ' 天後</b>攻打領地（第' + rd.week + '週最後一天）：' + esc(SG.waveText(rd.stacks)) : '外交敵對的' + esc(DP.facName(rd.fac)) + '打算在第' + rd.week + '週最後一天（' + rl + ' 天後）派軍攻城，接近時會預警') + '<div class="sub">' + (rd.leader ? esc(rd.leader) + '親自帶隊，關係再好也不會撤兵' : DP.locked(st, rd.fac) ? '不共戴天的死敵，談不攏，只能守住（死敵約每 8 週來一次）' : '關係改善到「冷淡」以上，對方就會撤回計畫（到「外交」頁贈禮）') + '</div></div>'; }
+    return raid + '<div class="card' + (warn ? ' bad' : '') + '"><h3>裂隙怪潮</h3>' +
       (warn ? '<b>' + left + ' 天後</b>來襲（第' + nx.week + '週最後一天）：' + esc(SG.waveText(nx.stacks)) : '下一波：第' + nx.week + '週最後一天（' + left + ' 天後）' + (left <= 14 ? '，規模約 ' + esc(SG.waveText(nx.stacks)) : '，接近時會預警')) +
-      '<div class="sub">城防：' + esc(dtxt) + '</div><div class="sub">駐軍：' + esc(gar) + (C.atHome(st) ? '' : '｜英雄不在領地，怪潮來時由駐軍和城防自動守城') + '</div></div>';
+      '<div class="sub">城防：' + esc(dtxt) + '</div><div class="sub">駐軍：' + esc(gar) + (C.atHome(st) ? '' : '｜英雄不在領地，怪潮來時由駐軍和城防自動守城') + '</div>' + aidTxt + '</div>';
   }
   function pageTown() {
     var T = st.town, f = C.fac(st);
@@ -252,6 +255,27 @@
       heroSkills() + heroEquip();
   }
   function bonus(k) { var e = C.eff(st)[k]; return e ? '<span class="good" style="font-size:13px"> +' + e + '</span>' : ''; }
+  function pageDiplo() {
+    DP.ensure(st);
+    var R = C.data().rules.diplo, home = C.atHome(st), nb = DP.neighbors(st), q = st.diplo.req, cost = DP.giftCost(st);
+    var LVC = ['bad', 'bad', 'dim', 'good', 'good'];
+    var rows = DP.others(st).map(function (f) {
+      var lv = DP.level(st, f), pts = st.diplo.pts[f], lk = DP.locked(st, f), war = DP.warOn(st, f), t = DP.warTerms(st, f), gave = st.diplo.gift[f] === C.dateOf(st.day).week;
+      var bar = '<div style="height:6px;background:var(--panel2);border-radius:3px;margin:4px 0"><div style="height:6px;width:' + ((pts + 100) / 2) + '%;background:' + (pts <= -20 ? 'var(--bad)' : pts >= 20 ? 'var(--good)' : '#888') + ';border-radius:3px"></div></div>';
+      return '<div class="row"><div class="main">' + esc(DP.facName(f)) + ' <span class="tag ' + LVC[lv] + '">' + R.levels[lv] + '</span>' + (nb.indexOf(f) >= 0 ? '<span class="tag">邊境鄰國</span>' : '') + (war ? '<span class="tag bad">開戰授權到 ' + C.dateOf(st.diplo.war[f]).label + '</span>' : '') + bar +
+        '<div class="sub">' + (lk ? '不共戴天的死敵，關係永遠是敵對' : '申請開戰：約 ' + t.days + ' 天回覆、核准機率 ' + Math.round(t.chance * 100) + '%' + (lv >= 3 ? '（攻打友邦會損失聲望）' : '')) + '</div></div>' +
+        '<div style="display:flex;flex-direction:column;gap:4px">' + (lk ? '' : '<button class="btn" data-gift="' + f + '"' + (!home || gave || st.res.gold < cost ? ' disabled' : '') + '>' + (gave ? '本週已送' : '贈禮') + '</button>') +
+        '<button class="btn" data-war="' + f + '"' + (!home || q || war ? ' disabled' : '') + '>申請開戰</button></div></div>';
+    }).join('');
+    var head = '<div class="card"><h3>外交</h3><div class="sub">贈禮：金幣 ' + fmt(cost) + '，關係 +' + R.gift.pts + '，每個陣營每週一次。關係每週會慢慢回到原本的立場（好感消退得快，仇恨記得久）。敵對的邊境鄰國會定期派軍攻城；同盟的陣營會在守城時派援軍。' + (home ? '' : '<br><b class="bad">英雄要在領地才能派使者或申請開戰。</b>') + '</div>' +
+      (q ? '<p>傳令已出發：申請攻打' + esc(DP.facName(q.fac)) + '，約' + C.dateOf(q.due).label + '回覆。</p>' : '') + rows + '</div>';
+    var o = st.other, oc = '';
+    if (st.endgame && st.endgame.open && !st.endgame.ending) oc += '<div class="card next"><h3>✦ 歸途裂隙</h3><p>' + esc(st.endgame.bossDown ? EG.pathState(st).text : '座標已經浮現在面板上，歸途之影守在裂隙前。到地圖上的「歸途裂隙」挑戰它。') + '</p></div>';
+    if (o && o.stage === 'rumor') oc += '<div class="card"><h3>傳聞</h3><p>' + esc(DP.facName(o.fac)) + '那邊有個崛起得很快的新領主，沒人知道他從哪裡來。</p><div class="sub dim">也許在三界埠或' + esc(DP.facName(o.fac)) + '交界能遇上。</div></div>';
+    if (o && o.captive) oc += '<div class="card bad"><h3>俘虜：' + esc(o.name) + '</h3><p>他被押在你面前，等你決定。處決之後，世上就只剩你一個異界者，回家的路也會跟著關上。</p><button class="btn" data-judge="kill">處決</button> <button class="btn pri" data-judge="spare">放他走</button></div>';
+    if (o && o.met) oc += '<div class="card"><h3>另一位異界者</h3><div class="row"><div class="main">' + esc(o.name) + '<div class="sub">' + esc(DP.facName(o.fac)) + '的拓荒領主' + (!o.alive ? '（已身亡）' : o.gone ? '（已經回到原本的世界）' : o.vendetta ? '（正帶兵前來算帳）' : '') + '</div></div><span class="tag ' + (o.rel < 0 ? 'bad' : o.rel >= 1 ? 'good' : '') + '">' + DP.relName(st) + '</span></div><div class="sub dim">關係由你們之間的往來決定（劇情裡的行動）。</div></div>';
+    return head + oc;
+  }
   function pageMarket() {
     var opts = C.RES.map(function (k) { return '<option value="' + k + '">' + C.resName(st, k) + '</option>'; }).join('');
     return '<div class="card"><h3>市場</h3><div class="sub dim">匯率：1 礦石＝2 木材＝5 金幣。' + C.resName(st, 'rare') + '只能賣，1 單位＝20 金幣；買稀有資源要到三界埠。</div>' +
@@ -396,23 +420,27 @@
 
   /* ---------- 地圖 ---------- */
   var mapSel = null;
-  var ICON = { town: '🏰', road: '✚', mine: '⛏', den: '🐺', ruin: '🏛', capital: '👑', market: '⚖' };
+  var ICON = { town: '🏰', road: '✚', mine: '⛏', den: '🐺', ruin: '🏛', capital: '👑', market: '⚖', outpost: '🚩', rift: '✦' };
   var RES_ICON = { gold: '金', wood: '木', ore: '礦', rare: '銀' };
   function nodeStatus(id) {
     var n = W.node(id), s = st.map.nodes[id];
     if (n.type === 'mine') return s.owned ? ['已佔領：每週 ' + C.resName(st, n.res) + ' +' + C.data().map.mineIncome[n.res], 'good'] : ['有守軍', 'bad'];
     if (n.type === 'den') return W.guarded(st, id) ? ['有敵人聚集', 'bad'] : ['已清空，下週重生', 'dim'];
     if (n.type === 'ruin') return W.guarded(st, id) ? ['有守軍', 'bad'] : ['已探索', 'dim'];
+    if (n.type === 'rift') { var e = st.endgame || {}; return e.closed ? ['已永久關閉', 'dim'] : e.bossDown ? ['歸途之影已被擊敗', 'good'] : ['歸途之影把守', 'bad']; }
+    if (n.type === 'outpost') { var inc = C.data().rules.diplo.outpost.income; return s.owned ? ['已攻下：每週 ' + Object.keys(inc).map(function (k) { return C.resName(st, k) + ' +' + inc[k]; }).join('、'), 'good'] : [DP.facName(n.fac) + '的邊境哨站（' + DP.levelName(st, n.fac) + '）' + (DP.warOn(st, n.fac) ? '｜已取得開戰授權' : '｜攻打前要先申請開戰'), 'bad']; }
     return ['', ''];
   }
   function pageMap() {
     var M = C.data().map, at = st.map.at, sel = mapSel || at, svg = '';
     M.edges.forEach(function (e) {
+      if (!W.visible(st, e[0]) || !W.visible(st, e[1])) return;
       var a = W.node(e[0]), b = W.node(e[1]);
       svg += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" class="ed"/>' +
         '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 1) + '" class="ed-d">' + W.legDays(st, e[2]) + '日</text>';
     });
     M.nodes.forEach(function (n) {
+      if (!W.visible(st, n.id)) return;
       var stt = nodeStatus(n.id)[1], cls = 'nd ' + (stt || 'plain') + (n.id === at ? ' here' : '') + (n.id === sel ? ' sel' : '');
       svg += '<g class="ndg" data-n="' + n.id + '"><circle cx="' + n.x + '" cy="' + n.y + '" r="4.2" class="' + cls + '"/>' +
         '<text x="' + n.x + '" y="' + (n.y + 1.6) + '" class="ic">' + (n.type === 'mine' ? RES_ICON[n.res] : ICON[n.type]) + '</text>' +
@@ -424,14 +452,22 @@
     var n = W.node(id), s = st.map.nodes[id], here = id === st.map.at, stt = nodeStatus(id), html = '';
     html += '<div class="card next"><h3>' + (n.type === 'mine' ? '⛏ ' : ICON[n.type] + ' ') + esc(n.name) + (here ? ' <span class="tag">你在這裡</span>' : '') + '</h3><div class="sub">' + esc(n.desc || '') + '</div>' +
       (stt[0] ? '<p class="' + stt[1] + '">' + stt[0] + '</p>' : '');
-    if (W.guarded(st, id)) html += s.guard.map(function (g) { var u = C.neutralById(g.id); return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + '<div class="sub">' + vague(g.n) + '（' + u.tier + '階）</div></div></div>'; }).join('');
+    if (W.guarded(st, id)) html += s.guard.map(function (g) { var u = C.neutralById(g.id); return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + '<div class="sub">' + (g.id === 'n_shadow' ? '唯一的終局具現體' : vague(g.n) + '（' + u.tier + '階）') + '</div></div></div>'; }).join('');
     if (!here) {
       var p = W.path(st, st.map.at, id);
       html += '<p>' + (p ? '行軍 ' + p.days + ' 日（經過 ' + p.nodes.slice(1, -1).map(function (x) { return W.node(x).name; }).join('、') + (p.nodes.length > 2 ? '' : '直達') + '）' : '到不了') + '</p>' +
         (p ? '<button class="btn pri" id="mGoNode" data-to="' + id + '">前往</button>' : '');
       if (p && p.nodes.slice(1, -1).some(function (x) { return W.guarded(st, x); })) html += '<div class="sub bad">路上有守軍，會在那裡停下。</div>';
     } else if (W.guarded(st, id)) {
-      html += '<p><button class="btn pri" id="nFight">攻打（親自指揮）</button> <button class="btn" id="nAuto">攻打（自動戰鬥）</button></p>';
+      if (n.type === 'rift') { var al = EG.allyStack(st); html += '<p class="bad">決戰：歸途之影是元素位面最強的具現體，戰敗未能脫身就是遊戲結束。</p>' + (al ? '<p class="good">' + esc(al.name) + '會帶 ' + C.neutralById(al.id).name + ' ' + al.n + ' 名與你並肩作戰。</p>' : '') + '<p><button class="btn pri" id="nFight">挑戰歸途之影（親自指揮）</button> <button class="btn" id="nAuto">挑戰（自動戰鬥）</button></p>'; }
+      else if (n.type === 'outpost' && !DP.warOn(st, n.fac)) html += '<p class="bad">還沒有攻打' + esc(DP.facName(n.fac)) + '的授權。回到領地，在「外交」頁向首都申請開戰。</p>';
+      else html += '<p><button class="btn pri" id="nFight">攻打（親自指揮）</button> <button class="btn" id="nAuto">攻打（自動戰鬥）</button></p>' + (n.type === 'outpost' ? '<div class="sub bad">攻下哨站會讓與' + esc(DP.facName(n.fac)) + '的關係大幅惡化</div>' : '');
+    }
+    if (here && n.type === 'rift' && st.endgame && st.endgame.bossDown && !st.endgame.closed) {
+      var ps = EG.pathState(st);
+      html += '<p>' + esc(ps.text) + '</p>';
+      if (ps.kind === 'both') html += '<p><button class="btn pri" data-end="go">一起回家</button> <button class="btn" data-end="stay">留在阿爾坎瑟斯</button></p>';
+      if (ps.kind === 'solo') html += '<p><button class="btn pri" data-end="go">獨自回家</button> <button class="btn" data-end="stay">一起留下</button></p>';
     }
     html += '</div>';
     if (here && id === 'home') html += patrolCard();
@@ -622,6 +658,14 @@
     tab = 'home'; render();
   }
   function renderGameOver() {
+    if (st.gameOver.reason === 'home') {
+      app.innerHTML = '<div class="card" style="margin-top:30px"><h3>終章・歸途</h3><p>' + esc(EG.endingText(st)) + '</p><p class="dim">' + C.dateOf(st.gameOver.day).label + '，歸途裂隙在身後闔上。阿爾坎瑟斯的故事到這裡結束。</p>' +
+        (EMB ? '<button class="btn pri" id="goTell">把終章交給故事</button> ' : '') + '<button class="btn" id="goExp">匯出紀錄</button> <button class="btn" id="goNew">重新登記</button></div>';
+      var gt = $('#goTell'); if (gt) gt.onclick = function () { sendToAI('【終章】' + EG.endingText(st) + '請為這段旅程寫下最後一幕：裂隙的光、留在大陸上的人與事，以及回到原本世界的那一刻。這是最後一則，不要再給行動按鈕。'); gt.disabled = true; };
+      $('#goExp').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' })); a.download = 'arkanseth_ending.json'; a.click(); };
+      $('#goNew').onclick = function () { if (confirm('重新登記會清除這一局。')) { st = null; KS.del(KEY); render(); } };
+      return;
+    }
     app.innerHTML = '<div class="card" style="margin-top:30px"><h3>遊戲結束</h3><p>' + esc(st.hero.name) + ' 在' + C.dateOf(st.gameOver.day).label + '戰敗，未能脫身。</p>' +
       '<p class="dim">阿爾坎瑟斯沒有存檔重來（規則 05）。可以匯出這局的紀錄，或重新登記。</p>' +
       '<button class="btn" id="goExp">匯出紀錄</button> <button class="btn pri" id="goNew">重新登記</button></div>';
@@ -634,7 +678,7 @@
     if (!st) return renderNew();
     if (st.gameOver) return renderGameOver();
     if (st.battle) return renderBattle();
-    var P = { story: pageStory, home: pageHome, map: pageMap, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
+    var P = { story: pageStory, home: pageHome, map: pageMap, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, diplo: pageDiplo, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
     frame(P());
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { tab = b.dataset.go; render(); }; });
     if (tab === 'story') bindStory();
@@ -652,6 +696,10 @@
       b.onclick = function () { var i = +b.dataset.up, ui = C.upgradeInfo(st, i); var n = prompt('要升級幾隻？（最多 ' + ui.max + '）', ui.max); if (n === null) return; act(C.upgradeStack(st, i, +n), '升級完成'); };
     });
     app.querySelectorAll('[data-siege]').forEach(function (b) { b.onclick = startSiege; });
+    app.querySelectorAll('[data-judge]').forEach(function (b) { b.onclick = function () { var kill = b.dataset.judge === 'kill'; if (kill && !confirm('確定處決？這無法挽回，回家的路也會關上。')) return; var r = EG.judge(st, kill); if (!r.ok) return toast(r.err); save(); modal(r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>'); render(); }; });
+    app.querySelectorAll('[data-end]').forEach(function (b) { b.onclick = function () { var go = b.dataset.end === 'go'; if (!confirm(go ? '走進裂隙之後就回不來了。確定？' : '選擇留下，裂隙就會永遠關上。確定？')) return; var r = EG.choose(st, b.dataset.end); if (!r.ok) return toast(r.err); save(); if (!go) modal(r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>'); render(); }; });
+    app.querySelectorAll('[data-gift]').forEach(function (b) { b.onclick = function () { var r = DP.gift(st, b.dataset.gift); if (r.ok) { save(); render(); var lv = r.events.filter(function (e) { return e.type === 'diplo.level'; })[0]; toast(lv ? lv.text : '使者帶著禮物出發了（金幣 −' + r.cost + '）'); } else toast(r.err); }; });
+    app.querySelectorAll('[data-war]').forEach(function (b) { b.onclick = function () { var f = b.dataset.war, t = DP.warTerms(st, f); if (!confirm('向首都申請攻打' + DP.facName(f) + '？約 ' + t.days + ' 天回覆，核准機率 ' + Math.round(t.chance * 100) + '%。' + (DP.level(st, f) >= 3 ? '\n對方是友邦，申請本身就會損失聲望。' : ''))) return; act(DP.requestWar(st, f), '傳令出發了'); }; });
     app.querySelectorAll('[data-gar]').forEach(function (b) {
       b.onclick = function () {
         var p = b.dataset.gar.split(':'), arr = p[0] === 'army' ? st.army : st.garrison, s = arr[+p[1]];

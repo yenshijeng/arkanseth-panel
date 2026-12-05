@@ -25,7 +25,9 @@
     if (at.type === 'capital') o.push(at.name + '是' + C().fac(st).name + '的首都，玩家只是新登記的拓荒領主，不會被當成貴賓。');
     if (st.lastBattle && st.lastBattle.day === st.day) o.push('戰鬥已在面板打完，照【戰鬥結果】描寫，不要重演、不要改結果、不要再發戰利品。');
     var today = C().dateOf(st.day).label + '｜';
-    if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
+    if (G.ARK.diplo) o = o.concat(G.ARK.diplo.aiRules(st));
+    if (G.ARK.endgame) o = o.concat(G.ARK.endgame.aiRules(st));
+    if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索|攻下/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
     return o;
   }
 
@@ -46,10 +48,10 @@
       '領地：' + (st.town.name || '（未命名）') + ' Lv' + st.town.main + '（' + townWord(st.town.main) + '）｜工地：' + q,
       '資源：金幣 ' + fmt(st.res.gold) + '｜木材 ' + fmt(st.res.wood) + '｜礦石 ' + fmt(st.res.ore) + '｜' + f.rare.name + ' ' + fmt(st.res.rare),
       '部隊：' + army,
-      siegeLine(st),
+      siegeLine(st)].concat(G.ARK.diplo ? G.ARK.diplo.snapshotLines(st) : []).concat(G.ARK.endgame ? G.ARK.endgame.snapshotLines(st) : []).concat([
       '已佔領：' + owned,
       '技能：' + (h.skills.map(function (k) { return c.data().skills[k].name; }).join('、') || '無') + '｜裝備：' + eq + '｜消耗品：' + cons
-    ];
+    ]);
     if (st.digest && st.digest.length) { lines.push('最近發生：'); st.digest.forEach(function (x) { lines.push('・' + x); }); }
     lines.push('本輪約定：'); rules(st).forEach(function (x) { lines.push('・' + x); });
     return lines.join('\n');
@@ -60,17 +62,19 @@
     var gar = (st.garrison || []).map(function (s) { return c.unitById(st, s.u).name + '×' + s.n; }).join('、') || '無';
     var dv = c.defOf(st), dc = c.data().rules.defense, nx = st.siege.next, left = nx.day - st.day;
     var t = '駐軍：' + gar + '｜城防：' + (dv.wall ? dc.wall.names[dv.wall - 1] : '無城牆') + '、箭塔 ' + dv.tower + ' 座、結界祭壇 Lv' + dv.altar;
-    if (st.pendingSiege) t += '｜裂隙怪潮正在攻城：' + S.waveText(nx.stacks);
+    if (st.pendingSiege) { var th = S.threat(st); t += '｜' + th.name + '正在攻城：' + S.waveText(th.stacks); }
     else if (left <= c.data().rules.siege.warnDays) t += '｜裂隙怪潮 ' + left + ' 天後來襲：' + S.waveText(nx.stacks);
+    var rd = st.siege.raid;
+    if (rd && !st.pendingSiege && rd.day - st.day <= c.data().rules.diplo.raid.warnDays) t += '｜' + c.data().factions[rd.fac].name + '軍 ' + (rd.day - st.day) + ' 天後來襲：' + S.waveText(rd.stacks);
     return t;
   }
 
   /* ---------- 面板送出的行動句 ---------- */
   function battleReport(st) {
     var lb = st.lastBattle; if (!lb) return '';
-    var lost = lb.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return l.name + '−' + l.lost; }).join('、') || '無';
+    var lost = lb.lost.filter(function (l) { return l.lost > 0 && l.src !== -2; }).map(function (l) { return l.name + '−' + l.lost; }).join('、') || '無';
     var foes = (lb.enc && lb.enc.stacks || []).map(function (x) { var u = C().neutralById(x.id); return (u ? u.name : x.id) + '×' + x.n; }).join('、');
-    var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : lb.siege ? '守城（領地遭裂隙怪潮攻擊）' : '領地城郊';
+    var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : lb.siege ? '守城（領地遭' + (lb.siege.kind === 'raid' ? C().data().factions[lb.siege.fac].name + '軍' : '裂隙怪潮') + '攻擊）' : '領地城郊';
     return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
   }
 
@@ -125,6 +129,13 @@
           var x2 = { type: 'item', id: it.id, label: '裝備「' + it.name + '」（' + it.rank + '）', quoteOk: q };
           if (q) { apply(st, x2); out.auto.push(x2); } else out.confirm.push(x2);
           return;
+        case 'diplo': case 'meet': case 'bond': case 'homeward':
+          var DP = G.ARK.diplo; if (!DP) return out.rejected.push({ ev: ev, why: '這版沒有外交' });
+          var rr = ev.type === 'diplo' ? DP.aiDiplo(st, ev, q) : ev.type === 'meet' ? DP.aiMeet(st, q) : ev.type === 'bond' ? DP.aiBond(st, ev, q) : G.ARK.endgame.aiHomeward(st, q);
+          if (!rr.ok) return out.rejected.push({ ev: ev, why: rr.err });
+          rr.events.forEach(function (e) { C().addLog(st, e); });
+          out.auto.push({ type: ev.type, label: rr.label });
+          return;
         default:
           out.rejected.push({ ev: ev, why: '不在白名單（' + (ev.type || '無類型') + '）' });
       }
@@ -154,7 +165,7 @@
   }
 
   /* ---------- 劇情頁按鈕：會動到數字的按鈕改成打開面板分頁 ---------- */
-  var TAB_KEYS = [[/招募|徵兵|升級兵種/, 'recruit'], [/建造|蓋|升級主城|開工|擴建/, 'town'], [/前往|行軍|出發|出城|攻打|探索|巡邏/, 'map'], [/市場|交易|兌換/, 'market'], [/裝備|技能|學習/, 'hero']];
+  var TAB_KEYS = [[/招募|徵兵|升級兵種/, 'recruit'], [/建造|蓋|升級主城|開工|擴建/, 'town'], [/前往|行軍|出發|出城|攻打|探索|巡邏/, 'map'], [/市場|交易|兌換/, 'market'], [/裝備|技能|學習/, 'hero'], [/外交|贈禮|送禮|使者|申請開戰|宣戰/, 'diplo']];
   function buttonTab(text) { for (var i = 0; i < TAB_KEYS.length; i++) if (TAB_KEYS[i][0].test(text)) return TAB_KEYS[i][1]; return null; }
 
   G.ARK = G.ARK || {};

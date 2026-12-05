@@ -16,19 +16,21 @@
     var m = { at: M().start, visited: [M().start], nodes: {}, epicDrops: 0, shop: {} };
     M().nodes.forEach(function (n) {
       m.nodes[n.id] = { owned: false, cleared: false, guard: n.guard ? JSON.parse(JSON.stringify(n.guard)) : null, respawnWeek: 0, firstClear: false };
+      if (n.type === 'outpost') m.nodes[n.id].guard = null;
     });
     st.map = m;
     rotateShops(st);
     return m;
   }
-  function ensure(st) { C().useMap(st); if (!st.map && M()) initMap(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
+  function ensure(st) { C().useMap(st); if (!st.map && M()) initMap(st); if (st.map && M()) M().nodes.forEach(function (n) { if (!st.map.nodes[n.id]) st.map.nodes[n.id] = { owned: false, cleared: false, guard: n.guard && n.type !== 'outpost' ? JSON.parse(JSON.stringify(n.guard)) : null, respawnWeek: 0, firstClear: false }; }); if (G.ARK.diplo && st.hero) G.ARK.diplo.ensure(st); if (!st.hero.equip) { st.hero.equip = {}; st.hero.bag = []; st.hero.cons = {}; } }
 
   /* ---------- 路徑 ---------- */
   function legDays(st, d) { return Math.max(1, d - C().eff(st).travelMinus); }
-  function adj(id) {
+  function visible(st, id) { var n = node(id); return !n || !n.hidden || !st || !!(st.endgame && st.endgame.open); }
+  function adj(id, st) {
     var o = [];
     M().edges.forEach(function (e) { if (e[0] === id) o.push({ to: e[1], d: e[2] }); else if (e[1] === id) o.push({ to: e[0], d: e[2] }); });
-    return o;
+    return st ? o.filter(function (x) { return visible(st, x.to); }) : o;
   }
   function path(st, from, to) {
     var dist = {}, prev = {}, q = [from]; dist[from] = 0;
@@ -37,13 +39,13 @@
     while (true) {
       var u = null; for (var k in dist) if (!done[k] && dist[k] < Infinity && (u === null || dist[k] < dist[u])) u = k;
       if (u === null) break; done[u] = true; if (u === to) break;
-      adj(u).forEach(function (e) { var nd = dist[u] + legDays(st, e.d); if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; } });
+      adj(u, st).forEach(function (e) { var nd = dist[u] + legDays(st, e.d); if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; } });
     }
     if (dist[to] === Infinity) return null;
     var p = [to]; while (p[0] !== from) p.unshift(prev[p[0]]);
     return { nodes: p, days: dist[to] };
   }
-  function guarded(st, id) { var s = ns(st, id), n = node(id); return !!(n.guard && s.guard && !s.owned && !s.cleared); }
+  function guarded(st, id) { var s = ns(st, id), n = node(id); return !!(n.guard && s && s.guard && s.guard.length && !s.owned && !s.cleared); }
 
   /* ---------- 行軍：一天一天走，遇到有守軍的據點就停下 ---------- */
   function travel(st, to) {
@@ -54,7 +56,7 @@
     var p = path(st, st.map.at, to); if (!p) return { ok: false, err: '到不了' };
     var ev = [], days = 0, stop = to;
     for (var i = 1; i < p.nodes.length; i++) {
-      var from = p.nodes[i - 1], nx = p.nodes[i], e = adj(from).filter(function (x) { return x.to === nx; })[0], d = legDays(st, e.d);
+      var from = p.nodes[i - 1], nx = p.nodes[i], e = adj(from, st).filter(function (x) { return x.to === nx; })[0], d = legDays(st, e.d);
       for (var k = 0; k < d; k++) { ev = ev.concat(C().endDay(st)); days++; if (st.gameOver) break; }
       st.map.at = nx; if (st.map.visited.indexOf(nx) < 0) st.map.visited.push(nx);
       if (guarded(st, nx) && nx !== to) { stop = nx; break; }
@@ -69,7 +71,10 @@
     var s = ns(st, id); return { level: 'node', label: node(id).name, stacks: s.guard.map(function (g) { return { id: g.id, n: g.n }; }) };
   }
   function fightNode(st) {
-    var id = st.map.at; if (!guarded(st, id)) return { ok: false, err: '這裡沒有敵人' };
+    var id = st.map.at;
+    if (node(id).type === 'rift' && G.ARK.endgame) return G.ARK.endgame.fightBoss(st);
+    if (!guarded(st, id)) return { ok: false, err: '這裡沒有敵人' };
+    if (G.ARK.diplo) { var ca = G.ARK.diplo.canAttack(st, node(id)); if (!ca.ok) return ca; }
     C().startBattle(st, encounterOf(st, id), { kind: 'node', node: id, enemyName: node(id).name + '的守軍' });
     return { ok: true };
   }
@@ -86,6 +91,8 @@
   function afterBattle(st, ctx, res, ev) {
     if (!st.map) return;
     if (res.fled || res.gameOver) { st.map.at = M().start; return; }
+    if (ctx && ctx.kind === 'node' && node(ctx.node).type === 'rift') { if (G.ARK.endgame) G.ARK.endgame.afterBoss(st, res, ev); return; }
+    if (ctx && ctx.kind === 'node' && node(ctx.node).type === 'outpost') { if (G.ARK.diplo) G.ARK.diplo.afterOutpost(st, node(ctx.node), res, ev); return; }
     if (!ctx || ctx.kind !== 'node' || !res.win) return;
     var n = node(ctx.node), s = ns(st, ctx.node), first = !s.firstClear;
     s.firstClear = true;
@@ -212,7 +219,7 @@
   G.ARK.world = {
     initMap: initMap, ensure: ensure, node: node, path: path, guarded: guarded, travel: travel, fightNode: fightNode, encounterOf: encounterOf,
     afterBattle: afterBattle, weekly: weekly, shopAt: shopAt, buy: buy, sell: sell, sellPrice: sellPrice, buyRare: buyRare,
-    equip: equip, unequip: unequip, useItem: useItem, allItems: allItems, legDays: legDays, adj: adj
+    equip: equip, unequip: unequip, useItem: useItem, allItems: allItems, legDays: legDays, adj: adj, visible: visible
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.ARK.world;
 })(typeof window !== 'undefined' ? window : globalThis);

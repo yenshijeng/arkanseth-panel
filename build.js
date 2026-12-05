@@ -10,6 +10,8 @@ put('/*__LTSTORE__*/', R('src/lt-store.js'));
 put('/*__BATTLE__*/', R('src/battle.js'));
 put('/*__WORLD__*/', R('src/world.js'));
 put('/*__SIEGE__*/', R('src/siege.js'));
+put('/*__DIPLO__*/', R('src/diplo.js'));
+put('/*__ENDGAME__*/', R('src/endgame.js'));
 put('/*__AI__*/', R('src/ai.js'));
 put('/*__CORE__*/', R('src/core.js'));
 put('/*__UI__*/', R('src/ui.js'));

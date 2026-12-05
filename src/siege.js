@@ -5,7 +5,8 @@
  *  - 英雄在領地：怪潮抵達當天停下來，由玩家親自指揮守城（英雄部隊＋駐軍一起上場）。
  *  - 英雄不在：駐軍＋防禦建築自動守城（電腦對電腦），結果寫進近況。
  *  - 守方全滅而且城門被破（沒有城牆就直接算）→ 城破，照世界書規則 29：主城降 1～3 級、資源被奪 50～70%。
- *  - 怪潮只掠奪破壞，不佔領；打完就退回裂隙。陣營軍佔領留到 M14-3。
+ *  - 怪潮只掠奪破壞，不佔領；打完就退回裂隙。
+ *  - M14-3：外交敵對的鄰國也會派軍（st.siege.raid，第 8 週起每 4 週，和怪潮錯開兩週），城破結果相同，同樣不佔領；同盟陣營守城時派一隊援軍。
  */
 (function (G) {
   'use strict';
@@ -20,6 +21,7 @@
     if (!st.garrison) st.garrison = [];
     if (!st.siege) st.siege = { n: 0, history: [] };
     if (!st.siege.next) st.siege.next = schedule(st, 0);
+    if (st.pendingSiege === true) st.pendingSiege = 'wave';
     return st.siege;
   }
   function week(st) { return C().dateOf(st.day).week; }
@@ -44,6 +46,14 @@
     return Object.keys(agg).map(function (id) { return C().neutralById(id).name + ' ' + agg[id]; }).join('、');
   }
   function daysLeft(st) { ensure(st); return st.siege.next.day - st.day; }
+  /* 目前（或指定種類）的來犯者：裂隙怪潮 wave／敵對陣營軍 raid */
+  function threat(st, kind) {
+    kind = kind || st.pendingSiege || 'wave';
+    if (kind === 'raid' && st.siege.raid) { var r = st.siege.raid, fa = D().factions[r.fac]; return { kind: 'raid', name: (r.leader ? r.leader + '率領的' : '') + fa.name + '軍', fac: r.fac, stacks: r.stacks, week: r.week, trait: fa.trait, leader: r.leader }; }
+    return { kind: 'wave', name: '裂隙怪潮', stacks: st.siege.next.stacks, week: st.siege.next.week };
+  }
+  function threatName(st) { return threat(st).name; }
+  function X() { return G.ARK.diplo; }
 
   /* ---------- 每天 ---------- */
   function dayHook(st) {
@@ -52,9 +62,36 @@
     if (st.day === nx.day - warn) ev.push({ lvl: 'narrate', type: 'siege.warn', text: '裂隙騷動：' + warn + ' 天後（第' + nx.week + '週最後一天）會有一波裂隙怪潮來襲領地，規模約 ' + waveText(nx.stacks) });
     if (st.day >= nx.day && !st.pendingSiege) {
       if (C().atHome(st)) {
-        st.pendingSiege = true;
+        st.pendingSiege = 'wave';
         ev.push({ lvl: 'narrate', type: 'siege.arrive', text: '裂隙怪潮兵臨城下：' + waveText(nx.stacks) + '。英雄在城裡，親自指揮守城' });
-      } else ev = ev.concat(autoDefend(st));
+      } else ev = ev.concat(autoDefend(st, 'wave'));
+    }
+    if (X() && D().rules.diplo) ev = ev.concat(raidHook(st));
+    return ev;
+  }
+  function raidHook(st) {
+    var ev = [], r = D().rules.diplo.raid, rd = st.siege.raid;
+    if (!rd) {
+      var src = X().raidSource(st);
+      if (src) {
+        var w = X().nextRaidWeek(st, src), lead = G.ARK.endgame && G.ARK.endgame.leaderFor(st, src), stk = X().raidArmy(src, w);
+        if (lead) stk = stk.map(function (s) { return { id: s.id, n: Math.round(s.n * D().rules.endgame.leaderK) }; });
+        rd = st.siege.raid = { week: w, day: w * 7, fac: src, stacks: stk, leader: lead ? st.other.name : null };
+      }
+    }
+    if (!rd) return ev;
+    var nm = (rd.leader ? rd.leader + '率領的' : '') + X().facName(rd.fac);
+    if (!X().isHostile(st, rd.fac) && !rd.leader) {
+      st.siege.raid = null;
+      ev.push({ lvl: 'narrate', type: 'raid.cancel', text: nm + '撤回了進攻領地的計畫' });
+      return ev;
+    }
+    if (st.day === rd.day - r.warnDays) ev.push({ lvl: 'narrate', type: 'raid.warn', text: '斥候急報：' + nm + '正在集結軍隊，' + r.warnDays + ' 天後（第' + rd.week + '週最後一天）會攻打領地，規模約 ' + waveText(rd.stacks) });
+    if (st.day >= rd.day && !st.pendingSiege) {
+      if (C().atHome(st)) {
+        st.pendingSiege = 'raid';
+        ev.push({ lvl: 'narrate', type: 'raid.arrive', text: nm + '軍兵臨城下：' + waveText(rd.stacks) + '。英雄在城裡，親自指揮守城' });
+      } else ev = ev.concat(autoDefend(st, 'raid'));
     }
     return ev;
   }
@@ -74,17 +111,19 @@
     return merged.slice(0, MAX_FIELD);
   }
   function siegeOpts(st) { var d = C().defOf(st); return { side: 0, wall: d.wall, tower: d.tower, altar: d.altar, townLv: st.town.main }; }
-  function createBattle(st, withHero, seed) {
-    var f = C().fac(st), E = C().eff(st), list = defenders(st, withHero), nx = st.siege.next;
+  function createBattle(st, withHero, seed, kind) {
+    var f = C().fac(st), E = C().eff(st), list = defenders(st, withHero), th = threat(st, kind);
+    var aid = X() && D().rules.diplo ? X().allyAid(st) : null;
+    if (aid) { list = list.slice(0, MAX_FIELD - 1); list.push({ u: aid.id, n: aid.n, parts: [], ally: aid.fac }); }
     var b = B().create({
       seed: seed || (st.seed + st.day * 173 + st.rev),
       siege: siegeOpts(st),
       attacker: { name: withHero ? st.hero.name : (st.town.name || '領地') + '守軍', hero: withHero ? C().heroForBattle(st) : null,
-        stacks: list.map(function (x, i) { return { def: C().unitById(st, x.u), n: x.n, traitVs: f.trait && f.trait.vsTag, src: i, poisonMult: C().poisonMult(st), morale: withHero ? E.morale : 0, spdBonus: (withHero ? E.speed : 0) + ((f.trait && f.trait.speed) || 0) }; }) },
-      defender: { name: '裂隙怪潮', stacks: nx.stacks.map(function (s) { return { def: C().neutralById(s.id), n: s.n }; }) },
+        stacks: list.map(function (x, i) { if (x.ally) return { def: C().neutralById(x.u), n: x.n, src: i, morale: 0 }; return { def: C().unitById(st, x.u), n: x.n, traitVs: f.trait && f.trait.vsTag, src: i, poisonMult: C().poisonMult(st), morale: withHero ? E.morale : 0, spdBonus: (withHero ? E.speed : 0) + ((f.trait && f.trait.speed) || 0) }; }) },
+      defender: { name: th.name, stacks: th.stacks.map(function (s) { return { def: C().neutralById(s.id), n: s.n, traitVs: th.trait && th.trait.vsTag, spdBonus: (th.trait && th.trait.speed) || 0 }; }) },
       fleeBase: 0.5 + (withHero ? E.flee : 0)
     });
-    return { b: b, map: list };
+    return { b: b, map: list, aid: aid, kind: th.kind };
   }
 
   /* ---------- 英雄在城裡：玩家親自守城 ---------- */
@@ -92,13 +131,14 @@
     ensure(st);
     if (!st.pendingSiege) return { ok: false, err: '現在沒有怪潮來襲' };
     if (st.battle) return { ok: false, err: '已經在戰鬥中' };
-    var cb = createBattle(st, true);
-    if (!cb.map.length) {
+    var cb = createBattle(st, true, null, st.pendingSiege);
+    if (!cb.map.filter(function (x) { return !x.ally; }).length) {
       // 城裡一兵一卒都沒有：只有箭塔與城門，交給電腦打完
-      st.pendingSiege = false; return { ok: true, auto: true, events: resolveAuto(st, cb, true) };
+      var kd = st.pendingSiege; st.pendingSiege = false; return { ok: true, auto: true, events: resolveAuto(st, cb, true, kd) };
     }
     st.battle = cb.b;
-    st.battleCtx = { kind: 'siege', day: st.day, map: cb.map, enc: { label: '裂隙怪潮', stacks: st.siege.next.stacks } };
+    var th = threat(st);
+    st.battleCtx = { kind: 'siege', threat: th.kind, day: st.day, map: cb.map, enc: { label: th.name, stacks: th.stacks } };
     st.rev++;
     return { ok: true };
   }
@@ -116,45 +156,55 @@
   /* 城有沒有守住：守方贏、或拖到時間到（怪潮退走）都算守住 */
   function held(b) { return b.over && (b.over.winner === 0 || b.over.reason === 'timeout'); }
   function afterSiege(st, b, res, ev) {
+    var kd = (st.battleCtx && st.battleCtx.threat) || st.pendingSiege || 'wave';
     st.pendingSiege = false;
     var ok = held(b);
     if (res.fled) ok = false;
-    finishWave(st, ok, b, ev);
+    finishWave(st, ok, b, ev, kd);
   }
   /* ---------- 英雄不在：駐軍自動守城 ---------- */
-  function autoDefend(st) {
-    var cb = createBattle(st, false);
-    return resolveAuto(st, cb, false);
+  function autoDefend(st, kind) {
+    var cb = createBattle(st, false, null, kind || 'wave');
+    return resolveAuto(st, cb, false, kind || 'wave');
   }
-  function resolveAuto(st, cb, heroHome) {
+  function resolveAuto(st, cb, heroHome, kind) {
     var ev = [], b = cb.b;
     B().auto(b, 8000);
     var sum = B().summary(b);
     applyLosses(st, { map: cb.map }, { lost: sum.sides[0].map(function (x) { return { src: x.src, lost: x.lost }; }) });
-    var ok = held(b), lost = sum.sides[0].filter(function (x) { return x.lost > 0; }).map(function (x) { return x.name + ' ' + x.lost; });
-    var head = heroHome ? '城裡沒有部隊，只靠城防迎戰怪潮' : '英雄不在，' + (cb.map.length ? '駐軍' : '沒有駐軍，只靠城防') + '迎戰裂隙怪潮';
+    var ok = held(b), lost = sum.sides[0].filter(function (x) { return x.lost > 0 && !(cb.map[x.src] || {}).ally; }).map(function (x) { return x.name + ' ' + x.lost; });
+    var nm = threat(st, kind).name, own = cb.map.filter(function (x) { return !x.ally; }).length;
+    var head = heroHome ? '城裡沒有部隊，只靠城防迎戰' + nm : '英雄不在，' + (own ? '駐軍' : '沒有駐軍，只靠城防') + '迎戰' + nm;
     ev.push({ lvl: 'narrate', type: 'siege.auto', text: head + '：' + (ok ? '守住了' : '城被攻破') + (lost.length ? '；駐軍損失 ' + lost.join('、') : '') });
     if (ok) {
       var gold = Math.round(Math.sqrt(sum.killedHP[0]) * 6 / 10) * 10; st.res.gold += gold;
       if (gold) ev.push({ lvl: 'digest', type: 'siege.loot', text: '清掃戰場：金幣 +' + gold });
     }
     st.lastSiege = { day: st.day, auto: true, held: ok, log: b.log.slice(-40) };
-    finishWave(st, ok, b, ev);
+    finishWave(st, ok, b, ev, kind);
     ev.forEach(function (e) { C().addLog(st, e); });
     return ev;
   }
   function rint(st, salt, lo, hi) { var x = (st.seed * 2654435761 + st.day * 7919 + salt * 104729) >>> 0; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; return lo + ((x >>> 0) % (hi - lo + 1)); }
   /* 城破：世界書規則 29 原文——主城降 1～3 級、資源被奪 50～70%（駐軍此時已全滅） */
-  function fall(st, ev) {
+  function fall(st, ev, who) {
     var down = rint(st, 1, 1, 3), before = st.town.main;
     st.town.main = Math.max(1, st.town.main - down);
     var pct = rint(st, 2, 50, 70), took = [];
     C().RES.forEach(function (k) { var t = Math.floor(st.res[k] * pct / 100); st.res[k] -= t; if (t) took.push(C().resName(st, k) + ' ' + t); });
     st.garrison = [];
-    ev.push({ lvl: 'narrate', type: 'siege.fall', text: '城破：怪潮衝進城裡肆虐後退回裂隙。主城從 Lv' + before + ' 降到 Lv' + st.town.main + '，資源被奪走 ' + pct + '%（' + took.join('、') + '）' });
+    ev.push({ lvl: 'narrate', type: 'siege.fall', text: '城破：' + (who ? who + '攻進城裡，燒殺搶掠一番後撤回本國' : '怪潮衝進城裡肆虐後退回裂隙') + '。' + (before > st.town.main ? '主城從 Lv' + before + ' 降到 Lv' + st.town.main : '主城被砸得殘破，但已經是最低等級') + '，資源被奪走 ' + pct + '%（' + took.join('、') + '）' });
     return { down: before - st.town.main, pct: pct };
   }
-  function finishWave(st, ok, b, ev) {
+  function finishWave(st, ok, b, ev, kind) {
+    if (kind === 'raid' && st.siege.raid) {
+      var rd = st.siege.raid, nm = (rd.leader ? rd.leader + '率領的' : '') + D().factions[rd.fac].name, rr = { kind: 'raid', fac: rd.fac, week: rd.week, held: ok, leader: rd.leader || null };
+      if (!ok) rr.fall = fall(st, ev, nm + '軍');
+      else { var rp = D().rules.diplo.raid.rep; st.rep = (st.rep || 0) + rp; ev.push({ lvl: 'narrate', type: 'raid.held', text: '擊退了' + nm + '的進攻（聲望 +' + rp + '）' }); }
+      if (rd.leader && G.ARK.endgame) G.ARK.endgame.afterLeaderRaid(st, ok, ev);
+      st.siege.history.push(rr); st.siege.raid = null; st.rev++;
+      return;
+    }
     var nx = st.siege.next, rec = { k: nx.k, week: nx.week, held: ok };
     if (!ok) rec.fall = fall(st, ev);
     else ev.push({ lvl: 'narrate', type: 'siege.held', text: '第' + nx.week + '週的裂隙怪潮被擊退' });
@@ -183,7 +233,7 @@
   G.ARK.siege = {
     ensure: ensure, schedule: schedule, waveOf: waveOf, WAVE: WAVE, waveText: waveText, daysLeft: daysLeft, dayHook: dayHook,
     defenders: defenders, createBattle: createBattle, startSiege: startSiege, applyLosses: applyLosses, afterSiege: afterSiege,
-    autoDefend: autoDefend, fall: fall, moveTroops: moveTroops, MAX_FIELD: MAX_FIELD
+    autoDefend: autoDefend, fall: fall, moveTroops: moveTroops, MAX_FIELD: MAX_FIELD, threat: threat, threatName: threatName
   };
   if (typeof module !== 'undefined') module.exports = G.ARK.siege;
 })(typeof window !== 'undefined' ? window : global);
