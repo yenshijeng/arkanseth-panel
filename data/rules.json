@@ -213,7 +213,7 @@
     "warnDays": 7,
     "_balance": "平衡開關（2026-12-05 定案）：capWeek>0 時怪潮強度停在該週（用戶決定不封頂＝0）；repHeld 每守住一波怪潮加的聲望；heroSafe=true 時守城戰敗英雄由親衛護送撤出、城照舊規則 29 被破，不 game over",
     "capWeek": 0,
-    "repHeld": 3,
+    "repHeld": 5,
     "heroSafe": true
   },
   "diplo": {
