@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M12 0.12.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M13 0.13.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -193,7 +193,7 @@
     if (a.heal) o.push('治療' + a.heal); if (a.noMeleePenalty) o.push('近戰無懲罰'); if (a.charge) o.push('衝鋒'); if (a.resurrect) o.push('復活');
     if (a.vsTag) { var TN = { undead: '亡靈', demon: '惡魔', celestial: '天界', living: '活物' }; o.push('克制' + Object.keys(a.vsTag).map(function (k) { return TN[k] || k; }).join('與')); }
     if (a.noRetal) o.push('敵人無法反擊'); if (a.drain) o.push('吸血'); if (a.deathBlow) o.push('致命一擊'); if (a.splash) o.push('波及相鄰');
-    if (a.terror) o.push('震懾'); if (a.root) o.push(u.tags.indexOf('swamp') >= 0 ? '纏繞' : '樹根纏繞'); if (a.poison) o.push('毒' + Math.round(a.poison * 100) + '%'); if (a.fireShield) o.push('烈焰反噬'); if (a.spellResist) o.push('魔法抗性' + Math.round(a.spellResist * 100) + '%');
+    if (a.terror) o.push('震懾'); if (a.root) o.push(u.tags.indexOf('swamp') >= 0 ? '纏繞' : '樹根纏繞'); if (a.poison) o.push('毒' + Math.round(a.poison * 100) + '%'); if (a.fireShield) o.push('烈焰反噬'); if (a.spellResist) o.push('魔法抗性' + Math.round(a.spellResist * 100) + '%'); if (a.repair) o.push('修理機械' + a.repair); if (u.tags.indexOf('construct') >= 0) o.push('機械');
     return o.length ? '｜' + o.join('、') : '';
   }
   function pageArmy() {
@@ -503,7 +503,7 @@
     if (sp.kind === 'shield') return x.side === 0 && x.n > 0 && !x.shield;
     if (sp.kind === 'ward') return x.side === 0 && x.n > 0 && !x.warded;
     if (sp.kind === 'rally') return x.side === 0 && x.n > 0 && !x.rallied;
-    if (sp.target === 'ally') return x.side === 0 && (x.n < x.n0 || x.top < x.hp) && (sp.kind !== 'mend' || x.n > 0);
+    if (sp.target === 'ally') return x.side === 0 && (x.n < x.n0 || x.top < x.hp) && (sp.kind !== 'mend' || x.n > 0) && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0);
     return x.side === 0;
   }
   function battleAct(a) {

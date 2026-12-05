@@ -53,7 +53,7 @@
         u.id = 's' + s + '_' + i; u.side = s; u.n = st.n; u.n0 = st.n; u.top = u.hp;
         u.pos = { c: s === 0 ? 0 : COLS - 1, r: rows[i] };
         u.spd += st.spdBonus || 0;
-        u.shots = u.abil.shots || 0; u.psnMult = st.poisonMult || 0; u.psn = 0; u.psnLeft = 0; u.retal = 0; u.defending = false; u.waited = false; u.resUsed = false; u.morale = st.morale || 0;
+        u.shots = u.abil.shots || 0; u.psnMult = st.poisonMult || 0; u.psn = 0; u.psnLeft = 0; u.retal = 0; u.defending = false; u.waited = false; u.resUsed = false; u.morale = u.tags.indexOf('construct') >= 0 ? 0 : (st.morale || 0);
         u.src = st.src == null ? i : st.src;
         b.units.push(u);
       });
@@ -85,6 +85,15 @@
       var k = applyDamage(b, u, u.psn); u.psnLeft--;
       log(b, u.name + ' 毒發：傷害 ' + u.psn + '，擊殺 ' + k + (u.n ? '' : '（全滅）'));
       if (!u.psnLeft) u.psn = 0;
+    });
+    /* 工程師：每回合開始修理一隊受損最重的我方機械部隊（可讓損毀的重新站起） */
+    if (b.round > 1) b.units.forEach(function (u) {
+      if (u.n <= 0 || !u.abil.repair) return;
+      var best = null, bl = 0;
+      alive(b, u.side).forEach(function (x) { if (x.tags.indexOf('construct') < 0) return; var l = x.n0 * x.hp - ((x.n - 1) * x.hp + x.top); if (l > bl) { bl = l; best = x; } });
+      if (!best) return;
+      var amt = Math.min(bl, u.abil.repair * u.n), back = revive(best, amt);
+      log(b, u.name + ' 修理 ' + best.name + '：回復 ' + amt + ' 生命' + (back ? '，' + back + ' 具重新站起' : ''));
     });
     b.units.forEach(function (u) { if (u.n > 0) { u.retal = retalOf(u); u.waited = false; u.acted = false; } });
     b.queue = alive(b).sort(function (x, y) { return y.spd - x.spd || x.side - y.side || (x.id < y.id ? -1 : 1); }).map(function (u) { return u.id; });
@@ -201,7 +210,7 @@
     return before - d.n;
   }
   /* 中毒：之後兩回合開始時各受一次毒傷；沼澤、亡靈免疫；重複中毒取較大的毒傷並重算兩回合 */
-  function poisonProof(t) { return t.tags.indexOf('swamp') >= 0 || t.tags.indexOf('undead') >= 0; }
+  function poisonProof(t) { return t.tags.indexOf('swamp') >= 0 || t.tags.indexOf('undead') >= 0 || t.tags.indexOf('construct') >= 0; }
   function poisonUnit(b, t, amt) {
     amt = Math.round(amt); if (amt < 1 || t.n <= 0 || poisonProof(t)) return false;
     t.psn = Math.max(t.psn || 0, amt); t.psnLeft = 2;
@@ -311,6 +320,11 @@
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       log(b, '英雄施放「' + sp.name + '」→ ' + spellHit(b, sp, t, amt));
       if (sp.poison && t._hit) poisonUnit(b, t, t._hit * sp.poison);
+    } else if (sp.kind === 'haste') {
+      b.hasted = b.hasted || [false, false]; if (b.hasted[side]) return err('這場戰鬥已經超載過了');
+      var hv = Math.max(1, Math.min(4, Math.round(amt))); b.hasted[side] = true;
+      alive(b, side).forEach(function (x) { x.spd += hv; });
+      log(b, '英雄施放「' + sp.name + '」：全軍速度 +' + hv);
     } else if (sp.kind === 'root') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       if (t.tags.indexOf('dwarf') >= 0) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：山岩意志，不受影響');
@@ -363,6 +377,7 @@
       log(b, '英雄施放「' + sp.name + '」：' + cp.join('；'));
     } else if (sp.kind === 'mend') {
       t = unit(b, a.target); if (!t || t.side !== side || t.n <= 0) return err('目標不正確');
+      if (sp.onlyTag && t.tags.indexOf(sp.onlyTag) < 0) return err('這個法術只能用在機械部隊');
       var mb = revive(t, Math.round(amt)); log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：回復生命' + (mb ? '，倒下的 ' + mb + ' 名重新站起' : ''));
     } else if (sp.kind === 'resurrect') {
       t = unit(b, a.target); if (!t || t.side !== side) return err('目標不正確');
@@ -387,7 +402,7 @@
     return out;
   }
   /* 不會被震懾／致盲的部隊：亡靈、森林（心智堅定）、矮人（山岩意志） */
-  function mindProof(t) { return ['undead', 'nature', 'dwarf'].some(function (g) { return t.tags.indexOf(g) >= 0; }); }
+  function mindProof(t) { return ['undead', 'nature', 'dwarf', 'construct'].some(function (g) { return t.tags.indexOf(g) >= 0; }); }
   function spellMul(sp, t) {
     if (sp.element === 'fire' && t.tags.indexOf('fireproof') >= 0) return 0;
     var bonus = 0; t.tags.forEach(function (g) { if (sp.vsTag && sp.vsTag[g]) bonus += sp.vsTag[g]; });
@@ -485,7 +500,8 @@
           var sc = 0; chainTargets(b, t, sp.jumps || 3).forEach(function (e, i) { sc += Math.min(amt * Math.pow(sp.falloff || 0.5, i) * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
-        if (sp.kind === 'mend') alive(b, side).forEach(function (x) { var lost = (x.n0 * x.hp) - ((x.n - 1) * x.hp + x.top); if (lost <= 0) return; var sc = Math.min(amt, lost) / x.hp * value(x) * 1.1; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; });
+        if (sp.kind === 'haste' && b.round <= 2 && !(b.hasted && b.hasted[side])) { var hs = 0, hv2 = Math.max(1, Math.min(4, Math.round(amt))); alive(b, side).forEach(function (x) { hs += value(x) * x.n * 0.02 * hv2; }); if (!best || hs > best.sc) best = { sc: hs, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
+        if (sp.kind === 'mend') alive(b, side).forEach(function (x) { if (sp.onlyTag && x.tags.indexOf(sp.onlyTag) < 0) return; var lost = (x.n0 * x.hp) - ((x.n - 1) * x.hp + x.top); if (lost <= 0) return; var sc = Math.min(amt, lost) / x.hp * value(x) * 1.1; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; });
         if (sp.kind === 'resurrect') b.units.forEach(function (x) { if (x.side === side && x.n0 > x.n && (!sp.onlyTag || x.tags.indexOf(sp.onlyTag) >= 0)) { var sc = Math.min(amt / x.hp, x.n0 - x.n) * value(x) * 1.2; if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: x.id } }; } });
       });
       if (best && best.sc > 0.5) return best.a;

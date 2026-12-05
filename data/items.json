@@ -299,6 +299,17 @@
         "dmgTaken": 0.05
       },
       "src": "物品08"
+    },
+    {
+      "id": "legend_proto_core",
+      "name": "初代核心・原型機",
+      "rank": "傳說",
+      "slot": "offhand",
+      "eff": {
+        "pow": 2,
+        "speed": 1
+      },
+      "src": "物品10"
     }
   ],
   "consumables": [

@@ -311,6 +311,40 @@
       "perPow": 7,
       "poison": 0.5,
       "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×7＋14 傷害，並讓牠們中毒（之後兩回合各再受一半）"
+    },
+    {
+      "id": "air_blast",
+      "school": "air",
+      "name": "氣壓衝擊",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 18,
+      "perPow": 9,
+      "desc": "把壓縮的氣流砸向一隊敵軍，造成 魔力×9＋18 傷害"
+    },
+    {
+      "id": "repair",
+      "school": "air",
+      "name": "緊急修復",
+      "cost": 15,
+      "target": "ally",
+      "kind": "mend",
+      "onlyTag": "construct",
+      "base": 30,
+      "perPow": 18,
+      "desc": "修好一隊機械部隊：回復 魔力×18＋30 生命，損毀的機械可以重新站起（只能用在機械部隊）"
+    },
+    {
+      "id": "overdrive",
+      "school": "air",
+      "name": "全軍超載",
+      "cost": 25,
+      "target": "allAllies",
+      "kind": "haste",
+      "base": 1,
+      "perPow": 0.25,
+      "desc": "風之力灌進全軍，我方所有部隊速度 +（1＋魔力÷4，最多 +4），持續整場戰鬥；每場戰鬥只能施放一次"
     }
   ]
 }

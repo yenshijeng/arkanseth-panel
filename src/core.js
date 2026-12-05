@@ -234,7 +234,8 @@
 
   /* ---------- 招募 ---------- */
   function priceFor(st, tier, up) {
-    var p = priceOf(tier, up), d = eff(st).recruitDiscount;
+    var p = priceOf(tier, up), d = eff(st).recruitDiscount, spc = fac(st).buildings && fac(st).buildings.special;
+    if (st.town && st.town.special && spc && spc.effect && spc.effect.constructDiscount) { var uu = unitOf(st, tier, up); if (uu && uu.tags.indexOf('construct') >= 0) d += spc.effect.constructDiscount; }
     return { gold: Math.round(p.gold * (1 - d)), rare: p.rare };
   }
   function priceOf(tier, up) {

@@ -29,6 +29,7 @@ function abilMult(a) {
   if (a.spellResist) m *= 1 + a.spellResist * 0.1;
   if (a.root) m *= 1.1;
   if (a.poison) m *= 1 + a.poison * 1.5;
+  if (a.repair) m *= 1 + a.repair * 0.04;
   return m;
 }
 function power(u) {

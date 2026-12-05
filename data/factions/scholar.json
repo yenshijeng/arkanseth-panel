@@ -1,0 +1,396 @@
+{
+  "schema": "ark.faction.v1",
+  "id": "scholar",
+  "name": "學者共和",
+  "region": "東北工業城邦",
+  "map": "works",
+  "rare": {
+    "id": "rare",
+    "name": "齒輪核心"
+  },
+  "school": [
+    "air"
+  ],
+  "trait": {
+    "name": "精密機械",
+    "desc": "機械部隊不受士氣影響（不會高昂也不會低落），不會中毒，也不受致盲等心智法術影響"
+  },
+  "buildings": {
+    "main": {
+      "name": "機械核心中樞",
+      "desc": "城鎮核心，等級即城鎮等級",
+      "img": "ark_scholar_b_main"
+    },
+    "tavern": {
+      "name": "齒輪沙龍",
+      "img": "ark_scholar_b_tavern"
+    },
+    "lumber": {
+      "name": "蒸汽鋸木廠",
+      "img": "ark_scholar_b_lumber"
+    },
+    "mine": {
+      "name": "鑽井礦場",
+      "img": "ark_scholar_b_mine"
+    },
+    "refine": {
+      "name": "核心精煉所",
+      "img": "ark_scholar_b_refine"
+    },
+    "special": {
+      "name": "中央齒輪塔",
+      "desc": "機械部隊（傀儡、砲塔、巨像、守護者）的招募與升級金幣 −20%（蓋好立即生效）",
+      "effect": {
+        "constructDiscount": 0.2
+      },
+      "img": "ark_scholar_b_special"
+    },
+    "dwell": [
+      {
+        "tier": 1,
+        "name": "傀儡組裝廠",
+        "ext": "傀儡組裝廠・擴建",
+        "img": "ark_scholar_b_t1"
+      },
+      {
+        "tier": 2,
+        "name": "蒸汽弩坊",
+        "ext": "蒸汽弩坊・擴建",
+        "img": "ark_scholar_b_t2"
+      },
+      {
+        "tier": 3,
+        "name": "工程學會",
+        "ext": "工程學會・擴建",
+        "img": "ark_scholar_b_t3"
+      },
+      {
+        "tier": 4,
+        "name": "飛艇塢",
+        "ext": "飛艇塢・擴建",
+        "img": "ark_scholar_b_t4"
+      },
+      {
+        "tier": 5,
+        "name": "雷紋砲坊",
+        "ext": "雷紋砲坊・擴建",
+        "img": "ark_scholar_b_t5"
+      },
+      {
+        "tier": 6,
+        "name": "巨像鑄造廠",
+        "ext": "巨像鑄造廠・擴建",
+        "img": "ark_scholar_b_t6"
+      },
+      {
+        "tier": 7,
+        "name": "核心聖所",
+        "ext": "核心聖所・擴建",
+        "img": "ark_scholar_b_t7"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "g1",
+      "tier": 1,
+      "name": "機械傀儡兵",
+      "atk": 4,
+      "def": 4,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 10,
+      "spd": 4,
+      "tags": [
+        "construct"
+      ],
+      "abil": {},
+      "img": "ark_scholar_u1"
+    },
+    {
+      "id": "g1u",
+      "tier": 1,
+      "up": true,
+      "name": "強化傀儡兵",
+      "atk": 5,
+      "def": 6,
+      "dmg": [
+        1,
+        3
+      ],
+      "hp": 11,
+      "spd": 4,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "defendX2": true
+      },
+      "img": "ark_scholar_u1u"
+    },
+    {
+      "id": "g2",
+      "tier": 2,
+      "name": "蒸汽弩手",
+      "atk": 5,
+      "def": 3,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 10,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 10
+      },
+      "img": "ark_scholar_u2"
+    },
+    {
+      "id": "g2u",
+      "tier": 2,
+      "up": true,
+      "name": "蒸汽連弩手",
+      "atk": 6,
+      "def": 4,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 10,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "shots": 12,
+        "doubleShot": true
+      },
+      "img": "ark_scholar_u2u"
+    },
+    {
+      "id": "g3",
+      "tier": 3,
+      "name": "工程師",
+      "atk": 7,
+      "def": 6,
+      "dmg": [
+        3,
+        5
+      ],
+      "hp": 29,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "repair": 3
+      },
+      "img": "ark_scholar_u3"
+    },
+    {
+      "id": "g3u",
+      "tier": 3,
+      "up": true,
+      "name": "首席工程師",
+      "atk": 8,
+      "def": 8,
+      "dmg": [
+        3,
+        6
+      ],
+      "hp": 28,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "repair": 5
+      },
+      "img": "ark_scholar_u3u"
+    },
+    {
+      "id": "g4",
+      "tier": 4,
+      "name": "飛艇突擊兵",
+      "atk": 9,
+      "def": 7,
+      "dmg": [
+        4,
+        6
+      ],
+      "hp": 30,
+      "spd": 5,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "fly": true
+      },
+      "img": "ark_scholar_u4"
+    },
+    {
+      "id": "g4u",
+      "tier": 4,
+      "up": true,
+      "name": "飛艇突擊隊",
+      "atk": 9,
+      "def": 8,
+      "dmg": [
+        4,
+        7
+      ],
+      "hp": 30,
+      "spd": 6,
+      "tags": [
+        "living"
+      ],
+      "abil": {
+        "fly": true,
+        "noRetal": true
+      },
+      "img": "ark_scholar_u4u"
+    },
+    {
+      "id": "g5",
+      "tier": 5,
+      "name": "雷紋砲塔",
+      "atk": 12,
+      "def": 10,
+      "dmg": [
+        9,
+        13
+      ],
+      "hp": 60,
+      "spd": 3,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "shots": 8
+      },
+      "img": "ark_scholar_u5"
+    },
+    {
+      "id": "g5u",
+      "tier": 5,
+      "up": true,
+      "name": "雷紋重砲",
+      "atk": 12,
+      "def": 11,
+      "dmg": [
+        9,
+        13
+      ],
+      "hp": 60,
+      "spd": 3,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "shots": 10,
+        "splash": true
+      },
+      "img": "ark_scholar_u5u"
+    },
+    {
+      "id": "g6",
+      "tier": 6,
+      "name": "齒輪巨像",
+      "atk": 14,
+      "def": 16,
+      "dmg": [
+        15,
+        21
+      ],
+      "hp": 115,
+      "spd": 5,
+      "tags": [
+        "construct"
+      ],
+      "abil": {},
+      "img": "ark_scholar_u6"
+    },
+    {
+      "id": "g6u",
+      "tier": 6,
+      "up": true,
+      "name": "蒸汽巨像",
+      "atk": 15,
+      "def": 18,
+      "dmg": [
+        16,
+        22
+      ],
+      "hp": 120,
+      "spd": 6,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "retal": 2
+      },
+      "img": "ark_scholar_u6u"
+    },
+    {
+      "id": "g7",
+      "tier": 7,
+      "name": "核心守護者",
+      "atk": 22,
+      "def": 22,
+      "dmg": [
+        35,
+        45
+      ],
+      "hp": 240,
+      "spd": 6,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "spellResist": 0.3
+      },
+      "img": "ark_scholar_u7"
+    },
+    {
+      "id": "g7u",
+      "tier": 7,
+      "up": true,
+      "name": "原型守護者",
+      "atk": 23,
+      "def": 26,
+      "dmg": [
+        36,
+        46
+      ],
+      "hp": 230,
+      "spd": 7,
+      "tags": [
+        "construct"
+      ],
+      "abil": {
+        "spellResist": 0.5,
+        "retal": 2
+      },
+      "img": "ark_scholar_u7u"
+    }
+  ],
+  "spells": [
+    "air_blast",
+    "repair",
+    "overdrive"
+  ],
+  "hero": {
+    "name": "艾莉卡・齒輪心",
+    "title": "技術官僚議會代表",
+    "img": "ark_portrait_erika"
+  },
+  "town": {
+    "img": "ark_town_scholar_1"
+  },
+  "order": 10
+}

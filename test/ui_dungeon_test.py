@@ -10,7 +10,7 @@ try:
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto('http://localhost:8774/index.html'); pg.wait_for_selector('#nGo')
-    opts = pg.eval_on_selector_all('#nFac option', 'o=>o.map(x=>x.value)'); assert opts == ['heaven', 'undead', 'inferno', 'academy', 'sylvan', 'dwarf', 'dungeon', 'horde', 'swamp'], opts
+    opts = pg.eval_on_selector_all('#nFac option', 'o=>o.map(x=>x.value)'); assert opts == ['heaven', 'undead', 'inferno', 'academy', 'sylvan', 'dwarf', 'dungeon', 'horde', 'swamp', 'scholar'], opts
     pg.select_option('#nFac', 'dungeon'); pg.fill('#nName', '蛛語'); pg.click('#nGo'); pg.wait_for_selector('#endDay')
     ev = lambda js: pg.evaluate(js)
     assert ev('window.__ark.st.faction') == 'dungeon' and ev("window.__ark.st.army[0].u") == 'k1'

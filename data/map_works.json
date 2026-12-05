@@ -1,0 +1,276 @@
+{
+  "schema": "ark.map.v1",
+  "id": "works",
+  "name": "東北工業城邦",
+  "_note": "M13 學者共和的地圖：東北工業城邦＋三界埠。結構與守軍強度沿用中央平原，只換名稱與描述。",
+  "start": "home",
+  "nodes": [
+    {
+      "id": "home",
+      "name": "你的領地",
+      "type": "town",
+      "x": 18,
+      "y": 48,
+      "desc": "拓荒聚落。英雄在這裡才能招募、升級兵種。"
+    },
+    {
+      "id": "cross",
+      "name": "齒輪岔道",
+      "type": "road",
+      "x": 42,
+      "y": 42,
+      "desc": "鋪著鐵軌的岔路口，路標是一座還在轉的小齒輪鐘。"
+    },
+    {
+      "id": "saw",
+      "name": "河畔鋸木場",
+      "type": "mine",
+      "res": "wood",
+      "x": 10,
+      "y": 24,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_bandit",
+          "n": 14
+        }
+      ],
+      "desc": "河邊的舊鋸木場，水車帶著大圓鋸，一夥盜匪佔了這裡。"
+    },
+    {
+      "id": "pit",
+      "name": "廢棄礦井",
+      "type": "mine",
+      "res": "ore",
+      "x": 14,
+      "y": 66,
+      "week": 1,
+      "guard": [
+        {
+          "id": "n_skel",
+          "n": 22
+        }
+      ],
+      "desc": "豎井上的絞盤早就停了，井底有骸骨遊蕩。"
+    },
+    {
+      "id": "gold1",
+      "name": "銅鐘金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 46,
+      "y": 18,
+      "week": 2,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_wolf",
+          "n": 16
+        }
+      ],
+      "desc": "山坡上的金礦，礦口掛著一口生鏽的銅鐘，狼群把礦道當巢。"
+    },
+    {
+      "id": "den1",
+      "name": "煙囪匪窟",
+      "type": "den",
+      "x": 62,
+      "y": 30,
+      "week": 3,
+      "guard": [
+        {
+          "id": "n_wolf",
+          "n": 16
+        },
+        {
+          "id": "n_spear",
+          "n": 15
+        }
+      ],
+      "desc": "一排倒塌的磚造煙囪，野狼與投矛流寇輪流盤踞。"
+    },
+    {
+      "id": "silver",
+      "name": "核心沉積坑",
+      "type": "mine",
+      "res": "rare",
+      "x": 80,
+      "y": 18,
+      "week": 4,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 18
+        }
+      ],
+      "desc": "挖出齒輪核心的露天坑，坑壁的晶脈微微發亮，一群廢棄的石像守衛還在巡邏。"
+    },
+    {
+      "id": "capital",
+      "name": "齒輪之都",
+      "type": "capital",
+      "x": 58,
+      "y": 56,
+      "desc": "學者共和的首都，蒸汽與齒輪的城市；高級商店販售定向傳送卷軸。"
+    },
+    {
+      "id": "den2",
+      "name": "斷橋碑林",
+      "type": "den",
+      "x": 40,
+      "y": 68,
+      "week": 6,
+      "guard": [
+        {
+          "id": "n_garg",
+          "n": 20
+        },
+        {
+          "id": "n_garg",
+          "n": 20
+        }
+      ],
+      "desc": "一座斷掉的鐵橋下立滿紀念碑，看守石像夜裡會醒來。"
+    },
+    {
+      "id": "gold2",
+      "name": "蒸汽金礦",
+      "type": "mine",
+      "res": "gold",
+      "x": 74,
+      "y": 66,
+      "week": 7,
+      "guard": [
+        {
+          "id": "n_ogre",
+          "n": 20
+        },
+        {
+          "id": "n_centaur",
+          "n": 20
+        }
+      ],
+      "desc": "用蒸汽抽水機排水的深金礦，食人魔與半人馬輪流把持。"
+    },
+    {
+      "id": "ruin",
+      "name": "初代工坊遺址",
+      "type": "ruin",
+      "x": 90,
+      "y": 46,
+      "week": 12,
+      "guard": [
+        {
+          "id": "n_echo",
+          "n": 30
+        },
+        {
+          "id": "n_wyvern",
+          "n": 10
+        },
+        {
+          "id": "n_echo",
+          "n": 18
+        }
+      ],
+      "reward": {
+        "items": [
+          "legend_proto_core"
+        ],
+        "epicRoll": 1,
+        "gold": 3000
+      },
+      "desc": "技術官僚革命時第一座工坊的廢墟，裂隙殘響徘徊；傳說初代核心的原型機就鎖在地下室。"
+    },
+    {
+      "id": "port",
+      "name": "三界埠",
+      "type": "market",
+      "x": 96,
+      "y": 6,
+      "desc": "森林、沼澤與學院交界的中立貿易城，城內不准動武。可買裝備、消耗品與各陣營稀有資源。"
+    }
+  ],
+  "edges": [
+    [
+      "home",
+      "cross",
+      1
+    ],
+    [
+      "home",
+      "saw",
+      1
+    ],
+    [
+      "home",
+      "pit",
+      1
+    ],
+    [
+      "cross",
+      "gold1",
+      1
+    ],
+    [
+      "cross",
+      "capital",
+      1
+    ],
+    [
+      "cross",
+      "den1",
+      1
+    ],
+    [
+      "cross",
+      "den2",
+      1
+    ],
+    [
+      "den1",
+      "silver",
+      1
+    ],
+    [
+      "den2",
+      "gold2",
+      1
+    ],
+    [
+      "capital",
+      "gold2",
+      1
+    ],
+    [
+      "gold2",
+      "ruin",
+      1
+    ],
+    [
+      "capital",
+      "ruin",
+      2
+    ],
+    [
+      "silver",
+      "port",
+      3
+    ],
+    [
+      "cross",
+      "port",
+      4
+    ]
+  ],
+  "mineIncome": {
+    "gold": 500,
+    "wood": 200,
+    "ore": 200,
+    "rare": 25
+  },
+  "denGrowth": 0.15
+}
