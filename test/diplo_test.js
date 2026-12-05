@@ -93,7 +93,9 @@ t('另一位異界者：開局暗中選定；聲望到 30 才有傳聞', () => {
   const s = game(); assert.ok(['kaoru', 'hayate'].includes(s.other.who)); assert.notStrictEqual(s.other.fac, s.faction);
   assert.strictEqual(s.other.stage, 'hidden'); assert.doesNotMatch(A.snapshot(s), /神崎薰|宇宮颯|崛起得很快/);
   s.rep = 30; const ev = C.endDay(s); assert.ok(ev.some(e => e.type === 'other.rumor'));
-  assert.match(A.snapshot(s), /崛起得很快/); assert.doesNotMatch(A.snapshot(s), new RegExp(s.other.name));
+  assert.match(A.snapshot(s), /崛起得很快/);
+  // 名字只出現在「只給 AI 的資料」那句（讓 AI 相遇時寫對外貌），傳聞那行不寫名字
+  const snap = A.snapshot(s); assert.doesNotMatch(snap.split('\n').find(l => l.startsWith('傳聞')), new RegExp(s.other.name)); assert.match(snap, new RegExp('只給 AI 的資料：他是' + s.other.name));
 });
 t('AI 事件 meet、bond：要有傳聞、要引句、三天一次；宇宮颯決裂就宣戰', () => {
   let s = game(); s.other.who = 'hayate'; s.other.name = '宇宮颯'; s.other.fac = 'horde';

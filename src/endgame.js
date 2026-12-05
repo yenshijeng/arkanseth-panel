@@ -147,7 +147,9 @@
     if (!ensure(st)) return [];
     var r = [];
     if (!st.endgame.open) r.push('歸途裂隙與歸途之影還沒出現，不要提起、不要暗示回家的方法。');
-    else r.push('歸途之影的戰鬥、回家與否都由面板結算；走或留只能由玩家親口決定，AI 不替玩家選。');
+    else r.push('歸途之影的戰鬥、回家與否都由面板結算；走或留只能由玩家親口決定，AI 不替玩家選。座標與面板只有兩位異界者看得見，其他 NPC 不知道面板的存在，也不會提起。');
+    var p = st.endgame.bossDown && !st.endgame.closed && !st.endgame.ending ? pathState(st) : null;
+    if (p && (p.kind === 'both' || p.kind === 'solo')) r.push('路徑已經成形：用括號旁白提醒玩家到面板地圖的「歸途裂隙」做出走或留的決定，按鈕可以放一個「到裂隙做出決定」。');
     if (st.other && st.other.captive) r.push('處決或放走俘虜由玩家在面板決定，NPC 只能勸，不能動手。');
     return r;
   }

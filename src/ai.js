@@ -43,7 +43,7 @@
     var lines = [
       '【系統面板資料】以下由面板計算，是唯一數值來源。照抄，不要自己算、不要補發。',
       '時間：' + d.label + '・' + d.season,
-      '位置：' + c.data().map.name + '・' + at.name + (home || at.type === 'market' || at.type === 'capital' ? '（城內）' : '（野外）'),
+      '位置：' + (at.type === 'market' ? '' : c.data().map.name + '・') + at.name + (home || at.type === 'market' || at.type === 'capital' ? '（城內）' : '（野外）'),
       '英雄：' + h.name + '｜' + f.name + '｜Lv' + h.lv + '｜攻' + c.attr(st, 'atk') + ' 防' + c.attr(st, 'def') + ' 魔' + c.attr(st, 'pow') + ' 知' + c.attr(st, 'know') + '｜法力 ' + h.mana + '/' + c.maxManaOf(st) + '｜聲望 ' + repLevel(st.rep || 0),
       '領地：' + (st.town.name || '（未命名）') + ' Lv' + st.town.main + '（' + townWord(st.town.main) + '）｜工地：' + q,
       '資源：金幣 ' + fmt(st.res.gold) + '｜木材 ' + fmt(st.res.wood) + '｜礦石 ' + fmt(st.res.ore) + '｜' + f.rare.name + ' ' + fmt(st.res.rare),
@@ -73,9 +73,11 @@
   function battleReport(st) {
     var lb = st.lastBattle; if (!lb) return '';
     var lost = lb.lost.filter(function (l) { return l.lost > 0 && l.src !== -2; }).map(function (l) { return l.name + '−' + l.lost; }).join('、') || '無';
+    var al = lb.lost.filter(function (l) { return l.src === -2; })[0], o = st.other;
+    var ally = al ? '｜盟軍：' + (o && o.name ? o.name + '帶來的' : '') + al.name + '並肩作戰' + (al.lost > 0 ? '（折損 ' + al.lost + '）' : '') : '';
     var foes = (lb.enc && lb.enc.stacks || []).map(function (x) { var u = C().neutralById(x.id); return (u ? u.name : x.id) + '×' + x.n; }).join('、');
     var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : lb.siege ? '守城（領地遭' + (lb.siege.kind === 'raid' ? C().data().factions[lb.siege.fac].name + '軍' : '裂隙怪潮') + '攻擊）' : '領地城郊';
-    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
+    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + ally + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
   }
 
   /* ---------- AI 回傳區塊 ---------- */

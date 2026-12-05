@@ -210,7 +210,11 @@
     "_note": "M14-2 裂隙怪潮：第 firstWeek 週起每 every 週一次，在該週最後一天抵達；warnDays 天前預警",
     "firstWeek": 6,
     "every": 4,
-    "warnDays": 7
+    "warnDays": 7,
+    "_balance": "平衡開關（實測 2026-12-05）：capWeek>0 時怪潮強度停在該週；repHeld 每守住一波加的聲望；heroSafe=true 時守城戰敗英雄撤出、不 game over。0/false = 原行為",
+    "capWeek": 0,
+    "repHeld": 0,
+    "heroSafe": false
   },
   "diplo": {
     "_note": "M14-3 外交（舊規則 31、48）：五級量表以 -100～100 的關係值記錄；固定死線（天堂對地獄、天堂對亡靈）鎖在敵對；raid.k、outpost.k 由 tools/sim/diplo_sim.js 調出：典型全軍守城損失約 30%（有城防約 26%），攻哨站損失 18～35%",

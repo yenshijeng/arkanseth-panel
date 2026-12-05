@@ -33,6 +33,7 @@
   /* 怪潮編成：隨週數成長。碎靈前期主力，元素殘響第 6 週起，元素君主第 18 週起 */
   var WAVE = { s0: 14, s1: 6, e: 0.17, l0: 12, l1: 2 }; // M14-2 用 siege_sim 調出來的：英雄帶全軍守城損失約 20～40%
   function waveOf(w) {
+    var cap = D().rules.siege && D().rules.siege.capWeek; if (cap) w = Math.min(w, cap);
     var shard = Math.round(WAVE.s0 + WAVE.s1 * w), echo = Math.max(0, Math.round(WAVE.e * (w - 2) * (w - 2))), lord = w >= 14 ? Math.max(0, Math.round((w - WAVE.l0) / WAVE.l1)) : 0;
     var st = [];
     // 碎靈拆成兩隊，看起來像一波一波湧出來
@@ -182,7 +183,8 @@
     }
     st.lastSiege = { day: st.day, auto: true, held: ok, log: b.log.slice(-40) };
     finishWave(st, ok, b, ev, kind);
-    ev.forEach(function (e) { C().addLog(st, e); });
+    // 從 dayHook 來的（英雄不在）由 core.endDay 統一寫進紀錄；英雄在城卻沒兵（startSiege）才在這裡寫
+    if (heroHome) ev.forEach(function (e) { C().addLog(st, e); });
     return ev;
   }
   function rint(st, salt, lo, hi) { var x = (st.seed * 2654435761 + st.day * 7919 + salt * 104729) >>> 0; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; return lo + ((x >>> 0) % (hi - lo + 1)); }
@@ -207,7 +209,7 @@
     }
     var nx = st.siege.next, rec = { k: nx.k, week: nx.week, held: ok };
     if (!ok) rec.fall = fall(st, ev);
-    else ev.push({ lvl: 'narrate', type: 'siege.held', text: '第' + nx.week + '週的裂隙怪潮被擊退' });
+    else { var rh = (D().rules.siege && D().rules.siege.repHeld) || 0; if (rh) st.rep = (st.rep || 0) + rh; ev.push({ lvl: 'narrate', type: 'siege.held', text: '第' + nx.week + '週的裂隙怪潮被擊退' + (rh ? '（聲望 +' + rh + '）' : '') }); }
     st.siege.history.push(rec); st.siege.n++;
     st.siege.next = schedule(st, nx.k + 1);
     st.rev++;

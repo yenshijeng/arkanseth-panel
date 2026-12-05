@@ -455,6 +455,8 @@
     if (b.over.winner === 1 && b.over.reason === 'wipe') {
       var lc = b.over.last || B.lastChance(b);
       if (!lc.escaped) res.gameOver = true; else res.fled = true;
+      // 守城戰敗：英雄由親衛掩護撤出城外（rules.siege.heroSafe）
+      if (res.gameOver && st.battleCtx && st.battleCtx.kind === 'siege' && R().siege && R().siege.heroSafe) { res.gameOver = false; res.fled = true; ev.push({ lvl: 'narrate', type: 'siege.escape', text: '城門失守，親衛拚死護著英雄從密道撤出城外' }); }
     }
     var sum = B.summary(b);
     sum.sides[0].forEach(function (x) { res.lost.push({ src: x.src, uid: x.uid, name: x.name, lost: x.lost, left: x.n }); });
