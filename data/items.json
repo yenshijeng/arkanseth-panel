@@ -288,6 +288,17 @@
         "def": 3
       },
       "src": "物品16"
+    },
+    {
+      "id": "legend_dragon_scale",
+      "name": "龍神鱗甲",
+      "rank": "傳說",
+      "slot": "body",
+      "eff": {
+        "def": 3,
+        "dmgTaken": 0.05
+      },
+      "src": "物品08"
     }
   ],
   "consumables": [

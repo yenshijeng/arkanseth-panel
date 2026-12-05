@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M11 0.11.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M12 0.12.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -193,7 +193,7 @@
     if (a.heal) o.push('治療' + a.heal); if (a.noMeleePenalty) o.push('近戰無懲罰'); if (a.charge) o.push('衝鋒'); if (a.resurrect) o.push('復活');
     if (a.vsTag) { var TN = { undead: '亡靈', demon: '惡魔', celestial: '天界', living: '活物' }; o.push('克制' + Object.keys(a.vsTag).map(function (k) { return TN[k] || k; }).join('與')); }
     if (a.noRetal) o.push('敵人無法反擊'); if (a.drain) o.push('吸血'); if (a.deathBlow) o.push('致命一擊'); if (a.splash) o.push('波及相鄰');
-    if (a.terror) o.push('震懾'); if (a.root) o.push('樹根纏繞'); if (a.fireShield) o.push('烈焰反噬'); if (a.spellResist) o.push('魔法抗性' + Math.round(a.spellResist * 100) + '%');
+    if (a.terror) o.push('震懾'); if (a.root) o.push(u.tags.indexOf('swamp') >= 0 ? '纏繞' : '樹根纏繞'); if (a.poison) o.push('毒' + Math.round(a.poison * 100) + '%'); if (a.fireShield) o.push('烈焰反噬'); if (a.spellResist) o.push('魔法抗性' + Math.round(a.spellResist * 100) + '%');
     return o.length ? '｜' + o.join('、') : '';
   }
   function pageArmy() {
@@ -477,7 +477,7 @@
     else if (bsel.mode === 'spell') hint = '選擇「' + D().spells[bsel.spell].name + '」的目標';
     else hint = '輪到 ' + u.name + '：點綠色格子移動，點發亮的敵人攻擊' + (u.shots && BT.canShoot(b, u) ? '（可射擊，剩 ' + u.shots + ' 發）' : '') + (op.heal.length ? '；點受傷的友軍治療' : '') + (op.res.length ? '；點有損失的友軍復活' : '');
     var info = bsel.info ? BT.unit(b, bsel.info) : u;
-    var infoHtml = info ? '<b>' + info.name + '</b> ×' + info.n + '（' + (info.side ? '敵' : '我') + '）｜攻' + info.atk + ' 防' + info.def + ' 傷' + info.dmg.join('-') + ' 命' + info.top + '/' + info.hp + ' 速' + info.spd + (info.abil.shots ? ' 箭' + info.shots : '') + (info.defending ? '｜防禦中' : '') : '';
+    var infoHtml = info ? '<b>' + info.name + '</b> ×' + info.n + '（' + (info.side ? '敵' : '我') + '）｜攻' + info.atk + ' 防' + info.def + ' 傷' + info.dmg.join('-') + ' 命' + info.top + '/' + info.hp + ' 速' + info.spd + (info.abil.shots ? ' 箭' + info.shots : '') + (info.defending ? '｜防禦中' : '') + (info.psnLeft ? '｜中毒（' + info.psnLeft + '回合，每回合 ' + info.psn + '）' : '') + (info.rooted ? '｜被纏住' : '') : '';
     app.innerHTML =
       '<div class="top"><div class="bar"><span class="date">戰鬥・第 ' + b.round + ' 回合</span><span>' + esc(b.names[0]) + ' vs ' + esc(b.names[1]) + '</span>' +
       (h ? '<span>法力 ' + h.mana + '</span>' : '') + '</div></div><div class="banner" id="banner"></div>' +

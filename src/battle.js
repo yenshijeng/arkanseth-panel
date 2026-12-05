@@ -53,7 +53,7 @@
         u.id = 's' + s + '_' + i; u.side = s; u.n = st.n; u.n0 = st.n; u.top = u.hp;
         u.pos = { c: s === 0 ? 0 : COLS - 1, r: rows[i] };
         u.spd += st.spdBonus || 0;
-        u.shots = u.abil.shots || 0; u.retal = 0; u.defending = false; u.waited = false; u.resUsed = false; u.morale = st.morale || 0;
+        u.shots = u.abil.shots || 0; u.psnMult = st.poisonMult || 0; u.psn = 0; u.psnLeft = 0; u.retal = 0; u.defending = false; u.waited = false; u.resUsed = false; u.morale = st.morale || 0;
         u.src = st.src == null ? i : st.src;
         b.units.push(u);
       });
@@ -80,6 +80,12 @@
   function retalOf(u) { return u.abil.retal === 'inf' ? 99 : u.abil.retal === 2 ? 2 : 1; }
   function startRound(b) {
     b.cast = [false, false];
+    if (b.round > 1) b.units.forEach(function (u) {
+      if (u.n <= 0 || !u.psnLeft) return;
+      var k = applyDamage(b, u, u.psn); u.psnLeft--;
+      log(b, u.name + ' 毒發：傷害 ' + u.psn + '，擊殺 ' + k + (u.n ? '' : '（全滅）'));
+      if (!u.psnLeft) u.psn = 0;
+    });
     b.units.forEach(function (u) { if (u.n > 0) { u.retal = retalOf(u); u.waited = false; u.acted = false; } });
     b.queue = alive(b).sort(function (x, y) { return y.spd - x.spd || x.side - y.side || (x.id < y.id ? -1 : 1); }).map(function (u) { return u.id; });
     b.waitQ = [];
@@ -184,6 +190,7 @@
     if (o.deathBlow) m *= 2;
     if (b.round === 1 && !o.retal && a.tags.indexOf('shadow') >= 0) m *= 1.25;
     if (a.tags.indexOf('orc') >= 0 && a.n * 2 < a.n0) m *= 1.3;
+    if (a.tags.indexOf('swamp') >= 0 && d.psnLeft > 0) m *= 1.15;
     return Math.max(1, Math.round(base * m));
   }
   function applyDamage(b, d, dmg) {
@@ -192,6 +199,13 @@
     if (total === 0) { d.n = 0; d.top = 0; }
     else { d.n = Math.ceil(total / d.hp); d.top = total - (d.n - 1) * d.hp; }
     return before - d.n;
+  }
+  /* 中毒：之後兩回合開始時各受一次毒傷；沼澤、亡靈免疫；重複中毒取較大的毒傷並重算兩回合 */
+  function poisonProof(t) { return t.tags.indexOf('swamp') >= 0 || t.tags.indexOf('undead') >= 0; }
+  function poisonUnit(b, t, amt) {
+    amt = Math.round(amt); if (amt < 1 || t.n <= 0 || poisonProof(t)) return false;
+    t.psn = Math.max(t.psn || 0, amt); t.psnLeft = 2;
+    log(b, t.name + ' 中毒（之後兩回合各受 ' + t.psn + ' 毒傷）'); return true;
   }
   function strike(b, a, d, o) {
     o = o || {};
@@ -208,7 +222,8 @@
       var back2 = Math.max(1, Math.round(dmg * fs)), kb = applyDamage(b, a, back2);
       log(b, d.name + ' 的烈焰護盾反噬 ' + a.name + '：傷害 ' + back2 + '，擊殺 ' + kb + (a.n ? '' : '（全滅）'));
     }
-    if (a.abil.root && d.n > 0 && !o.retal && !o.splashed && !d.rooted && d.tags.indexOf('dwarf') < 0) { d.rooted = true; log(b, d.name + ' 被樹根纏住，下次輪到時無法移動'); }
+    if (a.abil.root && d.n > 0 && !o.retal && !o.splashed && !d.rooted && d.tags.indexOf('dwarf') < 0) { d.rooted = true; log(b, d.name + (a.tags.indexOf('swamp') >= 0 ? ' 被巨蟒纏住' : ' 被樹根纏住') + '，下次輪到時無法移動'); }
+    if (a.abil.poison && d.n > 0 && !o.retal && !o.splashed) poisonUnit(b, d, dmg * a.abil.poison * (1 + (a.psnMult || 0)));
     if (a.abil.terror && d.n > 0 && !o.retal && !mindProof(d) && rnd(b) < a.abil.terror) { d.stun = true; log(b, d.name + ' 陷入恐懼，下次輪到時無法行動'); }
     if (a.abil.splash && !o.retal && !o.splashed) {
       neighbors(d.pos.c, d.pos.r).forEach(function (n) {
@@ -295,11 +310,17 @@
     if (sp.kind === 'damage') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       log(b, '英雄施放「' + sp.name + '」→ ' + spellHit(b, sp, t, amt));
+      if (sp.poison && t._hit) poisonUnit(b, t, t._hit * sp.poison);
+    } else if (sp.kind === 'root') {
+      t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
+      if (t.tags.indexOf('dwarf') >= 0) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：山岩意志，不受影響');
+      else { t.rooted = true; log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：陷進泥沼，下次輪到時無法移動'); }
     } else if (sp.kind === 'area') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       var hits = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
       var parts = hits.map(function (e) { return spellHit(b, sp, e, amt); });
       log(b, '英雄施放「' + sp.name + '」：' + parts.join('；'));
+      if (sp.poison) hits.forEach(function (e) { if (e._hit) poisonUnit(b, e, e._hit * sp.poison); });
     } else if (sp.kind === 'blind') {
       t = unit(b, a.target); if (!t || t.side === side || t.n <= 0) return err('目標不正確');
       if (mindProof(t)) log(b, '英雄施放「' + sp.name + '」→ ' + t.name + '：不受影響');
@@ -373,9 +394,9 @@
     return (1 + bonus) * (1 - Math.min(1, (t.abil && t.abil.spellResist) || 0));
   }
   function spellHit(b, sp, t, amt) {
-    var m = spellMul(sp, t);
+    var m = spellMul(sp, t); t._hit = 0;
     if (m === 0) return t.name + ' 免疫';
-    var d = Math.round(amt * m), k = applyDamage(b, t, d);
+    var d = Math.round(amt * m), k = applyDamage(b, t, d); t._hit = d;
     return t.name + ' 傷害 ' + d + '、擊殺 ' + k + (t.abil && t.abil.spellResist ? '（魔法抗性）' : '');
   }
   function mostHurt(b, side, tag) {
@@ -418,17 +439,22 @@
         if (h.mana < sp.cost) return;
         var amt = sp.base + sp.perPow * h.pow;
         if (sp.kind === 'damage') alive(b, 1 - side).forEach(function (t) {
-          var sc = Math.min(amt * spellMul(sp, t), (t.n - 1) * t.hp + t.top) / t.hp * value(t);
+          var sc = Math.min(amt * spellMul(sp, t), (t.n - 1) * t.hp + t.top) / t.hp * value(t) * (sp.poison && !poisonProof(t) && !t.psnLeft ? 1 + sp.poison : 1);
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'heal') { var miss = 0; alive(b, side).forEach(function (x) { miss += Math.min(amt, x.hp - x.top) / x.hp * value(x); }); if (miss > 0 && (!best || miss > best.sc)) best = { sc: miss, a: { type: 'cast', spell: sp.id, target: 'all' } }; }
         if (sp.kind === 'area') alive(b, 1 - side).forEach(function (t) {
           var grp = [t].concat(neighbors(t.pos.c, t.pos.r).map(function (n) { return at(b, n.c, n.r); }).filter(function (e) { return e && e.side !== side && e.n > 0; }));
-          var sc = 0; grp.forEach(function (e) { sc += Math.min(amt * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e); });
+          var sc = 0; grp.forEach(function (e) { sc += Math.min(amt * spellMul(sp, e), (e.n - 1) * e.hp + e.top) / e.hp * value(e) * (sp.poison && !poisonProof(e) && !e.psnLeft ? 1 + sp.poison : 1); });
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'blind') alive(b, 1 - side).forEach(function (t) {
           if (t.stun || mindProof(t)) return; var sc = value(t) * t.n * 0.12 * (t.acted ? 0.8 : 1);
+          if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
+        });
+        if (sp.kind === 'root' && b.round <= 4) alive(b, 1 - side).forEach(function (t) {
+          if (t.rooted || t.acted || t.tags.indexOf('dwarf') >= 0 || (t.abil.shots && t.shots > 0) || adjEnemy(b, t)) return;
+          var sc = value(t) * t.n * 0.05;
           if (!best || sc > best.sc) best = { sc: sc, a: { type: 'cast', spell: sp.id, target: t.id } };
         });
         if (sp.kind === 'rally' && b.round <= 3) alive(b, side).forEach(function (t) {

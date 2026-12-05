@@ -386,12 +386,13 @@
     });
     return { name: h.name, atk: h.atk + e.atk, def: h.def + e.def, pow: h.pow + e.pow, know: h.know + e.know, mana: h.mana, spells: spells, dmgTaken: e.dmgTaken };
   }
+  function poisonMult(st) { var sp = fac(st).buildings && fac(st).buildings.special; return (st.town && st.town.special && sp && sp.effect && sp.effect.poisonMult) || 0; }
   function startBattle(st, enc, opt) {
     opt = opt || {};
     var B = G.ARK.battle, f = fac(st), E = eff(st);
     st.battle = B.create({
       seed: opt.seed || (st.seed + st.day * 131 + st.rev),
-      attacker: { name: st.hero.name, hero: heroForBattle(st), stacks: st.army.map(function (s, i) { return { def: unitById(st, s.u), n: s.n, traitVs: f.trait && f.trait.vsTag, src: i, morale: E.morale, spdBonus: E.speed + ((f.trait && f.trait.speed) || 0) }; }) },
+      attacker: { name: st.hero.name, hero: heroForBattle(st), stacks: st.army.map(function (s, i) { return { def: unitById(st, s.u), n: s.n, traitVs: f.trait && f.trait.vsTag, src: i, poisonMult: poisonMult(st), morale: E.morale, spdBonus: E.speed + ((f.trait && f.trait.speed) || 0) }; }) },
       defender: { name: opt.enemyName || ('野外的' + enc.label + '敵人'), stacks: enc.stacks.map(function (x) { return { def: neutralById(x.id), n: x.n }; }) },
       fleeBase: (opt.fleeBase == null ? 0.5 : opt.fleeBase) + E.flee
     });
@@ -542,7 +543,7 @@
     priceOf: priceOf, maxRecruit: maxRecruit, recruit: recruit,
     upgradeInfo: upgradeInfo, upgradeStack: upgradeStack, dismiss: dismiss,
     tradeQuote: tradeQuote, trade: trade, check: check, clone: clone,
-    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, addLog: addLog, stackIndex: stackIndex, gainXP: gainXP,
+    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, poisonMult: poisonMult, addLog: addLog, stackIndex: stackIndex, gainXP: gainXP,
     unitValue: unitValue, armyValue: armyValue, armyStrength: armyStrength, neutralById: neutralById, makeEncounter: makeEncounter, LEVELS: LEVELS,
     startBattle: startBattle, finishBattle: finishBattle, postBattleResurrect: postBattleResurrect, closeResWindow: closeResWindow, heroForBattle: heroForBattle
   };

@@ -276,6 +276,41 @@
       "base": 20,
       "perPow": 10,
       "desc": "雷雲落在一隊敵軍頭上，牠和旁邊的所有敵軍各受 魔力×10＋20 傷害"
+    },
+    {
+      "id": "venom_fang",
+      "school": "water",
+      "name": "毒牙咒",
+      "cost": 10,
+      "target": "enemy",
+      "kind": "damage",
+      "base": 12,
+      "perPow": 6,
+      "poison": 0.5,
+      "desc": "對一隊敵軍造成 魔力×6＋12 傷害，並讓牠中毒：之後兩回合開始時，各再受這次傷害的一半（沼澤、亡靈不會中毒）"
+    },
+    {
+      "id": "mire_grasp",
+      "school": "water",
+      "name": "泥沼纏足",
+      "cost": 12,
+      "target": "enemy",
+      "kind": "root",
+      "base": 0,
+      "perPow": 0,
+      "desc": "一隊敵軍腳下化為泥沼，下次輪到時不能移動（仍可攻擊旁邊的敵人或射擊；矮人不受影響）"
+    },
+    {
+      "id": "miasma",
+      "school": "water",
+      "name": "瘴氣沼澤",
+      "cost": 25,
+      "target": "enemy",
+      "kind": "area",
+      "base": 14,
+      "perPow": 7,
+      "poison": 0.5,
+      "desc": "對一隊敵軍和牠旁邊的所有敵軍各造成 魔力×7＋14 傷害，並讓牠們中毒（之後兩回合各再受一半）"
     }
   ]
 }

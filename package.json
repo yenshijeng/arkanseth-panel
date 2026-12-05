@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.js",
-    "test": "node tools/validate.js && node tools/budget.js && node test/core_test.js && node test/battle_test.js && node test/world_test.js && node test/ai_test.js && node test/undead_test.js && node test/inferno_test.js && node test/academy_test.js && node test/sylvan_test.js && node test/dwarf_test.js && node test/dungeon_test.js && node test/horde_test.js",
+    "test": "node tools/validate.js && node tools/budget.js && node test/core_test.js && node test/battle_test.js && node test/world_test.js && node test/ai_test.js && node test/undead_test.js && node test/inferno_test.js && node test/academy_test.js && node test/sylvan_test.js && node test/dwarf_test.js && node test/dungeon_test.js && node test/horde_test.js && node test/swamp_test.js",
     "sim": "node tools/sim/econ_sim.js 104 greedy",
     "sim:army": "node tools/sim/army_sim.js 150",
     "sim:nodes": "node tools/sim/node_sim.js 100",
