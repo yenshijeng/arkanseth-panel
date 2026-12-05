@@ -31,7 +31,8 @@ try:
     rnd = st('window.__ark.st.battle && window.__ark.st.battle.round')
     time.sleep(0.4); pg.reload(); pg.wait_for_selector('#bf')
     assert st('window.__ark.st.battle.round') >= rnd  # 重新整理後電腦可能接著行動
-    pg.click('#bAuto'); pg.wait_for_selector('#bEnd'); pg.click('#bEnd')
+    if not st('window.__ark.st.battle.over'): pg.click('#bAuto')
+    pg.wait_for_selector('#bEnd'); pg.click('#bEnd')
     pg.wait_for_selector('#mOk'); pg.screenshot(path='/tmp/ark_result.png', full_page=True)
     pg.click('#mOk')
     assert st('window.__ark.st.battle') is None

@@ -46,6 +46,7 @@
       '領地：' + (st.town.name || '（未命名）') + ' Lv' + st.town.main + '（' + townWord(st.town.main) + '）｜工地：' + q,
       '資源：金幣 ' + fmt(st.res.gold) + '｜木材 ' + fmt(st.res.wood) + '｜礦石 ' + fmt(st.res.ore) + '｜' + f.rare.name + ' ' + fmt(st.res.rare),
       '部隊：' + army,
+      siegeLine(st),
       '已佔領：' + owned,
       '技能：' + (h.skills.map(function (k) { return c.data().skills[k].name; }).join('、') || '無') + '｜裝備：' + eq + '｜消耗品：' + cons
     ];
@@ -54,13 +55,23 @@
     return lines.join('\n');
   }
 
+  function siegeLine(st) {
+    var S = G.ARK.siege, c = C(); if (!S || !st.siege) return '駐軍：無';
+    var gar = (st.garrison || []).map(function (s) { return c.unitById(st, s.u).name + '×' + s.n; }).join('、') || '無';
+    var dv = c.defOf(st), dc = c.data().rules.defense, nx = st.siege.next, left = nx.day - st.day;
+    var t = '駐軍：' + gar + '｜城防：' + (dv.wall ? dc.wall.names[dv.wall - 1] : '無城牆') + '、箭塔 ' + dv.tower + ' 座、結界祭壇 Lv' + dv.altar;
+    if (st.pendingSiege) t += '｜裂隙怪潮正在攻城：' + S.waveText(nx.stacks);
+    else if (left <= c.data().rules.siege.warnDays) t += '｜裂隙怪潮 ' + left + ' 天後來襲：' + S.waveText(nx.stacks);
+    return t;
+  }
+
   /* ---------- 面板送出的行動句 ---------- */
   function battleReport(st) {
     var lb = st.lastBattle; if (!lb) return '';
     var lost = lb.lost.filter(function (l) { return l.lost > 0; }).map(function (l) { return l.name + '−' + l.lost; }).join('、') || '無';
     var foes = (lb.enc && lb.enc.stacks || []).map(function (x) { var u = C().neutralById(x.id); return (u ? u.name : x.id) + '×' + x.n; }).join('、');
-    var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : '領地城郊';
-    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + (lb.summary ? '｜' + lb.summary : '');
+    var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : lb.siege ? '守城（領地遭裂隙怪潮攻擊）' : '領地城郊';
+    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
   }
 
   /* ---------- AI 回傳區塊 ---------- */

@@ -191,6 +191,44 @@
       ],
       "abil": {},
       "img": "ark_neutral_titan"
+    },
+    {
+      "id": "n_shard",
+      "name": "裂隙碎靈",
+      "tier": 2,
+      "atk": 6,
+      "def": 4,
+      "dmg": [
+        2,
+        4
+      ],
+      "hp": 14,
+      "spd": 6,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {},
+      "img": "ark_neutral_shard"
+    },
+    {
+      "id": "n_elemlord",
+      "name": "元素君主",
+      "tier": 7,
+      "atk": 21,
+      "def": 20,
+      "dmg": [
+        38,
+        48
+      ],
+      "hp": 230,
+      "spd": 7,
+      "tags": [
+        "elemental"
+      ],
+      "abil": {
+        "spellResist": 0.3
+      },
+      "img": "ark_neutral_elemlord"
     }
   ]
 }

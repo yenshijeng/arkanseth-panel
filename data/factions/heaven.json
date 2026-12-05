@@ -12,9 +12,9 @@
   ],
   "trait": {
     "name": "聖光克邪",
-    "desc": "全軍對亡靈傷害 +25%",
+    "desc": "全軍對亡靈傷害 +10%",
     "vsTag": {
-      "undead": 0.25
+      "undead": 0.1
     }
   },
   "buildings": {
@@ -268,7 +268,7 @@
         8,
         14
       ],
-      "hp": 60,
+      "hp": 69,
       "spd": 7,
       "tags": [
         "living"
@@ -289,7 +289,7 @@
         9,
         15
       ],
-      "hp": 66,
+      "hp": 76,
       "spd": 8,
       "tags": [
         "living"
@@ -310,7 +310,7 @@
         22
       ],
       "hp": 100,
-      "spd": 9,
+      "spd": 7,
       "tags": [
         "living",
         "beast"
@@ -333,7 +333,7 @@
         23
       ],
       "hp": 110,
-      "spd": 10,
+      "spd": 8,
       "tags": [
         "living",
         "beast"
@@ -354,7 +354,7 @@
         35,
         45
       ],
-      "hp": 200,
+      "hp": 220,
       "spd": 12,
       "tags": [
         "living",
@@ -363,8 +363,8 @@
       "abil": {
         "fly": true,
         "vsTag": {
-          "undead": 0.5,
-          "demon": 0.5
+          "undead": 0.25,
+          "demon": 0.25
         }
       },
       "img": "ark_heaven_u7"
@@ -380,7 +380,7 @@
         35,
         45
       ],
-      "hp": 210,
+      "hp": 231,
       "spd": 13,
       "tags": [
         "living",
@@ -389,8 +389,8 @@
       "abil": {
         "fly": true,
         "vsTag": {
-          "undead": 0.5,
-          "demon": 0.5
+          "undead": 0.25,
+          "demon": 0.25
         },
         "resurrect": 100
       },

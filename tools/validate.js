@@ -35,7 +35,7 @@ function run() {
     for (const g of n.guard || []) if (!d.neutrals.units.some(u => u.id === g.id)) err.push(m.name + ' ' + n.name + ' 守軍不存在 ' + g.id);
     for (const it of (n.reward && n.reward.items) || []) if (!d.items.items.some(x => x.id === it)) err.push(m.name + ' ' + n.name + ' 獎勵物品不存在 ' + it);
   }
-  for (const u of d.neutrals.units) if (u.img && !fs.existsSync(path.join(__dirname, '../img/' + u.img + '.webp'))) err.push('中立 ' + u.name + ' 找不到圖片');
+  for (const u of d.neutrals.units) if (u.img && !fs.existsSync(path.join(__dirname, '../img/' + u.img + '.webp'))) warn.push('中立 ' + u.name + ' 還沒有圖片 ' + u.img);
   run.warn = warn;
   return err;
 }

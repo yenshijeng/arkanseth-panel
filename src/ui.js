@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, VERSION = 'M13 0.13.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, VERSION = 'M14-2 0.14.2';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -108,14 +108,21 @@
       '<div class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="banner" id="banner"></div>' + body +
       '<div class="foot">面板 ' + VERSION + '｜存檔 ' + KS.mode + '｜修訂 ' + st.rev + '</div>' +
-      '<div class="endday"><button class="btn pri" id="endDay">結束今天 ▶</button></div>';
+      '<div class="endday">' + (st.pendingSiege ? '<button class="btn pri" id="endDay" style="background:#a33">迎戰裂隙怪潮 ⚔</button>' : '<button class="btn pri" id="endDay">結束今天 ▶</button>') + '</div>';
     app.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); window.scrollTo(0, 0); }; });
-    $('#endDay').onclick = endDay;
+    $('#endDay').onclick = st.pendingSiege ? startSiege : endDay;
     if (KS.lastError) KS.onError(KS.lastError);
   }
 
+  function startSiege() {
+    var r = SG.startSiege(st); save();
+    if (!r.ok) return toast(r.err);
+    if (r.auto) { modal('<h3>守城</h3>' + r.events.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>'); }
+    render();
+  }
   function endDay() {
     if (st.battle) { toast('戰鬥中不能結束今天'); return; }
+    if (st.pendingSiege) return startSiege();
     var ev = C.endDay(st); save();
     var show = ev.filter(function (e) { return e.lvl !== 'silent'; });
     if (show.length) modal('<h3>' + C.dateOf(st.day).label + '</h3>' + show.map(function (e) { return '<p>' + esc(e.text) + '</p>'; }).join('') + '<button class="btn pri" id="mOk">好</button>');
@@ -148,8 +155,20 @@
       '<div class="stat"><div class="k">距週結算</div><div class="v">' + toWeek + ' 日</div></div>' +
       C.RES.map(function (k) { return '<div class="stat"><div class="k">週產 ' + C.resName(st, k) + '</div><div class="v">+' + fmt(inc[k]) + '</div></div>'; }).join('') +
       '</div></div>' +
+      siegeCard() +
       '<div class="card"><h3>工地</h3>' + q + '</div>' +
       '<div class="card"><h3>部隊</h3>' + esc(army) + '</div>';
+  }
+  function siegeCard() {
+    if (!SG) return '';
+    SG.ensure(st);
+    var nx = st.siege.next, left = nx.day - st.day, dv = C.defOf(st), warn = left <= C.data().rules.siege.warnDays;
+    var gar = st.garrison.map(function (s) { return C.unitById(st, s.u).name + ' ×' + s.n; }).join('、') || '沒有駐軍';
+    var dtxt = (dv.wall ? C.data().rules.defense.wall.names[dv.wall - 1] : '沒有城牆') + '｜箭塔 ' + dv.tower + ' 座｜結界祭壇 Lv' + dv.altar;
+    if (st.pendingSiege) return '<div class="card bad"><h3>⚔ 裂隙怪潮兵臨城下</h3>' + esc(SG.waveText(nx.stacks)) + '<div class="sub">英雄部隊和駐軍一起守城。城防：' + esc(dtxt) + '</div><button class="btn pri" data-siege="1" style="margin-top:6px">迎戰</button></div>';
+    return '<div class="card' + (warn ? ' bad' : '') + '"><h3>裂隙怪潮</h3>' +
+      (warn ? '<b>' + left + ' 天後</b>來襲（第' + nx.week + '週最後一天）：' + esc(SG.waveText(nx.stacks)) : '下一波：第' + nx.week + '週最後一天（' + left + ' 天後）' + (left <= 14 ? '，規模約 ' + esc(SG.waveText(nx.stacks)) : '，接近時會預警')) +
+      '<div class="sub">城防：' + esc(dtxt) + '</div><div class="sub">駐軍：' + esc(gar) + (C.atHome(st) ? '' : '｜英雄不在領地，怪潮來時由駐軍和城防自動守城') + '</div></div>';
   }
   function pageTown() {
     var T = st.town, f = C.fac(st);
@@ -160,7 +179,7 @@
       '<div class="stat">' + pic(f.buildings.refine.img, 'bi') + '<div class="k">' + f.buildings.refine.name + '</div><div class="v">Lv' + T.refine + '</div></div>' +
       f.buildings.dwell.map(function (b) { var dw = T.dwell[b.tier]; return '<div class="stat' + (dw.built ? '' : ' off') + '">' + pic(b.img, 'bi') + '<div class="k">' + b.tier + '階 ' + b.name + '</div><div class="v ' + (dw.built ? 'good' : 'dim') + '">' + (dw.ext ? '已擴建' : dw.built ? '已建成' : '未建') + '</div></div>'; }).join('') +
       '<div class="stat' + (T.special ? '' : ' off') + '">' + pic(f.buildings.special.img, 'bi') + '<div class="k">' + f.buildings.special.name + '</div><div class="v ' + (T.special ? 'good' : 'dim') + '">' + (T.special ? '已建成' : '未建') + '</div></div>' +
-      '</div>';
+      defStats() + '</div>';
     var list = C.listBuilds(st).map(function (b) {
       return '<div class="row"><div class="main">' + esc(b.name) + ' <span class="tag">' + b.days + ' 日</span><div class="sub">' + costText(b.cost) + '</div>' +
         (b.reason ? '<div class="sub bad">' + esc(b.reason) + '</div>' : '') + '</div>' +
@@ -168,6 +187,11 @@
     }).join('');
     var nameCard = '<div class="card"><h3>領地名稱</h3><div style="display:flex;gap:6px"><input id="tName" maxlength="12" value="' + esc(T.name || '') + '" placeholder="還沒取名（可以和薇拉商量後填上）" style="flex:1;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px"><button class="btn" id="tNameGo">命名</button></div></div>';
     return nameCard + '<div class="card"><h3>現有建築</h3>' + built + '</div><div class="card"><h3>可以蓋的建築</h3><div class="sub dim">工地一次只能蓋一件；開工時就扣資源。</div>' + list + '</div>';
+  }
+  function defStats() {
+    var dv = C.defOf(st), dc = C.data().rules.defense; if (!dc) return '';
+    var one = function (k, icon, label, val) { return '<div class="stat' + (dv[k] ? '' : ' off') + '">' + pic('ark_def_' + k, 'bi') + '<div class="k">' + icon + ' ' + label + '</div><div class="v ' + (dv[k] ? 'good' : 'dim') + '">' + val + '</div></div>'; };
+    return one('wall', '🧱', '城牆', dv.wall ? dc.wall.names[dv.wall - 1] : '未建') + one('tower', '🏹', '箭塔', dv.tower ? dv.tower + ' 座' : '未建') + one('altar', '🔯', '結界祭壇', dv.altar ? 'Lv' + dv.altar : '未建');
   }
   function pageRecruit() {
     var f = C.fac(st), rows = '';
@@ -201,9 +225,15 @@
       var u = C.unitById(st, s.u), ui = C.upgradeInfo(st, i);
       var upBtn = ui && ui.to ? '<button class="btn" data-up="' + i + '"' + (ui.ok ? '' : ' disabled') + '>升級→' + ui.to.name + '（每隻 ' + costText(ui.per) + '）</button>' : ui && ui.reason ? '<span class="sub dim">' + esc(ui.reason) + '</span>' : '';
       return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + ' ×' + s.n + '<div class="sub">' + u.tier + '階｜攻' + u.atk + ' 防' + u.def + ' 傷' + u.dmg.join('-') + ' 命' + u.hp + ' 速' + u.spd + abilText(u) + '</div><div style="margin-top:4px">' + upBtn + '</div></div>' +
-        '<button class="btn" data-dis="' + i + '">遣散</button></div>';
+        (C.atHome(st) && SG ? '<button class="btn" data-gar="army:' + i + '">留駐</button>' : '') + '<button class="btn" data-dis="' + i + '">遣散</button></div>';
     }).join('');
-    return '<div class="card"><h3>部隊（' + st.army.length + '/7 隊）</h3>' + rows + '</div>';
+    var gar = '';
+    if (SG) {
+      SG.ensure(st);
+      gar = '<div class="card"><h3>駐軍（' + st.garrison.length + '/7 隊）</h3><div class="sub dim">留在領地的部隊。英雄不在時，怪潮來襲由駐軍和城防自動守城；英雄在城裡時，駐軍和英雄部隊一起上場。英雄要在領地才能調動。</div>' +
+        (st.garrison.map(function (s, i) { var u = C.unitById(st, s.u); return '<div class="row">' + pic(u.img) + '<div class="main">' + u.name + ' ×' + s.n + '<div class="sub">' + u.tier + '階' + abilText(u) + '</div></div>' + (C.atHome(st) ? '<button class="btn" data-gar="garrison:' + i + '">帶走</button>' : '') + '</div>'; }).join('') || '<div class="dim">沒有駐軍</div>') + '</div>';
+    }
+    return '<div class="card"><h3>部隊（' + st.army.length + '/7 隊）</h3>' + rows + '</div>' + gar;
   }
   function pageHero() {
     var h = st.hero, sp = C.data().spells;
@@ -458,7 +488,7 @@
     var W = HW * (BT.COLS + 0.5), H = 1.5 * HS * (BT.ROWS - 1) + 2 * HS, svg = '';
     for (var r = 0; r < BT.ROWS; r++) for (var c = 0; c < BT.COLS; c++) {
       var p = hx(c, r), k = BT.key(c, r), cls = 'hx';
-      if (b.obstacles.indexOf(k) >= 0) cls += ' ob'; else if (op.reach[k] && !bsel.mode) cls += ' rc';
+      if (b.obstacles.indexOf(k) >= 0) cls += b.siege && c === b.siege.wallC ? ' ob wl' : ' ob'; else if (op.reach[k] && !bsel.mode) cls += ' rc';
       svg += '<polygon class="' + cls + '" data-c="' + c + '" data-r="' + r + '" points="' + hexPts(p.x, p.y) + '"/>';
     }
     BT.alive(b).forEach(function (x) {
@@ -471,11 +501,20 @@
         '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + R0 + '" class="rim ' + (x.side ? 'en' : 'my') + (isAct ? ' act' : '') + (tgt ? ' tg' : '') + '"/>' +
         '<rect x="' + (p.x - 9) + '" y="' + (p.y + R0 - 7) + '" width="18" height="9" rx="2" class="cbg ' + (x.side ? 'en' : 'my') + '"/><text x="' + p.x + '" y="' + (p.y + R0) + '" class="ct">' + x.n + '</text></g>';
     });
+    // 攻城建築：城門（可攻擊）、箭塔（打不到）
+    b.units.forEach(function (x) {
+      if (!x.structure || x.n <= 0) return;
+      var p = hx(x.pos.c, x.pos.r), R0 = HS * 0.82, isGate = x.structure === 'gate';
+      var tgt = mine && isGate && x.side !== u.side && op.melee[x.id];
+      svg += '<g class="tk st" data-id="' + x.id + '"><rect x="' + (p.x - R0) + '" y="' + (p.y - R0) + '" width="' + (2 * R0) + '" height="' + (2 * R0) + '" rx="4" class="stb ' + (isGate ? 'gt' : 'tw') + (tgt ? ' tg' : '') + '"/>' +
+        '<text x="' + p.x + '" y="' + (p.y + 4) + '" class="nm">' + (isGate ? '城門' : '箭塔') + '</text>' +
+        (isGate ? '<text x="' + p.x + '" y="' + (p.y + R0 - 1) + '" class="ct">' + x.top + '</text>' : '') + '</g>';
+    });
     var h = b.heroes[0], hint = '';
     if (b.over) hint = '戰鬥結束';
     else if (!mine) hint = '敵方行動中…';
     else if (bsel.mode === 'spell') hint = '選擇「' + D().spells[bsel.spell].name + '」的目標';
-    else hint = '輪到 ' + u.name + '：點綠色格子移動，點發亮的敵人攻擊' + (u.shots && BT.canShoot(b, u) ? '（可射擊，剩 ' + u.shots + ' 發）' : '') + (op.heal.length ? '；點受傷的友軍治療' : '') + (op.res.length ? '；點有損失的友軍復活' : '');
+    else hint = (b.siege ? '守城｜' : '') + '輪到 ' + u.name + '：點綠色格子移動，點發亮的敵人攻擊' + (u.shots && BT.canShoot(b, u) ? '（可射擊，剩 ' + u.shots + ' 發）' : '') + (op.heal.length ? '；點受傷的友軍治療' : '') + (op.res.length ? '；點有損失的友軍復活' : '');
     var info = bsel.info ? BT.unit(b, bsel.info) : u;
     var infoHtml = info ? '<b>' + info.name + '</b> ×' + info.n + '（' + (info.side ? '敵' : '我') + '）｜攻' + info.atk + ' 防' + info.def + ' 傷' + info.dmg.join('-') + ' 命' + info.top + '/' + info.hp + ' 速' + info.spd + (info.abil.shots ? ' 箭' + info.shots : '') + (info.defending ? '｜防禦中' : '') + (info.psnLeft ? '｜中毒（' + info.psnLeft + '回合，每回合 ' + info.psn + '）' : '') + (info.rooted ? '｜被纏住' : '') : '';
     app.innerHTML =
@@ -488,7 +527,7 @@
       '<button class="btn" id="bWait"' + (mine && !u.waited ? '' : ' disabled') + '>等待</button>' +
       '<button class="btn" id="bSpell"' + (mine && h && !b.cast[0] && h.spells.length ? '' : ' disabled') + '>' + (bsel.mode === 'spell' ? '取消施法' : '施法') + '</button>' +
       '<button class="btn" id="bAuto"' + (b.over ? ' disabled' : '') + '>自動打完</button>' +
-      '<button class="btn" id="bFlee" style="border-color:var(--bad)"' + (mine ? '' : ' disabled') + '>撤退（' + Math.round(BT.fleeChance(b) * 100) + '%）</button>' +
+      (b.siege ? '' : '<button class="btn" id="bFlee" style="border-color:var(--bad)"' + (mine ? '' : ' disabled') + '>撤退（' + Math.round(BT.fleeChance(b) * 100) + '%）</button>') +
       (st.hero.cons.s_escape && !(st.battleCtx && st.battleCtx.charm) ? '<button class="btn" id="bCharm">用逃脫符（×' + st.hero.cons.s_escape + '）</button>' : '') +
       (b.over ? '<button class="btn pri" id="bEnd">結算</button>' : '') + '</div>' +
       '<div class="card log"><h3>戰況</h3>' + b.log.slice(-8).reverse().map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
@@ -611,6 +650,14 @@
     });
     app.querySelectorAll('[data-up]').forEach(function (b) {
       b.onclick = function () { var i = +b.dataset.up, ui = C.upgradeInfo(st, i); var n = prompt('要升級幾隻？（最多 ' + ui.max + '）', ui.max); if (n === null) return; act(C.upgradeStack(st, i, +n), '升級完成'); };
+    });
+    app.querySelectorAll('[data-siege]').forEach(function (b) { b.onclick = startSiege; });
+    app.querySelectorAll('[data-gar]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.dataset.gar.split(':'), arr = p[0] === 'army' ? st.army : st.garrison, s = arr[+p[1]];
+        var n = prompt((p[0] === 'army' ? '留下幾隻駐守領地？' : '帶走幾隻？') + '（最多 ' + s.n + '）', s.n); if (!n) return;
+        act(SG.moveTroops(st, p[0], +p[1], +n), p[0] === 'army' ? '已留駐' : '已帶走');
+      };
     });
     app.querySelectorAll('[data-dis]').forEach(function (b) {
       b.onclick = function () { var i = +b.dataset.dis, s = st.army[i]; var n = prompt('遣散幾隻？遣散後不會退錢。（最多 ' + s.n + '）', ''); if (!n) return; act(C.dismiss(st, i, +n), '已遣散'); };

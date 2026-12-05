@@ -40,7 +40,7 @@ t('機械部隊不受致盲', () => {
 t('工程師：每回合開始修理受損最重的機械部隊，可讓損毀的重新站起', () => {
   const b = mk([['g3', 10], ['g1', 20], ['g6', 2]], [['n_bandit', 5]]); const [eng, g1, g6] = b.units;
   g1.n = 15; g1.top = 10; // 少 50 生命
-  g6.top = 100;           // 少 15 生命
+  g6.top = g6.hp - 15;    // 少 15 生命
   while (b.round < 2) B.act(b, { type: 'defend' });
   // 10 名工程師 × 3 = 30，修傀儡
   assert.strictEqual(lost(g1), 20); assert.strictEqual(g1.n, 18); assert.strictEqual(lost(g6), 15);

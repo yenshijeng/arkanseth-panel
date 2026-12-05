@@ -23,7 +23,7 @@
     },
     {
       "id": "saw",
-      "name": "紅樹林場",
+      "name": "盤根林地",
       "type": "mine",
       "res": "wood",
       "x": 10,
@@ -39,7 +39,7 @@
     },
     {
       "id": "pit",
-      "name": "沼鐵礦坑",
+      "name": "泥炭舊坑",
       "type": "mine",
       "res": "ore",
       "x": 14,

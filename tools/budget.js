@@ -44,7 +44,8 @@ function run(verbose) {
     for (const u of f.units) {
       const p = power(u), r = p / target(u.tier);
       let note = '';
-      if (!u.up) { if (r < 0.9 || r > 1.1) { note = '超出 ±10%'; issues.push(`${f.name} ${u.name} 基本型 ${r.toFixed(2)}`); } }
+      // M14-1 起基本型強度以 matrix_sim（十陣營實戰對打）為準，這裡只標示與公式的差距，不算問題
+      if (!u.up) { if (r < 0.9 || r > 1.1) note = '與公式差 ' + (r > 1 ? '+' : '') + Math.round((r - 1) * 100) + '%（已依實戰模擬校準）'; }
       else {
         const base = f.units.find(x => x.tier === u.tier && !x.up), rb = p / power(base);
         if (rb < 1.15 || rb > 1.45) { note = `升級倍率 ${rb.toFixed(2)} 不在 1.15～1.45`; issues.push(`${f.name} ${u.name} ${note}`); }

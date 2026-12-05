@@ -1,4 +1,4 @@
-# 瀏覽器測試（M12）：選沼澤開局→南部濕地地圖→打紅樹林場→城鎮頁名稱
+# 瀏覽器測試（M12）：選沼澤開局→南部濕地地圖→打盤根林地→城鎮頁名稱
 import subprocess, time, sys
 from playwright.sync_api import sync_playwright
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8776'], cwd='.', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -20,14 +20,14 @@ try:
     assert ev('window.__ark.st.town.name') == '青鱗寨'
     assert '青鱗寨' in ev('window.__ark.AI.snapshot(window.__ark.st)') if ev('!!window.__ark.AI') else True
     pg.screenshot(path='/tmp/ark_swamp_town.png', full_page=True)
-    pg.click('.tabs button[data-t=map]'); pg.wait_for_selector('#mp'); assert '紅樹林場' in pg.inner_text('#app')
+    pg.click('.tabs button[data-t=map]'); pg.wait_for_selector('#mp'); assert '盤根林地' in pg.inner_text('#app')
     pg.screenshot(path='/tmp/ark_swamp_map.png', full_page=True)
     pg.click('#mp .ndg[data-n=saw]'); pg.click('#mGoNode'); pg.click('#mOk')
     pg.click('#nAuto'); pg.wait_for_selector('#bEnd'); pg.click('#bEnd'); time.sleep(0.3)
     txt = pg.inner_text('#modal'); pg.screenshot(path='/tmp/ark_swamp_win.png', full_page=True); pg.click('#mOk')
     assert ev('window.__ark.st.map.nodes.saw.owned'), '沒佔領'
     assert '亡者號令' not in txt, txt
-    pg.reload(); pg.wait_for_selector('#endDay'); pg.click('.tabs button[data-t=map]'); assert '紅樹林場' in pg.inner_text('#app'), '重新整理後地圖要是南部濕地'
+    pg.reload(); pg.wait_for_selector('#endDay'); pg.click('.tabs button[data-t=map]'); assert '盤根林地' in pg.inner_text('#app'), '重新整理後地圖要是南部濕地'
     b.close()
 finally:
   srv.terminate()

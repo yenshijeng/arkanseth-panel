@@ -99,6 +99,7 @@
     useMap(st);
     if (G.ARK.world && D.map) G.ARK.world.initMap(st);
     st.hero.mana = maxManaOf(st);
+    if (G.ARK.siege && R().siege) G.ARK.siege.ensure(st);
     addLog(st, { lvl: 'narrate', type: 'start', text: '拓荒領地成立' });
     return st;
   }
@@ -107,6 +108,7 @@
   function scaleCost(base, k) {
     var o = {}; RES.forEach(function (r) { if (base[r]) o[r] = Math.round(base[r] * k); }); return o;
   }
+  function defOf(st) { if (!st.town.def) st.town.def = { wall: 0, tower: 0, altar: 0 }; return st.town.def; }
   function mainReqForTier(N) { var g = R().cost.dwell.mainReq; return g === 'N' ? N : 2 * N - 1; }
   function buildInfo(st, kind, tier) {
     var r = R(), c = r.cost, T = st.town, f = fac(st), N, cost, days, name, req = [];
@@ -136,6 +138,14 @@
         cost = scaleCost(c.special, 1); days = c.special.days; name = f.buildings.special.name;
         if (T.main < c.special.mainReq) req.push({ ok: false, text: '主城需達 Lv' + c.special.mainReq });
         break;
+      case 'wall': case 'tower': case 'altar':
+        var dc = r.defense, dv = defOf(st), lvNow = dv[kind]; N = lvNow + 1;
+        if (N > dc.max) return { ok: false, reason: '已達最高等級' };
+        var k2 = dv.wall + dv.tower + dv.altar + 1; // 規則 37：三種防禦建築共用強化次數
+        cost = { gold: dc.gold * k2, ore: dc.ore * k2 }; days = dc.days * k2; name = dc[kind].names[N - 1];
+        if (dc[kind].mainReq && T.main < dc[kind].mainReq[N - 1]) req.push({ ok: false, text: '主城需達 Lv' + dc[kind].mainReq[N - 1] });
+        if (dc[kind].wallReq && dv.wall < dc[kind].wallReq[N - 1]) req.push({ ok: false, text: '城牆需達 Lv' + dc[kind].wallReq[N - 1] });
+        break;
       default: return { ok: false, reason: '未知建築' };
     }
     var inQueue = T.queue.some(function (q) { return q.kind === kind && (q.tier || 0) === (tier || 0); });
@@ -156,6 +166,7 @@
       else if (!st.town.dwell[t].ext) out.push(buildInfo(st, 'ext', t));
     }
     ['lumber', 'mine', 'refine', 'special'].forEach(function (k) { out.push(buildInfo(st, k)); });
+    if (R().defense) ['wall', 'tower', 'altar'].forEach(function (k) { out.push(buildInfo(st, k)); });
     return out.filter(function (b) { return b.name; });
   }
   function startBuild(st, kind, tier) {
@@ -173,6 +184,7 @@
     else if (q.kind === 'dwell') T.dwell[q.tier].built = true;
     else if (q.kind === 'ext') T.dwell[q.tier].ext = true;
     else if (q.kind === 'special') T.special = true;
+    else if (q.kind === 'wall' || q.kind === 'tower' || q.kind === 'altar') defOf(st)[q.kind]++;
   }
 
   /* ---------- 週產出與名額 ---------- */
@@ -200,6 +212,7 @@
 
   /* ---------- 結束今天 ---------- */
   function endDay(st) {
+    if (st.pendingSiege) return [];   // 怪潮兵臨城下：要先守城才能過下一天
     var ev = [], T = st.town, done = [];
     T.queue.forEach(function (q) { q.left--; if (q.left <= 0) done.push(q); });
     done.forEach(function (q) {
@@ -214,6 +227,7 @@
     var wasDay = st.day;
     st.day++;
     if (wasDay % 7 === 0) ev = ev.concat(weekly(st));
+    if (G.ARK.siege) ev = ev.concat(G.ARK.siege.dayHook(st));
     st.rev++;
     ev.forEach(function (e) { addLog(st, e); });
     return ev;
@@ -436,7 +450,9 @@
       if (res.fled) { st.army = []; ev.push({ lvl: 'narrate', type: 'battle.fled', text: '撤退：英雄脫身，軍隊全部失散' }); }
       if (b.over.reason === 'timeout') ev.push({ lvl: 'narrate', type: 'battle.draw', text: '戰鬥僵持，雙方撤離' });
     }
-    if (!res.fled && !res.gameOver) {
+    var sgx = st.battleCtx && st.battleCtx.kind === 'siege';
+    if (sgx) G.ARK.siege.applyLosses(st, st.battleCtx, res);
+    else if (!res.fled && !res.gameOver) {
       var keep = [];
       st.army.forEach(function (s, i) {
         var x = res.lost.filter(function (l) { return l.src === i; })[0];
@@ -464,10 +480,12 @@
       ev.unshift({ lvl: 'narrate', type: 'battle.win', text: '戰鬥勝利：經驗 +' + res.xp + '、戰利品金幣 +' + res.gold });
     }
     if (res.gameOver) { st.gameOver = { day: st.day, reason: 'battle' }; ev.push({ lvl: 'narrate', type: 'gameover', text: '英雄戰敗未能脫身' }); }
+    if (sgx) G.ARK.siege.afterSiege(st, b, res, ev);
     if (G.ARK.world && G.ARK.world.afterBattle) G.ARK.world.afterBattle(st, st.battleCtx, res, ev);
     // 戰後窗口（規則 28）：本場有損失、英雄會生命回歸且法力夠
     var ps = postSpell(st), canRes = res.win && !!ps && st.hero.mana >= ps.cost && res.lost.some(function (l) { return l.lost > 0 && (!ps.onlyTag || (unitById(st, l.uid).tags || []).indexOf(ps.onlyTag) >= 0); });
     st.lastBattle = { day: st.day, win: res.win, lost: res.lost, resWindow: canRes, resUsed: false, log: b.log.slice(-40), enc: st.battleCtx && st.battleCtx.enc };
+    if (sgx) { var hr = st.siege.history[st.siege.history.length - 1]; st.lastBattle.siege = { held: hr.held, fall: hr.fall || null }; }
     st.battle = null; st.battleCtx = null;
     if (st.army.length === 0 && !res.gameOver) { st.army = []; }
     st.rev++;
@@ -544,7 +562,7 @@
     priceOf: priceOf, maxRecruit: maxRecruit, recruit: recruit,
     upgradeInfo: upgradeInfo, upgradeStack: upgradeStack, dismiss: dismiss,
     tradeQuote: tradeQuote, trade: trade, check: check, clone: clone,
-    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, poisonMult: poisonMult, addLog: addLog, stackIndex: stackIndex, gainXP: gainXP,
+    eff: eff, attr: attr, maxManaOf: maxManaOf, atHome: atHome, EQ_SLOTS: EQ_SLOTS, priceFor: priceFor, mineIncome: mineIncome, learnSkill: learnSkill, poisonMult: poisonMult, defOf: defOf, addLog: addLog, stackIndex: stackIndex, gainXP: gainXP,
     unitValue: unitValue, armyValue: armyValue, armyStrength: armyStrength, neutralById: neutralById, makeEncounter: makeEncounter, LEVELS: LEVELS,
     startBattle: startBattle, finishBattle: finishBattle, postBattleResurrect: postBattleResurrect, closeResWindow: closeResWindow, heroForBattle: heroForBattle
   };

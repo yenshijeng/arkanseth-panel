@@ -59,7 +59,8 @@
       });
       if (side.hero) b.heroes[s] = JSON.parse(JSON.stringify(side.hero));
     });
-    var nObs = o.obstacles == null ? rint(b, 0, 4) : o.obstacles;
+    if (o.siege) setupSiege(b, o.siege);
+    var nObs = o.siege ? 0 : o.obstacles == null ? rint(b, 0, 4) : o.obstacles;
     var tries = 0;
     while (b.obstacles.length < nObs && tries++ < 50) {
       var c = rint(b, 2, COLS - 3), r = rint(b, 0, ROWS - 1), k = key(c, r);
@@ -70,8 +71,45 @@
     return b;
   }
 
+  /* ---------- 攻城戰（M14-2） ----------
+   * siege: { side:守方(0), wall:0~3, tower:0~3, altar:0~3, townLv }
+   * 城牆在守方前方第 2 欄（守方在第 0 欄時），第 4 列是城門。城門是可以被打的建築單位；
+   * 箭塔立在城牆上，打不到，每回合開始自動射擊。守方部隊全滅「而且」城門被破（或沒有城牆）才算城破。 */
+  var SIEGE = { gateHp: [0, 220, 500, 1000], gateDef: [0, 6, 12, 18], cover: [0, 0, 0.25, 0.5], towerRows: [1, 7, 3], altar: 0.08 };
+  function setupSiege(b, sg) {
+    var s = sg.side || 0, wc = s === 0 ? 2 : COLS - 3, L = Math.max(1, sg.townLv || 1);
+    b.siege = { side: s, wall: sg.wall || 0, tower: sg.tower || 0, altar: sg.altar || 0, wallC: wc, townLv: L, gate: null };
+    if (!b.siege.wall) return;
+    var towerRows = SIEGE.towerRows.slice(0, b.siege.tower);
+    for (var r = 0; r < ROWS; r++) {
+      if (r === 4) continue;
+      if (towerRows.indexOf(r) >= 0) continue;
+      b.obstacles.push(key(wc, r));
+    }
+    var g = { id: 'gate', uid: 'gate', img: '', name: '城門', tier: 0, up: false, atk: 0, def: SIEGE.gateDef[b.siege.wall], dmg: [0, 0], hp: SIEGE.gateHp[b.siege.wall], spd: 0, tags: ['construct', 'structure'], abil: {}, vs: {},
+      side: s, n: 1, n0: 1, top: SIEGE.gateHp[b.siege.wall], pos: { c: wc, r: 4 }, shots: 0, retal: 0, structure: 'gate', src: -1, morale: 0, psn: 0, psnLeft: 0 };
+    b.units.push(g); b.siege.gate = 'gate';
+    towerRows.forEach(function (r, i) {
+      // 每座箭塔：傷害隨主城等級成長
+      b.units.push({ id: 'tower' + i, uid: 'tower', img: '', name: '箭塔', tier: 0, up: false, atk: 6 + L, def: 0, dmg: [4 + 2 * L, 6 + 3 * L], hp: 1, spd: 0, tags: ['construct', 'structure'], abil: { shots: 99 }, vs: {},
+        side: s, n: 1, n0: 1, top: 1, pos: { c: wc, r: r }, shots: 99, retal: 0, structure: 'tower', src: -1, morale: 0, psn: 0, psnLeft: 0 });
+    });
+  }
+  function gateOf(b) { return b.siege && b.siege.gate ? unit(b, b.siege.gate) : null; }
+  function towersFire(b) {
+    if (!b.siege) return;
+    b.units.forEach(function (t) {
+      if (t.structure !== 'tower' || b.over) return;
+      var foes = alive(b, 1 - t.side); if (!foes.length) return;
+      var best = null; foes.forEach(function (e) { var sc = killScore(b, t, e, {}); if (!best || sc > best.sc) best = { sc: sc, e: e }; });
+      var e = best.e, d = calcDamage(b, t, e, {}), k = applyDamage(b, e, d);
+      log(b, '箭塔射擊 ' + e.name + '：傷害 ' + d + '，擊殺 ' + k + (e.n ? '' : '（全滅）'));
+    });
+  }
+
   function log(b, t) { b.log.push('[' + b.round + '] ' + t); if (b.log.length > 200) b.log.shift(); }
-  function alive(b, side) { return b.units.filter(function (u) { return u.n > 0 && (side == null || u.side === side); }); }
+  /* 建築（城門、箭塔）不算存活部隊：法術、出手順序、電腦評估都不會把它們當成一般單位 */
+  function alive(b, side) { return b.units.filter(function (u) { return u.n > 0 && !u.structure && (side == null || u.side === side); }); }
   function unit(b, id) { for (var i = 0; i < b.units.length; i++) if (b.units[i].id === id) return b.units[i]; return null; }
   function at(b, c, r) { for (var i = 0; i < b.units.length; i++) { var u = b.units[i]; if (u.n > 0 && u.pos.c === c && u.pos.r === r) return u; } return null; }
   function blocked(b, c, r, self) { if (b.obstacles.indexOf(key(c, r)) >= 0) return true; var u = at(b, c, r); return !!u && u !== self; }
@@ -86,6 +124,7 @@
       log(b, u.name + ' 毒發：傷害 ' + u.psn + '，擊殺 ' + k + (u.n ? '' : '（全滅）'));
       if (!u.psnLeft) u.psn = 0;
     });
+    towersFire(b);
     /* 工程師：每回合開始修理一隊受損最重的我方機械部隊（可讓損毀的重新站起） */
     if (b.round > 1) b.units.forEach(function (u) {
       if (u.n <= 0 || !u.abil.repair) return;
@@ -95,7 +134,7 @@
       var amt = Math.min(bl, u.abil.repair * u.n), back = revive(best, amt);
       log(b, u.name + ' 修理 ' + best.name + '：回復 ' + amt + ' 生命' + (back ? '，' + back + ' 具重新站起' : ''));
     });
-    b.units.forEach(function (u) { if (u.n > 0) { u.retal = retalOf(u); u.waited = false; u.acted = false; } });
+    b.units.forEach(function (u) { if (u.n > 0) { u.retal = u.structure ? 0 : retalOf(u); u.waited = false; u.acted = false; } });
     b.queue = alive(b).sort(function (x, y) { return y.spd - x.spd || x.side - y.side || (x.id < y.id ? -1 : 1); }).map(function (u) { return u.id; });
     b.waitQ = [];
     next(b);
@@ -123,7 +162,7 @@
   }
   function checkEnd(b) {
     if (b.over) return true;
-    var a = alive(b, 0).length, d = alive(b, 1).length;
+    var g = gateOf(b), a = alive(b, 0).length + (g && g.n > 0 && g.side === 0 ? 1 : 0), d = alive(b, 1).length + (g && g.n > 0 && g.side === 1 ? 1 : 0);
     if (a && d) return false;
     b.over = { winner: a ? 0 : 1, reason: 'wipe' }; b.active = null;
     log(b, (a ? b.names[0] : b.names[1]) + ' 獲勝');
@@ -147,8 +186,13 @@
       if (cur.cost >= u.spd) continue;
       neighbors(cur.c, cur.r).forEach(function (n) {
         var k = key(n.c, n.r);
-        if (seen[k] !== undefined || blocked(b, n.c, n.r, u)) return;
-        seen[k] = cur.cost + 1; out[k] = { c: n.c, r: n.r, cost: cur.cost + 1 }; frontier.push(out[k]);
+        if (seen[k] !== undefined) return;
+        var occ = at(b, n.c, n.r), ownGate = occ && occ.structure === 'gate' && occ.side === u.side;
+        if (!ownGate && blocked(b, n.c, n.r, u)) return;
+        seen[k] = cur.cost + 1;
+        var spot = { c: n.c, r: n.r, cost: cur.cost + 1 };
+        if (!ownGate) out[k] = spot; // 自己的城門可以穿過，但不能停在上面
+        frontier.push(spot);
       });
     }
     return out;
@@ -165,11 +209,12 @@
     var reach = reachable(b, u), melee = {}, shoot = [];
     var spots = [{ c: u.pos.c, r: u.pos.r, cost: 0 }];
     for (var k in reach) spots.push(reach[k]);
-    alive(b).forEach(function (e) {
+    var g = gateOf(b), targets = alive(b); if (g && g.n > 0) targets.push(g);
+    targets.forEach(function (e) {
       if (e.side === u.side) return;
       var list = spots.filter(function (s) { return dist(s, e.pos) === 1; });
       if (list.length) melee[e.id] = list;
-      if (canShoot(b, u)) shoot.push(e.id);
+      if (canShoot(b, u) && !e.structure) shoot.push(e.id);
     });
     var heal = [];
     if (u.abil.heal) heal = alive(b, u.side).filter(function (a) { return a.id !== u.id && a.top < a.hp; }).map(function (a) { return a.id; });
@@ -196,6 +241,10 @@
     if (o.ranged && o.far) m *= 0.5;
     if (o.meleeByShooter && !a.abil.noMeleePenalty) m *= 0.5;
     if (hd && hd.dmgTaken) m *= 1 - hd.dmgTaken;
+    if (b.siege && d.side === b.siege.side && !d.structure) {
+      if (b.siege.altar) m *= 1 - SIEGE.altar * b.siege.altar;           // 結界祭壇：守方部隊受傷減少
+      if (o.ranged && b.siege.wall >= 2 && (b.siege.side === 0 ? d.pos.c < b.siege.wallC : d.pos.c > b.siege.wallC)) m *= 1 - SIEGE.cover[b.siege.wall]; // 躲在城牆後的遠程掩護
+    }
     if (o.deathBlow) m *= 2;
     if (b.round === 1 && !o.retal && a.tags.indexOf('shadow') >= 0) m *= 1.25;
     if (a.tags.indexOf('orc') >= 0 && a.n * 2 < a.n0) m *= 1.3;
@@ -249,7 +298,7 @@
   function act(b, a) {
     if (b.over) return err('戰鬥已結束');
     if (a.type === 'cast') return cast(b, a);
-    if (a.type === 'flee') return flee(b);
+    if (a.type === 'flee') { if (b.siege && unit(b, b.active) && unit(b, b.active).side === b.siege.side) return err('守城不能撤退'); return flee(b); }
     var u = unit(b, b.active); if (!u) return err('現在沒有可行動的部隊');
     var op = options(b, u);
     switch (a.type) {
@@ -441,9 +490,11 @@
   }
 
   /* ---------- 敵方電腦 ---------- */
-  function value(u) { return u.tier * u.tier * (u.abil.shots ? 1.4 : 1) * (u.abil.heal ? 1.3 : 1); }
+  function value(u) { if (u.structure === 'gate') return u.hp * 0.04; return u.tier * u.tier * (u.abil.shots ? 1.4 : 1) * (u.abil.heal ? 1.3 : 1); }
   function expDamage(b, a, d, o) { return calcDamage(b, a, d, Object.assign({ avg: true }, o || {})); }
   function killScore(b, a, d, o) { var dmg = expDamage(b, a, d, o); var hpTot = (d.n - 1) * d.hp + d.top; return Math.min(dmg, hpTot) / d.hp * value(d); }
+  /* 電腦戰術參數（M14-1 用新舊電腦鏡像對打掃出來的）：rw 移動時的風險權重、ew 攻擊後曝露的權重 */
+  var AIP = { rw: 2, ew: 0.6 };
   function ai(b) {
     var u = unit(b, b.active); if (!u) return null;
     var side = u.side, h = heroOf(b, side), op = options(b, u);
@@ -516,27 +567,59 @@
       var sb = op.shoot.map(function (id) { var t = unit(b, id); return { id: id, s: killScore(b, u, t, { ranged: true, far: dist(u.pos, t.pos) > 6 }) * (u.abil.doubleShot ? 2 : 1) }; }).sort(function (x, y) { return y.s - x.s; })[0];
       return { type: 'shoot', target: sb.id };
     }
+    /* M14-1：威脅評估。先前版本會一路衝到離敵人最近的格子、打完不管站在哪裡，快兵飛兵常被圍毆 */
+    var foes = alive(b, 1 - side), mine = alive(b, side);
+    var rangedPow = function (list) { return list.reduce(function (a, x) { return a + (x.abil.shots && x.shots > 0 ? value(x) * x.n : 0); }, 0); };
+    var myR = rangedPow(mine), foeR = rangedPow(foes);
+    var hpTot = function (x) { return (x.n - 1) * x.hp + x.top; };
+    // spot 這一格下回合會被哪些敵方近戰部隊打到（忽略障礙的近似），回傳預期受到的總傷害
+    var threatAt = function (spot, skipId) {
+      var t = 0;
+      foes.forEach(function (e) {
+        if (e.id === skipId || e.stun) return;
+        if (e.abil.shots && e.shots > 0) return; // 射手打哪裡都一樣，不影響選格子
+        if (dist(e.pos, spot) - 1 > e.spd + (e.rooted ? -99 : 0)) return;
+        t += expDamage(b, e, u, {});
+      });
+      return t;
+    };
     var mb = null;
     for (var id in op.melee) {
       var t = unit(b, id);
       op.melee[id].forEach(function (s) {
         var moved = s.cost || 0;
         var gain = killScore(b, u, t, { charge: u.abil.charge ? moved : 0, meleeByShooter: u.abil.shots > 0 });
-        var tAfter = Math.max(0, (t.n - 1) * t.hp + t.top - expDamage(b, u, t, { charge: u.abil.charge ? moved : 0 }));
+        var tAfter = Math.max(0, hpTot(t) - expDamage(b, u, t, { charge: u.abil.charge ? moved : 0 }));
         var loss = 0;
         if (tAfter > 0 && t.retal > 0 && !u.abil.noRetal) { var tn = Math.ceil(tAfter / t.hp), save = t.n; t.n = tn; loss = killScore(b, t, u, {}); t.n = save; }
-        var sc = gain - loss * 0.8;
+        // 打完站在 s：其他敵方近戰部隊下回合打過來的損失（他們不一定都打我，打五折）
+        var expo = moved > 0 ? Math.min(threatAt(s, id), hpTot(u)) / u.hp * value(u) * 0.5 : 0;
+        var sc = gain - loss * 0.8 - expo * AIP.ew;
         if (!mb || sc > mb.sc) mb = { sc: sc, a: { type: 'attack', target: id, from: { c: s.c, r: s.r } } };
       });
     }
+    // （試過「遠程比較強就守著不出去」，鏡像對打反而輸：中途轉守的部隊停在原地挨打，所以拿掉）
     if (mb) return mb.a;
-    // 打不到：遠程兵沒箭又被貼 → 原地防禦；其他朝最近的敵人靠近
-    var enemies = alive(b, 1 - side); if (!enemies.length) return { type: 'defend' };
-    if (u.abil.shots && u.shots > 0) return { type: 'defend' };
-    var tgt = enemies.slice().sort(function (x, y) { return dist(u.pos, x.pos) - dist(u.pos, y.pos) || value(y) - value(x); })[0];
-    var bestSpot = null;
-    for (var k in op.reach) { var s2 = op.reach[k], d2 = dist(s2, tgt.pos); if (!bestSpot || d2 < bestSpot.d || (d2 === bestSpot.d && s2.cost < bestSpot.cost)) bestSpot = { c: s2.c, r: s2.r, d: d2, cost: s2.cost }; }
-    if (!bestSpot || bestSpot.d >= dist(u.pos, tgt.pos)) return { type: 'defend' };
+    var enemies = foes, gt = gateOf(b);
+    // 攻城：城門還在、自己不會飛，而且城牆外沒有守軍 → 目標改成城門
+    var outside = function (e) { return b.siege.side === 0 ? e.pos.c > b.siege.wallC : e.pos.c < b.siege.wallC; };
+    var goGate = gt && gt.n > 0 && gt.side !== side && !u.abil.fly && !enemies.some(outside);
+    if (!enemies.length && !goGate) return { type: 'defend' };
+    if (u.abil.shots && u.shots > 0 && enemies.length) return { type: 'defend' };
+    // 目標：對方遠程比較強時優先去找射手，否則找最近的
+    var pool = foeR > myR ? enemies.filter(function (e) { return e.abil.shots && e.shots > 0; }) : [];
+    if (!pool.length) pool = enemies;
+    var tgt = goGate ? gt : pool.slice().sort(function (x, y) { return dist(u.pos, x.pos) - dist(u.pos, y.pos) || value(y) - value(x); })[0];
+    var here = dist(u.pos, tgt.pos), myHp = hpTot(u), bestSpot = null;
+    for (var k in op.reach) {
+      var s2 = op.reach[k], d2 = dist(s2, tgt.pos);
+      if (d2 >= here) continue;
+      var risk = threatAt(s2) / myHp;
+      // 風險高的格子扣分，但還是會前進
+      var sc2 = -d2 - risk * AIP.rw;
+      if (!bestSpot || sc2 > bestSpot.sc || (sc2 === bestSpot.sc && s2.cost < bestSpot.cost)) bestSpot = { c: s2.c, r: s2.r, sc: sc2, cost: s2.cost };
+    }
+    if (!bestSpot) return { type: 'defend' };
     return { type: 'move', to: { c: bestSpot.c, r: bestSpot.r } };
   }
   function auto(b, maxSteps) {
@@ -554,6 +637,7 @@
   function summary(b) {
     var s = { winner: b.over && b.over.winner, reason: b.over && b.over.reason, rounds: b.round, sides: [[], []], killedHP: [0, 0] };
     b.units.forEach(function (u) {
+      if (u.structure) { if (u.structure === 'gate') s.gate = { hp: u.hp, left: u.n > 0 ? u.top : 0 }; return; }
       var lost = u.n0 - u.n; s.sides[u.side].push({ id: u.id, src: u.src, uid: u.uid, name: u.name, n0: u.n0, n: u.n, lost: lost });
       s.killedHP[1 - u.side] += lost * u.hp;
     });
@@ -564,7 +648,7 @@
   G.ARK.battle = {
     COLS: COLS, ROWS: ROWS, create: create, act: act, ai: ai, auto: auto, options: options, reachable: reachable,
     unit: unit, alive: alive, at: at, dist: dist, neighbors: neighbors, key: key, canShoot: canShoot,
-    lastChance: lastChance, fleeChance: fleeChance, summary: summary, spellTargets: spellTargets, calcDamage: calcDamage
+    lastChance: lastChance, fleeChance: fleeChance, summary: summary, spellTargets: spellTargets, calcDamage: calcDamage, AIP: AIP
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.ARK.battle;
 })(typeof window !== 'undefined' ? window : globalThis);
