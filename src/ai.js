@@ -77,7 +77,7 @@
     var ally = al ? '｜盟軍：' + (o && o.name ? o.name + '帶來的' : '') + al.name + '並肩作戰' + (al.lost > 0 ? '（折損 ' + al.lost + '）' : '') : '';
     var foes = (lb.enc && lb.enc.stacks || []).map(function (x) { var u = C().neutralById(x.id); return (u ? u.name : x.id) + '×' + x.n; }).join('、');
     var where = lb.enc && lb.enc.level === 'node' ? lb.enc.label : lb.siege ? '守城（領地遭' + (lb.siege.kind === 'raid' ? C().data().factions[lb.siege.fac].name + '軍' : '裂隙怪潮') + '攻擊）' : '領地城郊';
-    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + ally + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
+    return '【戰鬥結果】' + where + '｜對手：' + foes + '｜' + (lb.win ? '勝利' : lb.fled ? '撤退' : '未獲勝') + '｜我方損失：' + lost + ally + (lb.siege && lb.siege.fall ? '｜城破：主城降到 Lv' + st.town.main + '、資源被奪走 ' + lb.siege.fall.pct + '%' + (lb.fled ? '｜英雄被親衛護著從密道撤出城外，隨身部隊全數失散（英雄沒死，請照這個寫）' : '') : lb.siege ? '｜城守住了' : '') + (lb.summary ? '｜' + lb.summary : '');
   }
 
   /* ---------- AI 回傳區塊 ---------- */

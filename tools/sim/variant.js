@@ -2,7 +2,7 @@
 const ov = JSON.parse(process.argv[2] || '{}'), legend = +process.argv[3] || 0;
 process.argv = [0, 0, 'all', '1', '60'];
 const P = require('./playthrough.js');
-const D = ARK.core.data(); Object.assign(D.rules.siege, ov); if (legend) D.rules.endgame.rep = legend;
+const D = ARK.core.data(); Object.assign(D.rules.siege, ov); if (ov.lockedFirstWeek) D.rules.diplo.raid.lockedFirstWeek = ov.lockedFirstWeek; if (legend) D.rules.endgame.rep = legend;
 const out = [];
 for (const fid of Object.keys(D.factions)) for (const seed of [1, 2]) {
   const r = P.runOne(fid, { seed }); const s = r.s, m = r.mark;

@@ -211,10 +211,10 @@
     "firstWeek": 6,
     "every": 4,
     "warnDays": 7,
-    "_balance": "平衡開關（實測 2026-12-05）：capWeek>0 時怪潮強度停在該週；repHeld 每守住一波加的聲望；heroSafe=true 時守城戰敗英雄撤出、不 game over。0/false = 原行為",
+    "_balance": "平衡開關（2026-12-05 定案）：capWeek>0 時怪潮強度停在該週（用戶決定不封頂＝0）；repHeld 每守住一波怪潮加的聲望；heroSafe=true 時守城戰敗英雄由親衛護送撤出、城照舊規則 29 被破，不 game over",
     "capWeek": 0,
-    "repHeld": 0,
-    "heroSafe": false
+    "repHeld": 3,
+    "heroSafe": true
   },
   "diplo": {
     "_note": "M14-3 外交（舊規則 31、48）：五級量表以 -100～100 的關係值記錄；固定死線（天堂對地獄、天堂對亡靈）鎖在敵對；raid.k、outpost.k 由 tools/sim/diplo_sim.js 調出：典型全軍守城損失約 30%（有城防約 26%），攻哨站損失 18～35%",
@@ -300,6 +300,8 @@
     },
     "raid": {
       "firstWeek": 8,
+      "lockedFirstWeek": 20,
+      "_lockedNote": "固定死敵（天堂對地獄、亡靈）的突襲從第 lockedFirstWeek 週才開始，之後每 every×2 週一次；結下血仇的颯不受限",
       "every": 4,
       "warnDays": 7,
       "k": 0.85,

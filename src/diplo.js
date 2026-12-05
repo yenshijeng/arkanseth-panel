@@ -170,7 +170,8 @@
   function raidArmy(f, w) { return facArmy(f, w, R().raid.k, 7); }
   /* 派軍週：第 firstWeek 週起每 every 週；只有固定死敵（沒被玩家惹毛的鄰國）時隔一次才來，免得天堂一開局就被兩面夾攻 */
   function nextRaidWeek(st, src) {
-    var o = st.other, r = R().raid, w = r.firstWeek, step = src && locked(st, src) && !(o && o.vendetta && o.fac === src) ? r.every * 2 : r.every;
+    var o = st.other, r = R().raid, lk = src && locked(st, src) && !(o && o.vendetta && o.fac === src);
+    var w = lk ? (r.lockedFirstWeek || r.firstWeek) : r.firstWeek, step = lk ? r.every * 2 : r.every;
     while (w * 7 - st.day < r.warnDays) w += step;
     return w;
   }

@@ -500,7 +500,7 @@
     if (G.ARK.world && G.ARK.world.afterBattle) G.ARK.world.afterBattle(st, st.battleCtx, res, ev);
     // 戰後窗口（規則 28）：本場有損失、英雄會生命回歸且法力夠
     var ps = postSpell(st), canRes = res.win && !!ps && st.hero.mana >= ps.cost && res.lost.some(function (l) { return l.lost > 0 && (!ps.onlyTag || (unitById(st, l.uid).tags || []).indexOf(ps.onlyTag) >= 0); });
-    st.lastBattle = { day: st.day, win: res.win, lost: res.lost, resWindow: canRes, resUsed: false, log: b.log.slice(-40), enc: st.battleCtx && st.battleCtx.enc };
+    st.lastBattle = { day: st.day, win: res.win, fled: res.fled, lost: res.lost, resWindow: canRes, resUsed: false, log: b.log.slice(-40), enc: st.battleCtx && st.battleCtx.enc };
     if (sgx) { var hr = st.siege.history[st.siege.history.length - 1]; st.lastBattle.siege = { held: hr.held, fall: hr.fall || null, kind: hr.kind || 'wave', fac: hr.fac || null }; }
     st.battle = null; st.battleCtx = null;
     if (st.army.length === 0 && !res.gameOver) { st.army = []; }

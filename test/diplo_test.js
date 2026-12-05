@@ -77,9 +77,9 @@ t('英雄不在：駐軍自動迎戰陣營軍', () => {
   const ev = C.endDay(s); assert.ok(ev.some(e => e.type === 'siege.auto' && /地下城軍/.test(e.text)));
   assert.ok(!s.pendingSiege && !s.siege.raid);
 });
-t('天堂只對固定死敵時，派軍隔一次（第 8、16 週）', () => {
-  const s = game('heaven'); assert.strictEqual(X.nextRaidWeek(s, 'undead'), 8);
-  s.day = 50; assert.strictEqual(X.nextRaidWeek(s, 'undead'), 16); assert.strictEqual(X.nextRaidWeek(s, 'horde'), 12);
+t('天堂只對固定死敵時，第 20 週才來、之後隔一次（20、28）', () => {
+  const s = game('heaven'); assert.strictEqual(X.nextRaidWeek(s, 'undead'), 20); assert.strictEqual(X.nextRaidWeek(s, 'horde'), 8);
+  s.day = 140; assert.strictEqual(X.nextRaidWeek(s, 'undead'), 28); assert.strictEqual(X.nextRaidWeek(s, 'horde'), 24);
 });
 t('同盟援軍：守城時多一隊盟軍，損失不扣自己的部隊', () => {
   const s = game(); S.ensure(s); s.diplo.pts.academy = 80; s.garrison = [{ u: C.fac(s).units[0].id, n: 30 }];

@@ -88,4 +88,23 @@ t('城門：沒有反擊；城門值算在擊殺價值', () => {
   const b = S.createBattle(s, true, 3).b, gate = b.units.find(u => u.structure === 'gate');
   assert.strictEqual(gate.retal, 0);
 });
+t('守城戰敗：英雄撤出、城照舊被破，不 game over（heroSafe）', () => {
+  const s = game(); toDay(s, 42); const f = C.fac(s);
+  s.army = [{ u: f.units[0].id, n: 1 }]; s.garrison = []; s.town.main = 4;
+  assert.ok(S.startSiege(s).ok); s.battle.over = { winner: 1, reason: 'wipe', last: { escaped: false } };
+  const r = C.finishBattle(s); assert.ok(r.ok);
+  assert.ok(!s.gameOver, '不應 game over'); assert.strictEqual(s.army.length, 0);
+  assert.ok(s.town.main < 4, '主城降級'); assert.ok(r.events.some(e => e.type === 'siege.escape'));
+  D.rules.siege.heroSafe = false;
+  const s2 = game(); toDay(s2, 42); s2.army = [{ u: f.units[0].id, n: 1 }]; s2.garrison = [];
+  assert.ok(S.startSiege(s2).ok); s2.battle.over = { winner: 1, reason: 'wipe', last: { escaped: false } };
+  C.finishBattle(s2); assert.ok(s2.gameOver, '關掉開關時照舊 game over'); D.rules.siege.heroSafe = true;
+});
+t('守住一波怪潮聲望 +repHeld', () => {
+  const s = game(); toDay(s, 42); const f = C.fac(s); const r0 = s.rep || 0;
+  s.army = [{ u: f.units[5].id, n: 80 }]; s.town.def = { wall: 3, tower: 3, altar: 1 };
+  assert.ok(S.startSiege(s).ok); B.auto(s.battle, 8000); C.finishBattle(s);
+  if (s.siege.history[0].held) assert.strictEqual(s.rep - r0 >= D.rules.siege.repHeld, true);
+});
 console.log('siege_test: ' + n + ' passed');
+
