@@ -101,6 +101,7 @@
     st.hero.mana = maxManaOf(st);
     if (G.ARK.siege && R().siege) G.ARK.siege.ensure(st);
     if (G.ARK.diplo && R().diplo) G.ARK.diplo.ensure(st);
+    if (G.ARK.people) G.ARK.people.ensure(st);
     if (G.ARK.endgame && R().endgame) G.ARK.endgame.ensure(st);
     addLog(st, { lvl: 'narrate', type: 'start', text: '拓荒領地成立' });
     return st;

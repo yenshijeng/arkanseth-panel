@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, DP = ARK.diplo, EG = ARK.endgame, VERSION = 'M14-4 0.14.4';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, DP = ARK.diplo, EG = ARK.endgame, PP = ARK.people, VERSION = 'M15 0.15.0';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -27,7 +27,7 @@
   }
   /* ---------- 與載入器溝通 ---------- */
   function post(m) { if (EMB) try { window.parent.postMessage(Object.assign({ ak: 1 }, m), '*'); } catch (e) {} }
-  function arm() { if (st && !st.battle && !st.gameOver) post({ t: 'arm', text: AI.snapshot(st), tail: '' }); else post({ t: 'arm', off: true }); }
+  function arm() { if (st && !st.battle && !st.gameOver) post({ t: 'arm', text: AI.snapshot(st), tail: '', pool: PP ? PP.pool(st) : [], mx: 6 }); else post({ t: 'arm', off: true }); }
   function pendingHint() { var n = st && st.aiPending ? st.aiPending.length : 0; post({ t: 'hint', s: n ? n + ' 件待確認' : '' }); }
   function sendToAI(text) {
     if (!EMB) { toast('目前是獨立網頁模式，要從 LunaTalk 卡片打開面板才能送給 AI'); return false; }
@@ -37,16 +37,16 @@
     var d = e.data; if (!d || d.ak !== 1 || e.source !== window.parent) return;
     if (d.t === 'story') { storyBlocks = d.blocks || []; if (tab === 'story' && st && !st.battle) render(); }
     else if (d.t === 'busy') { busy = !!d.on; if (tab === 'story') render(); }
-    else if (d.t === 'consumed') { if (st) { st.digest = []; if (st.lastBattle) st.lastBattle.reported = true; save(); } }
+    else if (d.t === 'consumed') { if (st) { st.digest = []; if (st.lastBattle) st.lastBattle.reported = true; if (PP) PP.consumed(st, d.keys || []); save(); } }
     else if (d.t === 'fillres') toast(d.s);
     else if (d.t === 'stat') bridgeStat = d.s || '';
     else if (d.t === 'events') {
       if (!st) return post({ t: 'ingested', id: d.id, status: 'nosave' });
       var r = AI.process(st, d.text, d.reply || '', d.id); save();
-      var got = r.auto.map(function (x) { return x.label; });
-      var msg = [got.length ? '已入帳：' + got.join('、') : '', r.confirm.length ? r.confirm.length + ' 件待確認' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('｜');
+      var got = r.auto.filter(function (x) { return !x.record; }).map(function (x) { return x.label; }), rec = r.auto.filter(function (x) { return x.record; }).map(function (x) { return x.label; });
+      var msg = [got.length ? '已入帳：' + got.join('、') : '', rec.length ? '見聞：' + rec.join('、') : '', r.confirm.length ? r.confirm.length + ' 件待確認' : '', r.rejected.length ? r.rejected.length + ' 件未採用' : ''].filter(Boolean).join('｜');
       post({ t: 'ingested', id: d.id, status: 'ok', msg: msg, notify: got.length + r.confirm.length > 0 }); pendingHint();
-      if (got.length) toast('已入帳：' + got.join('、'));
+      if (got.length || rec.length) toast([got.length ? '已入帳：' + got.join('、') : '', rec.length ? '見聞：' + rec.join('、') : ''].filter(Boolean).join('｜'));
       else if (r.confirm.length) toast('AI 提出 ' + r.confirm.length + ' 件獎勵，劇情裡找不到對應的段落，請到「劇情」頁確認');
       render();
     } else if (d.t === 'conv') onConv(d.id, d.u);
@@ -97,7 +97,7 @@
   }
 
   /* ---------- 共用框架 ---------- */
-  var TABS = [['story', '劇情'], ['home', '總覽'], ['map', '地圖'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['diplo', '外交'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
+  var TABS = [['story', '劇情'], ['home', '總覽'], ['map', '地圖'], ['town', '城鎮'], ['recruit', '招募'], ['army', '部隊'], ['hero', '英雄'], ['diplo', '外交'], ['people', '見聞'], ['market', '市場'], ['log', '紀錄'], ['sys', '存檔']];
   function frame(body) {
     var d = C.dateOf(st.day), f = C.fac(st);
     var resHtml = C.RES.map(function (k) { return '<span>' + C.resName(st, k) + ' <b>' + fmt(st.res[k]) + '</b></span>'; }).join('');
@@ -276,6 +276,30 @@
     if (o && o.met) oc += '<div class="card"><h3>另一位異界者</h3><div class="row"><div class="main">' + esc(o.name) + '<div class="sub">' + esc(DP.facName(o.fac)) + '的拓荒領主' + (!o.alive ? '（已身亡）' : o.gone ? '（已經回到原本的世界）' : o.vendetta ? '（正帶兵前來算帳）' : '') + '</div></div><span class="tag ' + (o.rel < 0 ? 'bad' : o.rel >= 1 ? 'good' : '') + '">' + DP.relName(st) + '</span></div><div class="sub dim">關係由你們之間的往來決定（劇情裡的行動）。</div></div>';
     return head + oc;
   }
+  function pagePeople() {
+    PP.ensure(st);
+    var F = C.data().factions;
+    function av(n, p) {
+      if (p.img) return pic(p.img, 'th', 44);
+      return '<span class="th" style="width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);color:var(--gold,#e2c275);font-weight:bold;flex:none">' + esc(n.slice(0, 1)) + '</span>';
+    }
+    var names = Object.keys(st.people).sort(function (a, b) { var A = st.people[a], B = st.people[b]; return ((A.gone ? 1 : 0) - (B.gone ? 1 : 0)) || ((B.upd || 0) - (A.upd || 0)); });
+    var ppl = names.map(function (n) {
+      var p = st.people[n], fac = p.fac && F[p.fac] ? F[p.fac].name : '';
+      return '<div class="row"' + (p.gone ? ' style="opacity:.55"' : '') + '>' + av(n, p) + '<div class="main" style="margin-left:8px">' + esc(n) + (fac ? ' <span class="tag">' + esc(fac) + '</span>' : '') + (p.gone ? ' <span class="tag bad">' + esc(p.gone) + '</span>' : '') +
+        '<div class="sub">' + esc([p.who, p.desc].filter(Boolean).join('｜') || '（還不太了解）') + '</div>' +
+        '<div class="sub dim">' + (p.where ? '最近在 ' + esc(p.where) + '｜' : '') + '初識於' + C.dateOf(p.met || 1).label + '</div></div>' +
+        (p.fixed ? '' : '<button class="btn" data-pdel="p|' + esc(n) + '" title="刪除">✕</button>') + '</div>';
+    }).join('') || '<div class="dim">還沒有記下任何人。劇情裡遇到有名字的人物，會自動記在這裡。</div>';
+    var keeps = st.keeps.map(function (x) { return '<div class="row"><div class="main">' + esc(x.name) + '<div class="sub">' + esc(x.desc || '') + (x.from ? '｜得自' + esc(x.from) : '') + '</div></div><button class="btn" data-pdel="k|' + esc(x.name) + '">✕</button></div>'; }).join('') || '<div class="dim">空的。劇情裡拿到的信物、鑰匙、密信會放在這裡（沒有數值效果）。</div>';
+    var open = st.clues.filter(function (x) { return !x.done; }), done = st.clues.filter(function (x) { return x.done; });
+    var clue = function (x) { return '<div class="row"' + (x.done ? ' style="opacity:.55"' : '') + '><div class="main">' + esc(x.name) + (x.stage ? ' <span class="tag">' + esc(x.stage) + '</span>' : '') + (x.done ? ' <span class="tag good">已結案</span>' : '') + '<div class="sub">' + esc(x.text || '') + '</div></div><button class="btn" data-pdel="c|' + esc(x.name) + '">✕</button></div>'; };
+    var notes = (st.notes || []).slice(-10).reverse().map(function (x) { return '<div><span class="dim">' + C.dateOf(x.day).label + '</span>　' + esc(x.text) + '</div>'; }).join('');
+    return '<div class="card"><h3>人物</h3><div class="sub dim" style="margin-bottom:6px">劇情裡出現的人物由 AI 記下。之後你在訊息裡提到他們，面板會把資料一起附給 AI，讓前後一致。</div>' + ppl + '</div>' +
+      '<div class="card"><h3>線索</h3>' + (open.concat(done).map(clue).join('') || '<div class="dim">還沒有線索。</div>') + '</div>' +
+      '<div class="card"><h3>行囊</h3>' + keeps + '</div>' +
+      (notes ? '<div class="card log"><h3>情報</h3>' + notes + '</div>' : '');
+  }
   function pageMarket() {
     var opts = C.RES.map(function (k) { return '<option value="' + k + '">' + C.resName(st, k) + '</option>'; }).join('');
     return '<div class="card"><h3>市場</h3><div class="sub dim">匯率：1 礦石＝2 木材＝5 金幣。' + C.resName(st, 'rare') + '只能賣，1 單位＝20 金幣；買稀有資源要到三界埠。</div>' +
@@ -355,7 +379,7 @@
       }).join('') + '</div>';
       storyBtns = btns;
     } else if (EMB) html += '<div class="card dim">還沒有讀到 AI 的回覆。</div>';
-    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉最近大陸上有什麼傳聞"></textarea><div class="sub dim">建造、招募、行軍、戰鬥請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
+    html += '<div class="card"><h3>說話或行動</h3><textarea id="sIn" rows="3" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="例如：問薇拉最近大陸上有什麼傳聞"></textarea><div class="sub dim">建造、招募、行軍、戰鬥、送禮、派使者、申請開戰請用面板操作；打字只能交談與描寫，不會改變數值。</div><button class="btn pri" id="sSend" style="margin-top:6px">送出</button></div>';
     return html;
   }
   var storyBtns = [];
@@ -678,13 +702,14 @@
     if (!st) return renderNew();
     if (st.gameOver) return renderGameOver();
     if (st.battle) return renderBattle();
-    var P = { story: pageStory, home: pageHome, map: pageMap, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, diplo: pageDiplo, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
+    var P = { story: pageStory, home: pageHome, map: pageMap, town: pageTown, recruit: pageRecruit, army: pageArmy, hero: pageHero, diplo: pageDiplo, people: pagePeople, market: pageMarket, log: pageLog, sys: pageSys }[tab] || pageHome;
     frame(P());
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { tab = b.dataset.go; render(); }; });
     if (tab === 'story') bindStory();
     if (tab === 'home') bindHome();
     if (tab === 'map') bindMap();
     if (tab === 'hero') bindHero();
+    app.querySelectorAll('[data-pdel]').forEach(function (b) { b.onclick = function () { var p = b.dataset.pdel.split('|'); if (!confirm('從見聞裡刪除「' + p[1] + '」？')) return; PP.remove(st, p[0], p[1]); save(); render(); }; });
     var tn = $('#tNameGo'); if (tn) tn.onclick = function () { var v = $('#tName').value.trim().slice(0, 12); if (!v || v === st.town.name) return; st.town.name = v; C.addLog(st, { lvl: 'digest', type: 'town.name', text: '領地命名為「' + v + '」' }); st.rev++; save(); render(); toast('領地命名為「' + v + '」'); };
     app.querySelectorAll('[data-build]').forEach(function (b) {
       b.onclick = function () { var p = b.dataset.build.split(':'); var r = C.startBuild(st, p[0], +p[1] || 0); act(r, r.ok ? '開工：' + r.info.name : null); };

@@ -27,6 +27,7 @@
     var today = C().dateOf(st.day).label + '｜';
     if (G.ARK.diplo) o = o.concat(G.ARK.diplo.aiRules(st));
     if (G.ARK.endgame) o = o.concat(G.ARK.endgame.aiRules(st));
+    if (G.ARK.people) o = o.concat(G.ARK.people.aiRules(st));
     if (st.digest && st.digest.some(function (d) { return d.indexOf(today) === 0 && /佔領|清空|探索|攻下/.test(d); })) o.push('據點的佔領、戰利品面板都已處理，這則回覆不要再發 gold、item、xp 事件（只描寫）。');
     return o;
   }
@@ -48,7 +49,7 @@
       '領地：' + (st.town.name || '（未命名）') + ' Lv' + st.town.main + '（' + townWord(st.town.main) + '）｜工地：' + q,
       '資源：金幣 ' + fmt(st.res.gold) + '｜木材 ' + fmt(st.res.wood) + '｜礦石 ' + fmt(st.res.ore) + '｜' + f.rare.name + ' ' + fmt(st.res.rare),
       '部隊：' + army,
-      siegeLine(st)].concat(G.ARK.diplo ? G.ARK.diplo.snapshotLines(st) : []).concat(G.ARK.endgame ? G.ARK.endgame.snapshotLines(st) : []).concat([
+      siegeLine(st)].concat(G.ARK.diplo ? G.ARK.diplo.snapshotLines(st) : []).concat(G.ARK.endgame ? G.ARK.endgame.snapshotLines(st) : []).concat(G.ARK.people ? G.ARK.people.snapshotLines(st) : []).concat([
       '已佔領：' + owned,
       '技能：' + (h.skills.map(function (k) { return c.data().skills[k].name; }).join('、') || '無') + '｜裝備：' + eq + '｜消耗品：' + cons
     ]);
@@ -93,6 +94,15 @@
     var hit = 0, tot = 0; for (var i = 0; i < q.length - 1; i++) { tot++; if (r.indexOf(q.substr(i, 2)) >= 0) hit++; }
     return tot > 0 && hit / tot >= 0.6;
   }
+  /* 載入器送來的 reply 是整則訊息的文字，裡面也有藏起來的區塊本身；quote 與名字檢查要扣掉它，不然一定對得上 */
+  function stripBlock(t) {
+    t = String(t || '').replace(/`{3}\s*arkanseth[\s\S]*?`{3}/gi, '');
+    for (var g = 0; g < 5; g++) {
+      var i = t.search(/\{\s*"protocol"\s*:\s*"arkanseth/); if (i < 0) break;
+      var e = t.indexOf(']}', i); t = t.slice(0, i) + (e >= 0 ? t.slice(e + 2) : '');
+    }
+    return t;
+  }
   function caps(st) { var w = C().dateOf(st.day).week; return { gold: 200 + 100 * w, xp: 50 + 20 * w, rep: 3 }; }
   function itemByName(name) {
     var I = C().data().items; for (var k in I) { var it = I[k]; if ((it.name === name || it.id === name) && it.slot && (it.rank === '普通' || it.rank === '稀有')) return it; } return null;
@@ -107,8 +117,19 @@
     if (j.protocol !== PROTOCOL) { out.rejected.push({ ev: null, why: '協定不符' }); remember(st, id); return out; }
     var evs = Array.isArray(j.events) ? j.events : [];
     var cap = caps(st); st.aiDay = st.aiDay && st.aiDay.day === st.day ? st.aiDay : { day: st.day, gold: 0, xp: 0, rep: 0 };
-    evs.forEach(function (ev, i) {
-      if (i >= MAX_EVENTS) return out.rejected.push({ ev: ev, why: '一則回覆最多 ' + MAX_EVENTS + ' 個事件' });
+    var PP = G.ARK.people, nRew = 0, nRec = 0;
+    replyText = stripBlock(replyText);
+    evs.forEach(function (ev) {
+      if (!ev || typeof ev !== 'object') return;
+      if (PP && PP.isRecord(ev.type)) {
+        if (++nRec > PP.MAX_REC) return out.rejected.push({ ev: ev, why: '一則回覆最多 ' + PP.MAX_REC + ' 個紀錄事件' });
+        var pr = PP.handle(st, ev, replyText);
+        if (!pr.ok) return out.rejected.push({ ev: ev, why: pr.err });
+        out.auto.push({ type: ev.type, label: pr.label, record: true });
+        C().addLog(st, { lvl: 'silent', type: 'people.' + ev.type, text: pr.label });
+        return;
+      }
+      if (++nRew > MAX_EVENTS) return out.rejected.push({ ev: ev, why: '一則回覆最多 ' + MAX_EVENTS + ' 個獎勵事件' });
       var q = quoteOk(ev.quote, replyText);
       switch (ev.type) {
         case 'note':
