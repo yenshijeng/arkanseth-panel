@@ -92,4 +92,8 @@ t('檢查名字與 quote 時扣掉區塊本身；物品名只要主體名詞出�
   const r = A.process(s, b, body + b.replace(/```arkanseth|```/g, ''), 'k1');
   assert.strictEqual(s.keeps.length, 1); assert.ok(!s.people['瑪莎']); assert.strictEqual(r.confirm.length, 1);
 });
+t('物品只說主體名詞（提燈）也補得到', () => {
+  const s = game(); A.process(s, blk([{ type: 'keep', name: '銅製提燈', desc: '燈罩有裂' }]), '銅製提燈', 'l1');
+  assert.strictEqual(P.recallFor(s, '把那盞提燈拿給他看').length, 1);
+});
 console.log('people_test: ' + n + ' passed');

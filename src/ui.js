@@ -1,7 +1,7 @@
 /* 阿爾坎瑟斯 V2.0 — 面板介面（M1：總覽、城鎮、招募、部隊、英雄、市場、紀錄、存檔） */
 (function () {
   'use strict';
-  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, DP = ARK.diplo, EG = ARK.endgame, PP = ARK.people, VERSION = 'M15 0.15.0';
+  var C = ARK.core, BT = ARK.battle, W = ARK.world, AI = ARK.ai, SG = ARK.siege, DP = ARK.diplo, EG = ARK.endgame, PP = ARK.people, VERSION = 'M15 0.15.1';
   function pic(name, cls, size) { if (!name) return ''; var src = 'img/' + name + (/cover|port_bell|town_/.test(name) ? '.jpg' : '.webp'); return '<img class="' + (cls || 'th') + '" src="' + src + '" alt="" loading="lazy"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + ' onerror="this.style.display=\'none\'">'; }
   var EMB = window.parent !== window, busy = false, storyBlocks = [], bridgeStat = '';
   C.init(window.ARK_DATA);
@@ -73,7 +73,7 @@
     var apt = Object.keys(C.data().rules.aptitude);
     app.innerHTML =
       '<div class="card" style="margin-top:16px;padding:0;overflow:hidden">' + pic('ark_port_bell', 'hero-img') + '</div><div class="card"><h3>英雄名冊登記</h3>' +
-      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。（目前開放天堂、亡靈王國、地獄軍團，其他陣營製作中。）</p>' +
+      '<p class="dim">三界埠・鐘樓下。薇拉把名冊攤開在你面前。十個陣營的名額都開著。</p>' +
       '<p>你的名字<br><input id="nName" maxlength="12" placeholder="輸入名字"></p>' +
       '<p>效忠的陣營<br><select id="nFac">' + Object.keys(C.data().factions).sort(function (a, b) { return (C.data().factions[a].order || 99) - (C.data().factions[b].order || 99); }).map(function (k) { var f = C.data().factions[k]; return '<option value="' + k + '">' + esc(f.name) + '（' + esc(f.region) + '）</option>'; }).join('') + '</select></p>' +
       '<p>你比較擅長什麼？<br>' + apt.map(function (a, i) { return '<label class="opt"><input type="radio" name="apt" value="' + a + '"' + (i === 4 ? ' checked' : '') + '>' + a + '</label>'; }).join('') +

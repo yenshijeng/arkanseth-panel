@@ -139,7 +139,7 @@
   }
   /* 被提到才補的詳細資料；3 回合內送過的不重送 */
   /* 線索與物品名常寫成「灰岩礦坑的青白光」，玩家多半只說「灰岩礦坑」：多給幾個別名 */
-  function alias(n) { var a = [n], b = n.replace(/的/g, ''), i = n.indexOf('的'); if (b !== n) a.push(b); if (i >= 3) a.push(n.slice(0, i)); return a; }
+  function alias(n, item) { var a = [n], b = n.replace(/的/g, ''), i = n.indexOf('的'); if (b !== n) a.push(b); if (i >= 3) a.push(n.slice(0, i)); if (item && b.length >= 3) a.push(b.slice(-2)); return a; }
   function pool(st) {
     ensure(st);
     var out = [], r = st.recall;
@@ -147,7 +147,7 @@
       var p = st.people[n], a = [n]; if (n.indexOf('・') > 0) a.push(n.split('・')[0]);
       out.push({ a: a, c: '相關人物', k: 'p:' + n, l: personLine(n, p, false) });
     });
-    st.keeps.forEach(function (x) { out.push({ a: alias(x.name), c: '相關物品', k: 'k:' + x.name, l: x.name + (x.desc ? '：' + x.desc : '') + (x.from ? '（得自' + x.from + '）' : '') }); });
+    st.keeps.forEach(function (x) { out.push({ a: alias(x.name, true), c: '相關物品', k: 'k:' + x.name, l: x.name + (x.desc ? '：' + x.desc : '') + (x.from ? '（得自' + x.from + '）' : '') }); });
     st.clues.forEach(function (x) { out.push({ a: alias(x.name), c: '相關線索', k: 'c:' + x.name, l: x.name + (x.done ? '（已結案）' : x.stage ? '（' + x.stage + '）' : '') + (x.text ? '：' + x.text : '') }); });
     return out.filter(function (e) { return !(r.sent[e.k] && r.turn - r.sent[e.k] < 3); });
   }
